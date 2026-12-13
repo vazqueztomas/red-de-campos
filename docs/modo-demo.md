@@ -8,6 +8,8 @@ pide acceso) con una sola cuenta, sin registrar cuentas nuevas ni cerrar sesión
 1. Entrá a Tranquera con **tu cuenta de siempre** (la que está habilitada, ver abajo).
 2. Abrí **`/demo`** (en producción: `https://tranquera-app.vercel.app/demo`; en local:
    `http://localhost:3000/demo`). Guardala en favoritos: no hay un link en el menú.
+   La primera vez te pide la **clave del modo demo** (`DEMO_ACCESS_KEY`). Queda recordada en ese
+   navegador por un año; en otro navegador o celular la pedís de nuevo.
 3. Tocá **"Entrar como Laura Demo"** (responsable) o **"Entrar como Martín Demo"** (muestreador).
    La primera vez se crean solos los datos demo (tarda unos segundos).
 4. Arriba de todo aparece una franja **"Modo demo: estás viendo como …"** con:
@@ -27,12 +29,15 @@ desde la notificación → "Cambiar" → como Martín ya ves la ficha completa.
 
 ## Quién puede usarlo
 
-Solo las cuentas que cumplen las **dos** condiciones:
+Solo las cuentas que cumplen **las tres** condiciones:
 
 - La API tiene `DEMO_MODE=on` (por defecto está apagado).
-- El email de la cuenta está en `DEMO_ALLOWED_EMAILS` (separados por coma) y está verificado.
+- El email con el que te registraste está en `DEMO_ALLOWED_EMAILS` (separados por coma).
+- Ingresaste la clave `DEMO_ACCESS_KEY` desde esa cuenta (5 intentos por hora). Si no hay clave
+  configurada (solo en local), en su lugar se exige el email verificado.
 
-Para cualquier otra persona `/demo` dice "Esta página no existe" y la API responde 404.
+Para cualquier persona fuera de la lista `/demo` dice "Esta página no existe" y la API responde
+404, aunque sepa la clave. Cambiar `DEMO_ACCESS_KEY` invalida todos los desbloqueos anteriores.
 
 ## Por qué es seguro
 
@@ -50,7 +55,7 @@ Para cualquier otra persona `/demo` dice "Esta página no existe" y la API respo
 
 | Dónde | Variables |
 | --- | --- |
-| Vercel, proyecto `tranquera-api` (Production) | `DEMO_MODE=on`, `DEMO_ALLOWED_EMAILS=<tu email>` |
+| Vercel, proyecto `tranquera-api` (Production) | `DEMO_MODE=on`, `DEMO_ALLOWED_EMAILS=<tu email>`, `DEMO_ACCESS_KEY=<clave larga, 16+ caracteres, tipo Sensitive>` |
 | `pnpm dev` (`.env`) | ya viene `DEMO_MODE=on` y `DEMO_ALLOWED_EMAILS=admin@campos.test` en `.env.example` |
 | `pnpm stack:up` | default del compose: habilitado para `admin@campos.test` (contraseña `campos-dev-2026`) |
 

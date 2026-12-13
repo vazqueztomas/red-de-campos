@@ -7,6 +7,8 @@ export const demoApi = {
   enter: (persona: DemoPersona) =>
     api('/demo/enter', { method: 'POST', body: { persona }, schema: DemoStatus }),
   exit: () => api('/demo/exit', { method: 'POST' }),
+  unlock: (key: string) =>
+    api('/demo/unlock', { method: 'POST', body: { key }, schema: DemoStatus }),
   reset: () => api('/demo/reset', { method: 'POST', schema: DemoStatus }),
 };
 

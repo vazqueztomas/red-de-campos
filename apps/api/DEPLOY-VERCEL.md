@@ -84,6 +84,7 @@ renombrar ni borrar en el mismo deploy).
 | `CRON_SECRET`                               | secreto aleatorio de 16+ caracteres; Vercel Cron lo manda como `Authorization: Bearer ...` |
 | `DEMO_MODE`                                 | opcional: `on` habilita el modo demo (`docs/modo-demo.md`); default `off`                  |
 | `DEMO_ALLOWED_EMAILS`                       | con `DEMO_MODE=on`: emails (separados por coma) que pueden usarlo; vacío = nadie           |
+| `DEMO_ACCESS_KEY`                           | con `DEMO_MODE=on`: clave (16+ caracteres, Sensitive) que se ingresa una vez en `/demo`    |
 | `TERMS_VERSION`                             | opcional (default `2026-12`)                                                               |
 | `MIGRATE_PREVIEW`                           | solo en Preview y solo si las previews tienen base propia: `1`                             |
 

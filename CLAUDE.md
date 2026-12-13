@@ -117,7 +117,7 @@ Todos comparten el mismo Postgres local. Cada agente exporta un `TEST_DB_NS` pro
 ## Modo demo ("ver como")
 
 - Guía: `docs/modo-demo.md`. Pantalla `/demo`, API `GET /v1/demo`, `POST /v1/demo/{enter,exit,reset}` (`modules/demo`).
-- Gate: `DEMO_MODE=on` **y** email verificado en `DEMO_ALLOWED_EMAILS`. Para cualquier otro, 404. Default `off`.
+- Gate: `DEMO_MODE=on` **y** email en `DEMO_ALLOWED_EMAILS` **y** (con `DEMO_ACCESS_KEY`) la cookie `demo_unlock` = HMAC(clave, userId) que da `POST /v1/demo/unlock`; sin clave, email verificado. Fuera de la lista: 404; en la lista sin desbloquear: 403 `demo_locked`. Default `off`.
 - Cuentas demo: `responsable@demo.tranquera.invalid` y `muestreador@demo.tranquera.invalid` (sin login por contraseña, dominio reservado para registro). Se crean solas en la primera entrada.
 - Sandbox (`modules/demo/scope.ts`): un campo es demo si lo creó una cuenta demo. Usuarios reales no ven campos demo (búsqueda, duplicados, ficha, solicitudes) y viceversa; invitaciones no cruzan; `track` no registra nada demo; los emails a `*.invalid` se descartan. Rutas nuevas que muestren campos a no-miembros deben usar `sameSandboxSql`/`assertSameSandbox`.
 - Cookie `sid_demo_origin` guarda la sesión real mientras se navega como demo; sesiones demo de 12 h. Cada entrada/salida/reinicio queda en `usage_events` (`demo_*`) a nombre de la cuenta real y en el log (`demo.*`).

@@ -11,11 +11,58 @@ import { demoApi, reloadAs } from './client';
 type State =
   | { kind: 'loading' }
   | { kind: 'unavailable' }
+  | { kind: 'locked' }
   | { kind: 'error' }
   | { kind: 'ready'; data: DemoStatus };
 
 const btn =
   'inline-flex min-h-12 items-center justify-center rounded border-[1.5px] px-4 py-2 font-semibold disabled:opacity-50';
+
+function stateFromError(e: unknown): State {
+  if (e instanceof ApiError && e.status === 404) return { kind: 'unavailable' };
+  if (e instanceof ApiError && e.code === 'demo_locked') return { kind: 'locked' };
+  return { kind: 'error' };
+}
+
+function UnlockForm({ onUnlocked }: { onUnlocked: (d: DemoStatus) => void }) {
+  const t = useTranslations('demo.locked');
+  const [key, setKey] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    try {
+      onUnlocked(await demoApi.unlock(key));
+    } catch (err) {
+      setError(err instanceof ApiError && err.status === 429 ? t('tooMany') : t('invalid'));
+      setBusy(false);
+    }
+  };
+  return (
+    <main className="mx-auto flex max-w-md flex-col gap-3 p-4" data-testid="demo-locked">
+      <p>{t('text')}</p>
+      <form onSubmit={(e) => void submit(e)} className="flex flex-col gap-2">
+        <label className="flex flex-col gap-1 font-semibold">
+          {t('label')}
+          <input
+            type="password"
+            autoComplete="off"
+            required
+            value={key}
+            onChange={(e) => setKey(e.target.value)}
+            className="min-h-12 rounded border-[1.5px] border-linea-fuerte bg-superficie px-3"
+          />
+        </label>
+        <button type="submit" className={`${btn} border-tinta bg-tinta text-fondo`} disabled={busy}>
+          {t('submit')}
+        </button>
+      </form>
+      {error && <p role="alert">{error}</p>}
+    </main>
+  );
+}
 
 export function DemoScreen() {
   const t = useTranslations('demo');
@@ -27,11 +74,7 @@ export function DemoScreen() {
     demoApi
       .status()
       .then((data) => setState({ kind: 'ready', data }))
-      .catch((e) =>
-        setState(
-          e instanceof ApiError && e.status === 404 ? { kind: 'unavailable' } : { kind: 'error' },
-        ),
-      );
+      .catch((e) => setState(stateFromError(e)));
   }, []);
 
   if (state.kind === 'loading') return <main className="p-4">{t('loading')}</main>;
@@ -41,6 +84,9 @@ export function DemoScreen() {
         {t('unavailable')}
       </main>
     );
+  }
+  if (state.kind === 'locked') {
+    return <UnlockForm onUnlocked={(data) => setState({ kind: 'ready', data })} />;
   }
   if (state.kind === 'error')
     return (

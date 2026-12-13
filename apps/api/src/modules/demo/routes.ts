@@ -1,9 +1,16 @@
-import { DemoEnterInput, type DemoPersona, type DemoStatus } from '@campos/shared/demo';
+import { createHmac, timingSafeEqual } from 'node:crypto';
+import {
+  DemoEnterInput,
+  type DemoPersona,
+  type DemoStatus,
+  DemoUnlockInput,
+} from '@campos/shared/demo';
 import { and, eq, gt } from 'drizzle-orm';
 import type { FastifyInstance, FastifyPluginAsync, FastifyReply, FastifyRequest } from 'fastify';
 import type { Config } from '../../config';
 import { sessions, users } from '../../db/schema';
 import { AppError } from '../../http/errors';
+import { createRateLimiter } from '../auth/rate-limit';
 import {
   createSession,
   DEMO_ORIGIN_COOKIE,
@@ -29,17 +36,56 @@ interface Operator {
 export const demoEnabled = (config: Config) =>
   config.DEMO_MODE === 'on' && (config.DEMO_ALLOWED_EMAILS?.length ?? 0) > 0;
 
-const isAllowed = (
-  config: Config,
-  u: { email: string; emailVerifiedAt: Date | null } | null | undefined,
-) =>
+/** Cookie firmada que prueba que la cuenta ingresó la clave del modo demo (1 año). */
+export const DEMO_UNLOCK_COOKIE = 'demo_unlock';
+const UNLOCK_TTL_MS = 365 * 86_400_000;
+
+/** HMAC(clave, userId): cambiar `DEMO_ACCESS_KEY` invalida todas las cookies emitidas. */
+const unlockValue = (key: string, userId: string) =>
+  createHmac('sha256', key).update(`demo-unlock:${userId}`).digest('base64url');
+
+const safeEqual = (a: string, b: string) => {
+  const ba = Buffer.from(a);
+  const bb = Buffer.from(b);
+  return ba.length === bb.length && timingSafeEqual(ba, bb);
+};
+
+type UserLike = { id: string; email: string; emailVerifiedAt: Date | null };
+
+/** Email en la lista (y no es una cuenta demo). */
+const isListed = (config: Config, u: UserLike | null | undefined): u is UserLike =>
   !!u &&
-  u.emailVerifiedAt !== null &&
   !isDemoEmail(u.email) &&
   (config.DEMO_ALLOWED_EMAILS ?? []).includes(u.email.toLowerCase());
 
-// Para cualquiera que no esté habilitado, el modo demo no existe: siempre el mismo 404.
+/**
+ * Segundo factor: con `DEMO_ACCESS_KEY`, la cookie firmada de esa cuenta; sin clave, el email
+ * verificado (el MVP sin emails necesita la clave).
+ */
+const isUnlocked = (config: Config, u: UserLike, req: FastifyRequest) => {
+  if (!config.DEMO_ACCESS_KEY) return u.emailVerifiedAt !== null;
+  const cookie = req.cookies?.[DEMO_UNLOCK_COOKIE];
+  return !!cookie && safeEqual(cookie, unlockValue(config.DEMO_ACCESS_KEY, u.id));
+};
+
+// Para cualquiera que no esté en la lista, el modo demo no existe: siempre el mismo 404.
 const notFound = () => new AppError('not_found', 404, 'No encontrado');
+// Cuenta de la lista que todavía no ingresó la clave: la web muestra el formulario.
+const locked = () => new AppError('demo_locked', 403, 'Ingresá la clave del modo demo');
+
+/** Cuenta real de la lista (la actual o la de la cookie de origen), sin chequear la clave. */
+async function listedAccount(app: FastifyInstance, req: FastifyRequest) {
+  if (!demoEnabled(app.config) || !req.user) throw notFound();
+  if (!isDemoEmail(req.user.email)) {
+    if (!isListed(app.config, req.user)) throw notFound();
+    return { user: req.user as UserLike, originToken: null, originExpiresAt: null };
+  }
+  const token = req.cookies?.[DEMO_ORIGIN_COOKIE];
+  if (!token) throw notFound();
+  const origin = await sessionUser(app, token);
+  if (!origin || !isListed(app.config, origin)) throw notFound();
+  return { user: origin as UserLike, originToken: token, originExpiresAt: origin.expiresAt };
+}
 
 async function sessionUser(app: FastifyInstance, token: string) {
   const [row] = await app.db
@@ -62,20 +108,16 @@ async function sessionUser(app: FastifyInstance, token: string) {
  * ausente o inválida) es 404.
  */
 async function resolveOperator(app: FastifyInstance, req: FastifyRequest): Promise<Operator> {
-  if (!demoEnabled(app.config) || !req.user) throw notFound();
-  if (!isDemoEmail(req.user.email)) {
-    if (!isAllowed(app.config, req.user)) throw notFound();
-    return { id: req.user.id, email: req.user.email, originToken: null, originExpiresAt: null };
+  const acc = await listedAccount(app, req);
+  if (!isUnlocked(app.config, acc.user, req)) {
+    if (acc.originToken) throw notFound();
+    throw locked();
   }
-  const token = req.cookies?.[DEMO_ORIGIN_COOKIE];
-  if (!token) throw notFound();
-  const origin = await sessionUser(app, token);
-  if (!origin || !isAllowed(app.config, origin)) throw notFound();
   return {
-    id: origin.id,
-    email: origin.email,
-    originToken: token,
-    originExpiresAt: origin.expiresAt,
+    id: acc.user.id,
+    email: acc.user.email,
+    originToken: acc.originToken,
+    originExpiresAt: acc.originExpiresAt,
   };
 }
 
@@ -113,6 +155,38 @@ function setOriginCookie(reply: FastifyReply, config: Config, token: string, exp
 }
 
 const routes: FastifyPluginAsync = async (app) => {
+  const unlockLimit = createRateLimiter(app, {
+    name: 'demo_unlock',
+    max: 5,
+    windowMs: 3600_000,
+  });
+
+  // POST /v1/demo/unlock { key }: la cuenta de la lista ingresa la clave una vez.
+  app.post('/demo/unlock', async (req, reply) => {
+    const acc = await listedAccount(app, req);
+    const key = app.config.DEMO_ACCESS_KEY;
+    if (!key || acc.originToken) throw notFound();
+    await unlockLimit.hit(acc.user.id);
+    const { key: given } = DemoUnlockInput.parse(req.body);
+    if (!safeEqual(given, key)) {
+      app.log.warn({ demo: true, operatorId: acc.user.id }, 'demo.unlock_failed');
+      throw new AppError('invalid_key', 403, 'Clave incorrecta');
+    }
+    reply.setCookie(
+      DEMO_UNLOCK_COOKIE,
+      unlockValue(key, acc.user.id),
+      sessionCookieOptions(app.config, new Date(app.clock.now().getTime() + UNLOCK_TTL_MS)),
+    );
+    const op: Operator = {
+      id: acc.user.id,
+      email: acc.user.email,
+      originToken: null,
+      originExpiresAt: null,
+    };
+    audit(app, op, 'desbloquear');
+    return status(app, op, null);
+  });
+
   // GET /v1/demo: estado del modo demo (404 para quien no esté habilitado).
   app.get('/demo', async (req) => {
     const op = await resolveOperator(app, req);

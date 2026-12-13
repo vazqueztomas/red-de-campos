@@ -58,6 +58,9 @@ const EnvSchema = z.object({
   // hace falta que el email de la cuenta (verificado) esté en DEMO_ALLOWED_EMAILS.
   DEMO_MODE: z.enum(['on', 'off']).default('off'),
   DEMO_ALLOWED_EMAILS: z.string().optional(),
+  // Clave secreta del modo demo: si está definida, la cuenta de la lista tiene que ingresarla una
+  // vez (queda una cookie firmada). Sin clave, se exige el email verificado.
+  DEMO_ACCESS_KEY: z.string().min(16).optional(),
   TRUST_PROXY: z
     .enum(['true', 'false'])
     .optional()

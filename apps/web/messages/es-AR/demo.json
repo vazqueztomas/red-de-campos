@@ -23,5 +23,12 @@
     "text": "Modo demo: estás viendo como {nombre}.",
     "switch": "Cambiar",
     "exit": "Volver a mi cuenta"
+  },
+  "locked": {
+    "text": "Ingresá la clave del modo demo. Se pide una sola vez en este navegador.",
+    "label": "Clave",
+    "submit": "Desbloquear",
+    "invalid": "Clave incorrecta.",
+    "tooMany": "Demasiados intentos. Probá en una hora."
   }
 }

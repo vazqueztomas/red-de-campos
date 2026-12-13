@@ -12,7 +12,7 @@ vi.mock('@/features/auth/auth-provider', () => ({
   useAuth: () => ({ status: user ? 'authenticated' : 'anonymous', user }),
 }));
 vi.mock('./client', () => ({
-  demoApi: { status: vi.fn(), enter: vi.fn(), exit: vi.fn(), reset: vi.fn() },
+  demoApi: { status: vi.fn(), enter: vi.fn(), exit: vi.fn(), reset: vi.fn(), unlock: vi.fn() },
   reloadAs: vi.fn(),
 }));
 const api = vi.mocked(demoApi);
@@ -39,6 +39,21 @@ describe('DemoScreen', () => {
     renderEs(<DemoScreen />);
     expect(await screen.findByTestId('demo-unavailable')).toBeTruthy();
     expect(screen.queryByTestId('demo-enter-responsable')).toBeNull();
+  });
+
+  it('pide la clave si la cuenta está en la lista pero bloqueada', async () => {
+    api.status.mockRejectedValue(new ApiError(403, 'demo_locked', 'Ingresá la clave'));
+    api.unlock.mockRejectedValueOnce(new ApiError(403, 'invalid_key', 'Clave incorrecta'));
+    api.unlock.mockResolvedValueOnce(status());
+    renderEs(<DemoScreen />);
+    const input = await screen.findByLabelText('Clave');
+    fireEvent.change(input, { target: { value: 'mala' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Desbloquear' }));
+    expect(await screen.findByText('Clave incorrecta.')).toBeTruthy();
+    fireEvent.change(input, { target: { value: 'buena' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Desbloquear' }));
+    expect(await screen.findByTestId('demo-enter-responsable')).toBeTruthy();
+    expect(api.unlock).toHaveBeenLastCalledWith('buena');
   });
 
   it('entra como una persona y recarga la app', async () => {

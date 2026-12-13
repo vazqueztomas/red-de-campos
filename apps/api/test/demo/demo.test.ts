@@ -152,10 +152,11 @@ describe('modo demo (habilitado para una cuenta)', () => {
     expect(res.statusCode).toBe(404);
   });
 
-  it('la cuenta habilitada sin email verificado no puede entrar', async () => {
+  it('sin clave configurada, la cuenta habilitada sin email verificado no puede entrar', async () => {
     const tomas = await createUser(app, { email: TOMAS, verified: false });
     const { res } = await enter(await loginAs(app, tomas), 'responsable');
-    expect(res.statusCode).toBe(404);
+    expect(res.statusCode).toBe(403);
+    expect(res.json().error.code).toBe('demo_locked');
   });
 
   it('una sesión demo sin la cookie de origen (o con una falsa) no puede cambiar de persona', async () => {
@@ -290,6 +291,89 @@ describe('modo demo (habilitado para una cuenta)', () => {
       await jobs.runPending();
       expect(readOutbox(app)).toEqual([]);
     });
+  });
+});
+
+describe('modo demo con clave (sin emails verificados)', () => {
+  const KEY = 'clave-secreta-de-prueba-123';
+  beforeAll(async () => {
+    app = await buildTestApp({
+      clock,
+      config: {
+        ...DEMO_CONFIG,
+        DEMO_ALLOWED_EMAILS: [TOMAS, 'otra@example.com'],
+        DEMO_ACCESS_KEY: KEY,
+      },
+    });
+  });
+  afterAll(async () => {
+    await app.close();
+  });
+  beforeEach(async () => {
+    await resetDb(app.db);
+    await ensureGeo(app);
+  });
+
+  const unlock = (cookie: string | undefined, key: string) =>
+    inject(app, { method: 'POST', url: '/v1/demo/unlock', payload: { key }, cookie });
+
+  it('la cuenta de la lista sin verificar entra después de ingresar la clave una vez', async () => {
+    const tomas = await createUser(app, { email: TOMAS, verified: false });
+    let jar = await loginAs(app, tomas);
+    const st = await inject(app, { method: 'GET', url: '/v1/demo', cookie: jar });
+    expect(st.statusCode).toBe(403);
+    expect(st.json().error.code).toBe('demo_locked');
+    expect((await enter(jar, 'responsable')).res.statusCode).toBe(403);
+
+    const bad = await unlock(jar, 'otra-clave-cualquiera');
+    expect(bad.statusCode).toBe(403);
+    expect(bad.json().error.code).toBe('invalid_key');
+
+    const ok = await unlock(jar, KEY);
+    expect(ok.statusCode).toBe(200);
+    jar = applyCookies(jar, ok);
+    expect(jar).toContain('demo_unlock=');
+    const r = await enter(jar, 'muestreador');
+    expect(r.res.statusCode).toBe(200);
+    jar = r.cookie;
+    expect((await me(jar)).email).toBe(`muestreador@${DEMO_EMAIL_DOMAIN}`);
+    const out = await inject(app, { method: 'POST', url: '/v1/demo/exit', cookie: jar });
+    expect(out.statusCode).toBe(204);
+    expect((await me(applyCookies(jar, out))).email).toBe(TOMAS);
+  });
+
+  it('el email verificado ya no alcanza: con clave configurada hace falta la clave', async () => {
+    const tomas = await createUser(app, { email: TOMAS });
+    const { res } = await enter(await loginAs(app, tomas), 'responsable');
+    expect(res.statusCode).toBe(403);
+  });
+
+  it('un usuario fuera de la lista no puede desbloquear ni con la clave correcta', async () => {
+    const otro = await createUser(app);
+    const c = await loginAs(app, otro);
+    const res = await unlock(c, KEY);
+    expect(res.statusCode).toBe(404);
+    expect(res.cookies.find((k) => k.name === 'demo_unlock')).toBeUndefined();
+    expect((await unlock(undefined, KEY)).statusCode).toBe(404);
+  });
+
+  it('la cookie de desbloqueo de una cuenta no sirve para otra', async () => {
+    const tomas = await createUser(app, { email: TOMAS });
+    const otra = await createUser(app, { email: 'otra@example.com' });
+    const ok = await unlock(await loginAs(app, tomas), KEY);
+    const cookie = ok.cookies.find((k) => k.name === 'demo_unlock')!;
+    const jar = `${await loginAs(app, otra)}; demo_unlock=${cookie.value}`;
+    expect((await enter(jar, 'responsable')).res.statusCode).toBe(403);
+    expect(
+      (await enter(`${await loginAs(app, otra)}; demo_unlock=falsa`, 'responsable')).res.statusCode,
+    ).toBe(403);
+  });
+
+  it('limita los intentos de clave', async () => {
+    const tomas = await createUser(app, { email: TOMAS });
+    const c = await loginAs(app, tomas);
+    for (let i = 0; i < 5; i++) expect((await unlock(c, 'mala-mala-mala')).statusCode).toBe(403);
+    expect((await unlock(c, KEY)).statusCode).toBe(429);
   });
 });
 

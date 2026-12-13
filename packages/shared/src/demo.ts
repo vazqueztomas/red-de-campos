@@ -13,6 +13,9 @@ export const isDemoEmail = (email: string) =>
 export const DemoEnterInput = z.object({ persona: DemoPersona });
 export type DemoEnterInput = z.infer<typeof DemoEnterInput>;
 
+export const DemoUnlockInput = z.object({ key: z.string().min(1).max(200) });
+export type DemoUnlockInput = z.infer<typeof DemoUnlockInput>;
+
 export const DemoStatus = z.object({
   /** Persona activa, o null si la sesión es la cuenta real. */
   active: DemoPersona.nullable(),
