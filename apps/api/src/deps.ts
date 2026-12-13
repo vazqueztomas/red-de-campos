@@ -1,3 +1,4 @@
+import { UPLOAD_RULES } from '@campos/shared/uploads';
 import type { AppDeps } from './app';
 import { systemClock } from './clock';
 import type { Config } from './config';
@@ -7,6 +8,7 @@ import { createConsoleMailer, type Mailer } from './modules/mailer';
 import { createResendMailer } from './modules/mailer/resend';
 import { createSmtpMailer } from './modules/mailer/smtp';
 import type { Storage } from './modules/storage';
+import { createBlobStorage } from './modules/storage/blob';
 import { createLocalStorage } from './modules/storage/local';
 import { createR2Storage } from './modules/storage/r2';
 
@@ -32,6 +34,13 @@ function createMailer(config: Config): Mailer {
 }
 
 function createStorage(config: Config): Storage {
+  if (config.STORAGE_DRIVER === 'blob') {
+    const rules = Object.values(UPLOAD_RULES);
+    return createBlobStorage({
+      allowedContentTypes: [...new Set(rules.flatMap((r) => [...r.contentTypes]))],
+      maximumSizeInBytes: Math.max(...rules.map((r) => r.maxBytes)),
+    });
+  }
   if (config.STORAGE_DRIVER === 'r2') {
     return createR2Storage({
       accountId: config.R2_ACCOUNT_ID as string,
