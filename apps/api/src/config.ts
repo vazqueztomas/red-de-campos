@@ -21,6 +21,11 @@ const EnvSchema = z.object({
   // URL pública de la API (se usa para armar URLs firmadas del storage local).
   API_ORIGIN: z.string().url().default('http://localhost:3001'),
   // Secreto para firmar URLs del driver de storage local (solo desarrollo/test).
+  // Credenciales de Cloudflare R2 (obligatorias con STORAGE_DRIVER=r2).
+  R2_ACCOUNT_ID: z.string().optional(),
+  R2_ACCESS_KEY_ID: z.string().optional(),
+  R2_SECRET_ACCESS_KEY: z.string().optional(),
+  R2_BUCKET: z.string().optional(),
   STORAGE_SIGNING_SECRET: z.string().default('dev-only-secret-change-me'),
 });
 
@@ -34,6 +39,17 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   if (!parsed.success) {
     const detail = parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ');
     throw new Error(`Configuración inválida: ${detail}`);
+  }
+  if (parsed.data.STORAGE_DRIVER === 'r2') {
+    const missing = [
+      'R2_ACCOUNT_ID',
+      'R2_ACCESS_KEY_ID',
+      'R2_SECRET_ACCESS_KEY',
+      'R2_BUCKET',
+    ].filter((k) => !parsed.data[k as keyof typeof parsed.data]);
+    if (missing.length) {
+      throw new Error(`Configuración inválida: con STORAGE_DRIVER=r2 faltan ${missing.join(', ')}`);
+    }
   }
   const { ALLOWED_ORIGINS, ...rest } = parsed.data;
   return { ...rest, ALLOWED_ORIGINS: ALLOWED_ORIGINS ? csv(ALLOWED_ORIGINS) : [rest.WEB_ORIGIN] };

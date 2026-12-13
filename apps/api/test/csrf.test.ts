@@ -8,7 +8,6 @@ async function app() {
         a[m]('/t/mut', async () => ({ ok: true }));
       }
       a.get('/t/read', async () => ({ ok: true }));
-      a.put('/v1/uploads/local/*', async () => ({ ok: true }));
     },
   });
 }
@@ -80,7 +79,9 @@ describe('CSRF', () => {
   it('excepción: PUT a la URL firmada del storage local', async () => {
     const a = await app();
     const res = await a.inject({ method: 'PUT', url: '/v1/uploads/local/campos/x/foto.png' });
-    expect(res.statusCode).toBe(200);
+    // La ruta real responde (clave inválida), pero no 403 csrf.
+    expect(res.statusCode).toBe(400);
+    expect(res.json().error.code).toBe('invalid_key');
     await a.close();
   });
 });

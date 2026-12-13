@@ -11,19 +11,35 @@ export interface LocalStorageOptions {
   now?: () => Date;
 }
 
+/** Datos del PUT que quedan firmados (tamaño declarado y Content-Type). */
+export interface SignedExtra {
+  sizeBytes?: number;
+  contentType?: string;
+}
+
 export interface LocalStorage extends Storage {
   /** Ruta absoluta en disco para una clave (protegida contra path traversal). */
   pathFor(key: string): string;
   /** Verifica `method`, `exp` (epoch seconds) y `sig` de una URL firmada por este driver. */
-  verifySignature(key: string, method: 'GET' | 'PUT', exp: number, sig: string): boolean;
+  verifySignature(
+    key: string,
+    method: 'GET' | 'PUT',
+    exp: number,
+    sig: string,
+    extra?: SignedExtra,
+  ): boolean;
 }
 
 export function createLocalStorage(opts: LocalStorageOptions): LocalStorage {
   const root = resolve(opts.dir);
   const now = opts.now ?? (() => new Date());
 
-  const sign = (key: string, method: string, exp: number) =>
-    createHmac('sha256', opts.secret).update(`${method}\n${key}\n${exp}`).digest('hex');
+  const sign = (key: string, method: string, exp: number, extra: SignedExtra = {}) => {
+    let payload = `${method}\n${key}\n${exp}`;
+    if (extra.sizeBytes !== undefined) payload += `\nsize=${extra.sizeBytes}`;
+    if (extra.contentType !== undefined) payload += `\nct=${extra.contentType}`;
+    return createHmac('sha256', opts.secret).update(payload).digest('hex');
+  };
 
   const pathFor = (key: string) => {
     const p = resolve(join(root, key));
@@ -43,12 +59,17 @@ export function createLocalStorage(opts: LocalStorageOptions): LocalStorage {
     },
     async getSignedUrl(key, o: SignedUrlOptions) {
       const exp = Math.floor(now().getTime() / 1000) + (o.expiresInSec ?? 600);
-      const sig = sign(key, o.method, exp);
-      return `${opts.apiOrigin}/v1/uploads/local/${key}?exp=${exp}&sig=${sig}`;
+      const extra: SignedExtra =
+        o.method === 'PUT' ? { sizeBytes: o.sizeBytes, contentType: o.contentType } : {};
+      const sig = sign(key, o.method, exp, extra);
+      const q = new URLSearchParams({ exp: String(exp), sig });
+      if (extra.sizeBytes !== undefined) q.set('size', String(extra.sizeBytes));
+      if (extra.contentType !== undefined) q.set('ct', extra.contentType);
+      return `${opts.apiOrigin}/v1/uploads/local/${key}?${q.toString()}`;
     },
-    verifySignature(key, method, exp, sig) {
+    verifySignature(key, method, exp, sig, extra) {
       if (exp * 1000 < now().getTime()) return false;
-      const expected = Buffer.from(sign(key, method, exp));
+      const expected = Buffer.from(sign(key, method, exp, extra));
       const got = Buffer.from(sig);
       return expected.length === got.length && timingSafeEqual(expected, got);
     },
