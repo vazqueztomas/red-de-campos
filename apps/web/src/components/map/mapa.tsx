@@ -1,32 +1,76 @@
 'use client';
 
-import type { Map as MapLibreMap, StyleSpecification } from 'maplibre-gl';
+import type { IControl, Map as MapLibreMap, StyleSpecification } from 'maplibre-gl';
 import * as maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef } from 'react';
-import {
-  MAP_TILE_SIZE,
-  MAP_TILES_ATTRIBUTION,
-  MAP_TILES_MAX_ZOOM,
-  MAP_TILES_URL,
-} from '@/lib/config';
+import { MAP_ENV } from '@/lib/config';
+import { attributionFor, refreshAttribution } from './attribution';
+import { type MapProviders, type RasterProvider, resolveMapProviders } from './providers';
 
-/** Estilo raster mínimo con el proveedor configurado por env (ver `lib/config.ts`). */
-export function buildBaseStyle(): StyleSpecification {
+export const SATELITE_LAYER = 'satelite';
+
+function rasterSource(p: RasterProvider) {
+  return {
+    type: 'raster' as const,
+    tiles: p.tiles,
+    tileSize: p.tileSize,
+    maxzoom: p.maxzoom,
+    attribution: attributionFor(p),
+  };
+}
+
+/**
+ * Estilo raster mínimo con el proveedor configurado por env (ver `providers.ts`). La capa
+ * satelital arranca oculta: MapLibre no baja teselas de una fuente sin capas visibles, así que
+ * no gasta datos hasta que el usuario la activa.
+ */
+export function buildBaseStyle(
+  providers: MapProviders = resolveMapProviders(MAP_ENV),
+): StyleSpecification {
   return {
     version: 8,
-    sources: {
-      base: {
-        type: 'raster',
-        tiles: [MAP_TILES_URL],
-        tileSize: MAP_TILE_SIZE,
-        maxzoom: MAP_TILES_MAX_ZOOM,
-        attribution: MAP_TILES_ATTRIBUTION,
-      },
-    },
-    layers: [{ id: 'base', type: 'raster', source: 'base' }],
+    sources: { base: rasterSource(providers.base), satelite: rasterSource(providers.satellite) },
+    layers: [
+      { id: 'base', type: 'raster', source: 'base' },
+      { id: SATELITE_LAYER, type: 'raster', source: 'satelite', layout: { visibility: 'none' } },
+    ],
   };
+}
+
+/** Botón "Satélite / Mapa" que alterna la capa satelital. */
+class SateliteControl implements IControl {
+  private container?: HTMLDivElement;
+  constructor(private labels: { satelite: string; mapa: string }) {}
+
+  onAdd(map: MapLibreMap) {
+    const div = document.createElement('div');
+    div.className = 'maplibregl-ctrl maplibregl-ctrl-group';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.style.width = 'auto';
+    btn.style.padding = '0 8px';
+    btn.style.fontSize = '13px';
+    const render = (on: boolean) => {
+      btn.textContent = on ? this.labels.mapa : this.labels.satelite;
+      btn.setAttribute('aria-pressed', String(on));
+    };
+    render(false);
+    btn.addEventListener('click', () => {
+      if (!map.getLayer(SATELITE_LAYER)) return;
+      const on = map.getLayoutProperty(SATELITE_LAYER, 'visibility') !== 'visible';
+      map.setLayoutProperty(SATELITE_LAYER, 'visibility', on ? 'visible' : 'none');
+      render(on);
+    });
+    div.appendChild(btn);
+    this.container = div;
+    return div;
+  }
+
+  onRemove() {
+    this.container?.remove();
+  }
 }
 
 export interface MapaProps {
@@ -37,6 +81,8 @@ export interface MapaProps {
   /** Recibe la instancia ya cargada para agregar capas, marcadores o dibujo. */
   onReady?: (map: MapLibreMap) => void;
   onClick?: (lngLat: { lng: number; lat: number }) => void;
+  /** Muestra el botón para alternar la vista satelital. Default: sí. */
+  sateliteToggle?: boolean;
 }
 
 // Centro por defecto: Pergamino (zona del seed).
@@ -48,6 +94,7 @@ export function Mapa({
   className = 'h-80 w-full',
   onReady,
   onClick,
+  sateliteToggle = true,
 }: MapaProps) {
   const t = useTranslations('common');
   const container = useRef<HTMLDivElement>(null);
@@ -59,13 +106,22 @@ export function Mapa({
   // biome-ignore lint/correctness/useExhaustiveDependencies: el mapa se crea una sola vez
   useEffect(() => {
     if (!container.current) return;
+    const providers = resolveMapProviders(MAP_ENV);
     const map = new maplibregl.Map({
       container: container.current,
-      style: buildBaseStyle(),
+      style: buildBaseStyle(providers),
       center,
       zoom,
     });
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+    if (sateliteToggle) {
+      map.addControl(
+        new SateliteControl({ satelite: t('map.satelite'), mapa: t('map.mapa') }),
+        'top-left',
+      );
+    }
+    void refreshAttribution(providers.base);
+    void refreshAttribution(providers.satellite);
     map.on('load', () => onReadyRef.current?.(map));
     map.on('click', (e: maplibregl.MapMouseEvent) =>
       onClickRef.current?.({ lng: e.lngLat.lng, lat: e.lngLat.lat }),
