@@ -1,9 +1,9 @@
-import type { RegisterInput } from '@campos/shared/auth';
+import type { RegisterInput, UpdateMeInput } from '@campos/shared/auth';
 import { desc, eq } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { consents, users } from '../../db/schema';
 import { AppError } from '../../http/errors';
-import { hashPassword } from './password';
+import { burnPasswordCheck, hashPassword, verifyPassword } from './password';
 import { createSession } from './session';
 import { createEmailToken } from './tokens';
 
@@ -80,4 +80,51 @@ export async function registerUser(
     }
     throw err;
   }
+}
+
+/** Login: mismo error si el email no existe o la contraseña es incorrecta. */
+export async function loginUser(
+  app: FastifyInstance,
+  input: { email: string; password: string },
+  meta: { userAgent?: string | null },
+) {
+  const [user] = await app.db.select().from(users).where(eq(users.email, input.email));
+  const ok = user
+    ? await verifyPassword(user.passwordHash, input.password)
+    : (await burnPasswordCheck(input.password), false);
+  if (!user || !ok)
+    throw new AppError('invalid_credentials', 401, 'Email o contraseña incorrectos');
+  const session = await createSession(app.db, user.id, {
+    now: app.clock.now(),
+    userAgent: meta.userAgent,
+  });
+  return { user, session };
+}
+
+export async function updateMe(app: FastifyInstance, userId: string, input: UpdateMeInput) {
+  const { aggregateDataOk, ...profile } = input;
+  return app.db.transaction(async (tx) => {
+    if (aggregateDataOk !== undefined) {
+      const [latest] = await tx
+        .select({ aggregateDataOk: consents.aggregateDataOk })
+        .from(consents)
+        .where(eq(consents.userId, userId))
+        .orderBy(desc(consents.acceptedAt), desc(consents.createdAt))
+        .limit(1);
+      if (latest?.aggregateDataOk !== aggregateDataOk) {
+        await tx.insert(consents).values({
+          userId,
+          termsVersion: app.config.TERMS_VERSION,
+          aggregateDataOk,
+          acceptedAt: app.clock.now(),
+        });
+      }
+    }
+    const [user] = await tx
+      .update(users)
+      .set({ ...profile, updatedAt: app.clock.now() })
+      .where(eq(users.id, userId))
+      .returning();
+    return user!;
+  });
 }

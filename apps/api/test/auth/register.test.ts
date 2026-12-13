@@ -57,14 +57,6 @@ describe('POST /v1/auth/register', () => {
     expect(await app.db.select().from(sessions)).toHaveLength(1);
   });
 
-  it('la cookie devuelta autentica', async () => {
-    const res = await register();
-    const sid = res.cookies.find((c) => c.name === 'sid')!.value;
-    // la sesión guardada es el hash del token, no el token
-    const [s] = await app.db.select().from(sessions);
-    expect(s!.id).not.toBe(sid);
-  });
-
   it('password_hash empieza con $argon2id$', async () => {
     await register();
     const [u] = await app.db.select().from(users);

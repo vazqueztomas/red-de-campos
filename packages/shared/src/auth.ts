@@ -22,3 +22,21 @@ export const RegisterInput = z.object({
 });
 export type RegisterInput = z.infer<typeof RegisterInput>;
 export type RegisterInputRaw = z.input<typeof RegisterInput>;
+
+export const LoginInput = z.object({
+  email: EmailSchema,
+  password: z.string().min(1).max(200),
+});
+export type LoginInput = z.infer<typeof LoginInput>;
+
+export const UpdateMeInput = z
+  .object({
+    nombre: z.string().trim().min(1).max(120),
+    telefono: z.string().trim().max(40).nullable(),
+    actividad: ActividadSchema,
+    empresa: z.string().trim().max(120).nullable(),
+    aggregateDataOk: z.boolean(),
+  })
+  .partial()
+  .refine((v) => Object.keys(v).length > 0, { message: 'Sin cambios' });
+export type UpdateMeInput = z.infer<typeof UpdateMeInput>;
