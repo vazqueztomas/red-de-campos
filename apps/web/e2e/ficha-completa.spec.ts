@@ -63,12 +63,9 @@ test('el muestreador ve el vencimiento y puede pedir extensión, sin gestión', 
     .getByRole('link', { name: /El Ombú/ })
     .first()
     .click();
-  // Desde el inicio se abre la ficha pública (con el aviso y "Pedir extensión"); el vencimiento
-  // con días está en la ficha completa.
-  await page.waitForURL(/\/campos\/[^/]+$/);
-  await expect(page.getByRole('button', { name: 'Pedir extensión' })).toBeVisible();
-  await page.getByRole('link', { name: 'Ir a la ficha completa' }).click();
+  // Desde el inicio se abre directo la ficha completa (funciona también sin conexión).
   await page.waitForURL(/\/campos\/[^/]+\/completa$/);
+  await expect(page.getByRole('button', { name: 'Pedir extensión' })).toBeVisible();
   await expect(page.getByTestId('vencimiento')).toContainText('vence en');
   await expect(page.getByRole('link', { name: 'Editar campo' })).toHaveCount(0);
 });
