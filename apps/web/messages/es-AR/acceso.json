@@ -79,8 +79,8 @@
     "back": "Volver al campo",
     "roles": {
       "responsable": "Responsable",
-      "editor": "Editor",
-      "lector": "Lector"
+      "editor": "Ver y cargar datos",
+      "lector": "Solo ver"
     },
     "expiry": {
       "default": "Según el rol (30 días lector, sin vencimiento editor)",
@@ -144,7 +144,7 @@
       "intro": "Aceptá la invitación para sumarte al campo.",
       "accept": "Aceptar invitación",
       "accepting": "Aceptando…",
-      "success": "Ya sos parte de {campoName} como {role}.",
+      "success": "Ya sos parte de {campoName} ({role}).",
       "goCampo": "Ir al campo",
       "otherAccount": "Ingresar con otra cuenta",
       "verifyEmail": "Ir a verificar mi email"

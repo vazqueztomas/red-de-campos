@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useEmailEnabled } from '@/lib/app-config';
-import { ROUTES } from '@/lib/routes';
+import { paths, ROUTES } from '@/lib/routes';
 import { loginRequest, safeNext } from './auth-api';
 import { useAuth } from './auth-provider';
 import { buttonCls, FormError, linkCls, TextField } from './fields';
@@ -73,7 +73,7 @@ export function LoginForm() {
         )}
         <span>
           {t('login.noAccount')}{' '}
-          <Link href={ROUTES.registro.pattern} className={linkCls}>
+          <Link href={next !== '/' ? paths.registro(next) : paths.registro()} className={linkCls}>
             {t('login.registerLink')}
           </Link>
         </span>

@@ -185,6 +185,7 @@
       "errorMas": "No se pudieron cargar más novedades.",
       "foto": "Foto de la novedad de {autor}",
       "fotoNoDisponible": "Foto no disponible"
-    }
+    },
+    "invitar": "＋ Invitar"
   }
 }
