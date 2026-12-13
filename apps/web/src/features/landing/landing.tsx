@@ -410,6 +410,14 @@ export function Landing() {
               visual={<MockSuelo />}
             />
             <Tarjeta
+              title="Clima e historial de la zona"
+              text="Lluvia, temperatura y humedad del suelo día por día desde hace 10 años, por semana, mes o campaña. Tus pluviómetros mandan; los días sin carga se completan con la estimación satelital de NASA POWER, marcada como estimada."
+            />
+            <Tarjeta
+              title="Condiciones previas al muestreo"
+              text="Antes de ir al campo, el muestreador ve cómo venía la zona: lluvia de los últimos 7, 30 y 90 días contra la normal, días desde la última lluvia fuerte y la humedad del suelo."
+            />
+            <Tarjeta
               title="Novedades con foto"
               text="Responsable, editores y lectores dejan lo que ven en el campo: un camino cortado, una tranquera rota, el estado de un lote."
               visual={<MockNovedad />}
@@ -465,8 +473,8 @@ export function Landing() {
               <span className="mr-2 rounded-md bg-aviso px-2 py-0.5 text-xs text-aviso-tinta">
                 Próximamente
               </span>
-              Historial de condiciones del campo y datos de suelo por zona, a partir de la
-              información que los usuarios acepten compartir de forma anónima.
+              Datos de suelo de referencia por zona (cartas de suelos del INTA: índice de
+              productividad, capacidad de uso y textura) en la ficha de cada campo.
             </p>
           </div>
         </Seccion>

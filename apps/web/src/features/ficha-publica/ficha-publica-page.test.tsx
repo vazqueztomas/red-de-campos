@@ -19,6 +19,12 @@ vi.mock('./ubicacion-mapa', () => ({
     <div data-testid="mapa-aprox">{`${lat},${lng}`}</div>
   ),
 }));
+vi.mock('@/features/clima/condiciones-previas', () => ({
+  CondicionesPrevias: () => <div data-testid="condiciones-previas" />,
+}));
+vi.mock('@/features/clima/clima-tab', () => ({
+  ClimaTab: () => <div data-testid="tab-clima" />,
+}));
 const apiMock = vi.fn();
 vi.mock('@/lib/api', async (orig) => ({
   ...(await orig<typeof import('@/lib/api')>()),

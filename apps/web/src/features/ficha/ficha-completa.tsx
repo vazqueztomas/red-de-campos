@@ -5,12 +5,13 @@ import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { vencePronto } from '@/features/acceso/api';
 import { SolicitarModal } from '@/features/acceso/solicitar-modal';
+import { ClimaTab } from '@/features/clima/clima-tab';
 import { paths } from '@/lib/routes';
 import { OfflineBanner } from './offline-banner';
 import { LluviasTab, LotesTab, NovedadesTab, ResumenTab, SueloTab } from './tabs';
 import { useFicha } from './use-ficha';
 
-type TabId = 'resumen' | 'lluvias' | 'lotes' | 'suelo' | 'novedades';
+type TabId = 'resumen' | 'lluvias' | 'clima' | 'lotes' | 'suelo' | 'novedades';
 
 const DAY = 24 * 3600 * 1000;
 
@@ -57,6 +58,7 @@ export function FichaCompleta({ campoId }: { campoId: string }) {
   const tabs: TabId[] = [
     'resumen',
     'lluvias',
+    'clima',
     ...(simple ? [] : ['lotes' as const]),
     'suelo',
     'novedades',
@@ -134,6 +136,7 @@ export function FichaCompleta({ campoId }: { campoId: string }) {
       <section role="tabpanel" id={`panel-${active}`} aria-labelledby={`tab-${active}`}>
         {active === 'resumen' && <ResumenTab ficha={ficha} />}
         {active === 'lluvias' && <LluviasTab ficha={ficha} puedeEscribir={puedeEscribir} />}
+        {active === 'clima' && <ClimaTab campoId={campoId} />}
         {active === 'lotes' && <LotesTab ficha={ficha} />}
         {active === 'suelo' && <SueloTab ficha={ficha} mostrarLote={!simple} />}
         {active === 'novedades' && <NovedadesTab ficha={ficha} mostrarLote={!simple} />}
