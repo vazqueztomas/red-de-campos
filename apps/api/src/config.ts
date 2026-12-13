@@ -13,10 +13,15 @@ const EnvSchema = z.object({
   WEB_ORIGIN: z.string().url().default('http://localhost:3000'),
   // Orígenes permitidos para mutaciones (CSRF). Si no se define, solo WEB_ORIGIN.
   ALLOWED_ORIGINS: z.string().optional(),
-  MAIL_DRIVER: z.enum(['console', 'resend']).default('console'),
+  MAIL_DRIVER: z.enum(['console', 'resend', 'smtp']).default('console'),
   // Solo con MAIL_DRIVER=resend.
   RESEND_API_KEY: z.string().optional(),
   MAIL_FROM: z.string().optional(),
+  // Solo con MAIL_DRIVER=smtp (stack local con Mailpit; nunca en producción).
+  SMTP_HOST: z.string().optional(),
+  SMTP_PORT: z.coerce.number().int().min(1).max(65535).optional(), // default 1025 (en deps)
+  SMTP_USER: z.string().optional(),
+  SMTP_PASS: z.string().optional(),
   STORAGE_DRIVER: z.enum(['local', 'r2']).default('local'),
   TERMS_VERSION: z.string().default('2026-12'),
   MAIL_OUTBOX_DIR: z.string().default('.mail-outbox'),
@@ -29,6 +34,13 @@ const EnvSchema = z.object({
   R2_ACCESS_KEY_ID: z.string().optional(),
   R2_SECRET_ACCESS_KEY: z.string().optional(),
   R2_BUCKET: z.string().optional(),
+  // Opcionales, solo local (MinIO). En producción no se definen.
+  R2_ENDPOINT: z.string().url().optional(),
+  R2_PUBLIC_ENDPOINT: z.string().url().optional(),
+  R2_FORCE_PATH_STYLE: z
+    .enum(['true', 'false'])
+    .optional()
+    .transform((v) => (v === undefined ? undefined : v === 'true')),
   STORAGE_SIGNING_SECRET: z.string().default('dev-only-secret-change-me'),
 });
 
@@ -53,6 +65,9 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     if (missing.length) {
       throw new Error(`Configuración inválida: con STORAGE_DRIVER=r2 faltan ${missing.join(', ')}`);
     }
+  }
+  if (parsed.data.MAIL_DRIVER === 'smtp' && !parsed.data.SMTP_HOST) {
+    throw new Error('Configuración inválida: con MAIL_DRIVER=smtp falta SMTP_HOST');
   }
   const { ALLOWED_ORIGINS, ...rest } = parsed.data;
   return { ...rest, ALLOWED_ORIGINS: ALLOWED_ORIGINS ? csv(ALLOWED_ORIGINS) : [rest.WEB_ORIGIN] };

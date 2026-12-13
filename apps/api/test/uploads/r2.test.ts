@@ -71,3 +71,59 @@ describe('driver R2 (cliente mockeado)', () => {
     expect(c.R2_BUCKET).toBe('d');
   });
 });
+
+describe('driver R2/S3: endpoint configurable (MinIO local)', () => {
+  const base = { accountId: 'acc', accessKeyId: 'k', secretAccessKey: 's', bucket: 'campos' };
+
+  it('sin endpoint firma contra R2 (virtual-hosted, sin cambios)', async () => {
+    const url = await createR2Storage(base).getSignedUrl('a/b.jpg', {
+      method: 'PUT',
+      contentType: 'image/jpeg',
+      sizeBytes: 10,
+    });
+    expect(new URL(url).host).toBe('campos.acc.r2.cloudflarestorage.com');
+  });
+
+  it('con endpoint + forcePathStyle firma host/bucket/key contra MinIO', async () => {
+    const url = await createR2Storage({
+      ...base,
+      endpoint: 'http://minio:9000',
+      forcePathStyle: true,
+    }).getSignedUrl('a/b.jpg', { method: 'PUT', contentType: 'image/jpeg', sizeBytes: 10 });
+    const u = new URL(url);
+    expect(u.origin).toBe('http://minio:9000');
+    expect(u.pathname).toBe('/campos/a/b.jpg');
+    expect(u.searchParams.get('X-Amz-Signature')).toBeTruthy();
+  });
+
+  it('publicEndpoint cambia solo el host de las URLs firmadas', async () => {
+    const url = await createR2Storage({
+      ...base,
+      endpoint: 'http://minio:9000',
+      publicEndpoint: 'http://localhost:9000',
+      forcePathStyle: true,
+    }).getSignedUrl('a/b.jpg', { method: 'GET' });
+    expect(new URL(url).origin).toBe('http://localhost:9000');
+  });
+
+  it('la config acepta R2_ENDPOINT y R2_FORCE_PATH_STYLE (opcionales)', () => {
+    const env = {
+      DATABASE_URL: 'postgres://u:p@h/d',
+      STORAGE_DRIVER: 'r2',
+      R2_ACCOUNT_ID: 'a',
+      R2_ACCESS_KEY_ID: 'b',
+      R2_SECRET_ACCESS_KEY: 'c',
+      R2_BUCKET: 'd',
+    };
+    const prod = loadConfig(env);
+    expect(prod.R2_ENDPOINT).toBeUndefined();
+    expect(prod.R2_FORCE_PATH_STYLE).toBeUndefined();
+    const local = loadConfig({
+      ...env,
+      R2_ENDPOINT: 'http://minio:9000',
+      R2_FORCE_PATH_STYLE: 'true',
+    });
+    expect(local.R2_ENDPOINT).toBe('http://minio:9000');
+    expect(local.R2_FORCE_PATH_STYLE).toBe(true);
+  });
+});
