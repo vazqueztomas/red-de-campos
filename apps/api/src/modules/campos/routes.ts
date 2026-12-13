@@ -14,6 +14,7 @@ import { AppError } from '../../http/errors';
 import { authorize, getActiveRole } from '../access/authorize';
 import { createRateLimiter } from '../auth/rate-limit';
 import { requireUser } from '../auth/session';
+import { ensureCelda, requestSync } from '../clima/service';
 import { assertSameSandbox } from '../demo/scope';
 import { emailEnabled } from '../mailer';
 import { findDuplicates } from './duplicates';
@@ -38,12 +39,28 @@ const routes: FastifyPluginAsync = async (app) => {
   });
 
   // POST /v1/campos
+  /**
+   * Historial climático automático: al crear o mover un campo se encola la sincronización de su celda
+   * (sobre la ubicación pública), así la pestaña Clima ya tiene datos cuando el usuario la abre.
+   */
+  const prefetchClima = async (campo: { locationPublic: { coordinates: [number, number] } }) => {
+    try {
+      const [lng, lat] = campo.locationPublic.coordinates;
+      const celda = await ensureCelda(app.db, app.clima, { lat, lng });
+      await requestSync(app.jobs, celda, app.clock.now());
+    } catch (err) {
+      // El clima es un extra: si falla, el campo se crea igual (lo reintenta la primera consulta).
+      app.log.warn({ err }, 'clima prefetch');
+    }
+  };
+
   app.post('/campos', async (req, reply) => {
     const user = requireUser(req);
     const input = CreateCampoInput.parse(req.body);
     const campo = await createCampo(app.db, user, input, Math.random, {
       requireVerifiedEmail: emailEnabled(app.config),
     });
+    await prefetchClima(campo);
     return reply.status(201).send(toFullCampo(campo, 'responsable'));
   });
 
@@ -117,7 +134,9 @@ const routes: FastifyPluginAsync = async (app) => {
     const { id } = IdParams.parse(req.params);
     await authorize(app.db, user.id, id, 'campo.edit', app.clock.now());
     const patch = UpdateCampoInput.parse(req.body);
-    return toFullCampo(await updateCampo(app.db, id, patch), 'responsable');
+    const campo = await updateCampo(app.db, id, patch);
+    if (patch.location !== undefined) await prefetchClima(campo);
+    return toFullCampo(campo, 'responsable');
   });
 
   // DELETE /v1/campos/:id (solo responsable, soft delete)

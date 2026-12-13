@@ -1,0 +1,16 @@
+{
+  "titulo": "Suelo de referencia",
+  "subtituloCampo": "Unidad cartográfica del INTA donde está el campo. Es un dato de zona, no reemplaza un análisis.",
+  "subtituloZona": "Suelos predominantes a 3 km del punto aproximado del campo.",
+  "cargando": "Cargando…",
+  "error": "No se pudo cargar el suelo de referencia.",
+  "offline": "Sin conexión: el suelo de referencia se ve con internet.",
+  "noDisponible": "Todavía no hay carta de suelos para esta ubicación (por ahora, solo provincia de Buenos Aires).",
+  "unidad": "Unidad {simbolo}",
+  "porcentajeZona": "{pct}% de la zona",
+  "capacidadUso": "Capacidad de uso: {codigo}",
+  "paisaje": "Paisaje: {paisaje}",
+  "componentes": "Series de suelo",
+  "componente": "{serie} ({pct}%)",
+  "fuente": "Fuente: {nombre}, escala {escala}, licencia {licencia}."
+}

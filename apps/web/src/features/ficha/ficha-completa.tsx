@@ -7,6 +7,7 @@ import { vencePronto } from '@/features/acceso/api';
 import { SolicitarModal } from '@/features/acceso/solicitar-modal';
 import { ClimaTab } from '@/features/clima/clima-tab';
 import { Bienvenida } from '@/features/invitar/bienvenida';
+import { SueloReferenciaBloque } from '@/features/suelo-referencia/suelo-referencia';
 import { paths } from '@/lib/routes';
 import { OfflineBanner } from './offline-banner';
 import { LluviasTab, LotesTab, NovedadesTab, ResumenTab, SueloTab } from './tabs';
@@ -151,7 +152,10 @@ export function FichaCompleta({ campoId }: { campoId: string }) {
         {active === 'clima' && <ClimaTab campoId={campoId} />}
         {active === 'lotes' && <LotesTab ficha={ficha} puedeEscribir={puedeEscribir} />}
         {active === 'suelo' && (
-          <SueloTab ficha={ficha} mostrarLote={!simple} puedeEscribir={puedeEscribir} />
+          <div className="space-y-6">
+            <SueloReferenciaBloque campoId={campoId} />
+            <SueloTab ficha={ficha} mostrarLote={!simple} puedeEscribir={puedeEscribir} />
+          </div>
         )}
         {active === 'novedades' && <NovedadesTab ficha={ficha} mostrarLote={!simple} />}
       </section>

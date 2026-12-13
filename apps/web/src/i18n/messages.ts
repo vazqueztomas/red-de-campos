@@ -14,6 +14,7 @@ import novedades from '../../messages/es-AR/novedades.json';
 import outbox from '../../messages/es-AR/outbox.json';
 import search from '../../messages/es-AR/search.json';
 import suelo from '../../messages/es-AR/suelo.json';
+import sueloReferencia from '../../messages/es-AR/sueloReferencia.json';
 import superadmin from '../../messages/es-AR/superadmin.json';
 
 /**
@@ -38,6 +39,7 @@ export const messages = {
   demo,
   superadmin,
   clima,
+  sueloReferencia,
 };
 
 export const LOCALE = 'es-AR';

@@ -7,3 +7,4 @@ export * from './identity';
 export * from './lluvias';
 export * from './ops';
 export * from './social';
+export * from './suelos';

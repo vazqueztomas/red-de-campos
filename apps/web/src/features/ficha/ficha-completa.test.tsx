@@ -6,6 +6,9 @@ import { renderIntl } from '@/features/acceso/test-utils';
 import { ApiError } from '@/lib/api';
 import { FichaCompleta } from './ficha-completa';
 
+vi.mock('@/features/suelo-referencia/suelo-referencia', () => ({
+  SueloReferenciaBloque: () => <div data-testid="suelo-referencia" />,
+}));
 vi.mock('@/features/clima/condiciones-previas', () => ({
   CondicionesPrevias: () => <div data-testid="condiciones-previas" />,
 }));
