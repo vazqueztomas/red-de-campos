@@ -2,15 +2,15 @@
   "roles": {
     "lector": {
       "title": "Solo ver",
-      "desc": "Mira las lluvias, los lotes, los cultivos y el suelo. Puede dejar novedades."
+      "desc": "Mirar las lluvias, los lotes, los cultivos y el suelo, y dejar novedades."
     },
     "editor": {
       "title": "Ver y cargar datos",
-      "desc": "Además anota lluvias, cultivos, análisis de suelo y lotes."
+      "desc": "Mirar todo y anotar lluvias, cultivos, análisis de suelo y lotes."
     },
     "responsable": {
       "title": "Responsable",
-      "desc": "Puede todo, igual que vos: también invitar a otros y cambiar los datos del campo. Solo para gente de mucha confianza."
+      "desc": "Todo: cargar datos, invitar a otras personas y cambiar los datos del campo. Solo para gente de mucha confianza."
     }
   },
   "panel": {

@@ -117,8 +117,8 @@
     "verPublica": "Ver la ficha pública",
     "rol": {
       "responsable": "Responsable",
-      "editor": "Editor",
-      "lector": "Lector"
+      "editor": "Ver y cargar datos",
+      "lector": "Solo ver"
     },
     "vence": "vence en {dias, plural, one {# día} other {# días}}",
     "sinVencimiento": "sin vencimiento",

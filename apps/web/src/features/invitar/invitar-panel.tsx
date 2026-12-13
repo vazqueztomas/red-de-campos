@@ -45,7 +45,8 @@ export function inviteMessage(
   return t('share.message', {
     nombre: nombre ? ` ${nombre}` : '',
     campo: o.campo,
-    que: t(`roles.${o.role}.desc`).replace(/\.$/, '').toLowerCase(),
+    // Para el mensaje alcanza la primera parte, sin la advertencia ("Solo para gente…").
+    que: t(`roles.${o.role}.desc`).split('. ')[0]!.replace(/\.$/, '').toLowerCase(),
     date: shortDate(o.expiresAt),
     url: o.url,
     inviter: o.inviter ? `— ${o.inviter}` : '',
