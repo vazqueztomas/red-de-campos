@@ -26,6 +26,18 @@ export interface OutboxMail {
   links?: Record<string, string>;
 }
 
+/** ¿La app manda emails? Con `MAIL_DRIVER=off` no: la verificación, invitaciones y avisos van por la app. */
+export const emailEnabled = (config: { MAIL_DRIVER: string }) => config.MAIL_DRIVER !== 'off';
+
+/** Driver `off`: no manda nada; deja una línea de log sin datos personales (ni destinatario ni tokens). */
+export function createOffMailer(log: (msg: string) => void = (m) => console.info(m)): Mailer {
+  return {
+    async send(template) {
+      log(`[mail off] email "${template}" no enviado (MAIL_DRIVER=off)`);
+    },
+  };
+}
+
 /** Driver `console`: escribe cada email (datos + render) como JSON en `dir` (por defecto `.mail-outbox/`). */
 export function createConsoleMailer(
   dir: string,

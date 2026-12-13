@@ -12,6 +12,7 @@ import { accessRequests, campoMembers, campos } from '../../db/schema';
 import { AppError } from '../../http/errors';
 import { authorize, getActiveRole } from '../access/authorize';
 import { requireUser } from '../auth/session';
+import { emailEnabled } from '../mailer';
 import { findDuplicates } from './duplicates';
 import { fichaRoutes } from './ficha';
 import { getCampoRow, selectCampos } from './queries';
@@ -35,7 +36,9 @@ const routes: FastifyPluginAsync = async (app) => {
   app.post('/campos', async (req, reply) => {
     const user = requireUser(req);
     const input = CreateCampoInput.parse(req.body);
-    const campo = await createCampo(app.db, user, input);
+    const campo = await createCampo(app.db, user, input, Math.random, {
+      requireVerifiedEmail: emailEnabled(app.config),
+    });
     return reply.status(201).send(toFullCampo(campo));
   });
 

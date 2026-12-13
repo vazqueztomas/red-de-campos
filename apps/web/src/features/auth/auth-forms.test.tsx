@@ -26,6 +26,8 @@ vi.mock('next/link', () => ({
 vi.mock('./auth-provider', () => ({
   useAuth: () => ({ ...authState, refresh, clear: vi.fn() }),
 }));
+let emailEnabled = true;
+vi.mock('@/lib/app-config', () => ({ useEmailEnabled: () => emailEnabled }));
 const api = vi.fn();
 vi.mock('@/lib/api', async (orig) => ({
   ...(await orig<typeof import('@/lib/api')>()),
@@ -46,6 +48,7 @@ const type = (label: RegExp | string, value: string) =>
 
 beforeEach(() => {
   api.mockReset();
+  emailEnabled = true;
   replace.mockReset();
   refresh.mockClear();
   search = new URLSearchParams();
@@ -262,5 +265,31 @@ describe('EmailVerificationBanner', () => {
     authState = { status: 'anonymous', user: null };
     rerender(<EmailVerificationBanner />);
     expect(container.textContent).toBe('');
+  });
+});
+
+describe('sin email (MAIL_DRIVER=off)', () => {
+  it('el login no ofrece recuperar contraseña y el banner de verificación no aparece', () => {
+    emailEnabled = false;
+    authState = { status: 'authenticated', user: { id: 'u', emailVerified: false } };
+    render(
+      <Wrapper>
+        <LoginForm />
+        <EmailVerificationBanner />
+      </Wrapper>,
+    );
+    expect(screen.queryByText('Olvidé mi contraseña')).toBeNull();
+    expect(screen.queryByTestId('verify-banner')).toBeNull();
+  });
+
+  it('recuperar contraseña avisa que no está disponible y no llama a la API', () => {
+    emailEnabled = false;
+    render(
+      <Wrapper>
+        <ForgotForm />
+      </Wrapper>,
+    );
+    expect(screen.getByTestId('forgot-disabled')).toBeTruthy();
+    expect(api).not.toHaveBeenCalled();
   });
 });

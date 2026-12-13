@@ -118,5 +118,6 @@ Todos comparten el mismo Postgres local. Cada agente exporta un `TEST_DB_NS` pro
 
 - La API corre como Vercel Function (`apps/api/api/index.mjs` → bundle de `src/vercel.ts` armado por `scripts/build-vercel.mjs`). Detalles y variables: `apps/api/DEPLOY-VERCEL.md`.
 - Sin pg-boss: cola en la tabla `jobs`. En Vercel se procesa tras la respuesta (`waitUntil`); los reintentos los drena `GET /v1/cron/daily` (Vercel Cron, plan Hobby: una vez por día, `CRON_SECRET`). En `server.ts` (dev y stack local) un intervalo de 30 s y el diario a las 11 UTC.
+- Email: el MVP en producción va con `MAIL_DRIVER=off` (no manda nada; `GET /v1/config` → `emailEnabled: false`; sin verificación obligatoria, invitaciones por link copiable, recuperar contraseña desactivado). Resend queda para después.
 - Rate limits en la tabla `rate_limits` (compartidos entre instancias). `TRUST_PROXY` para que `req.ip` salga de `X-Forwarded-For`.
 - Migraciones en el deploy: `vercel-build` corre `db:deploy` (`src/db/prestart.ts`, usa `DATABASE_URL_UNPOOLED` si existe).

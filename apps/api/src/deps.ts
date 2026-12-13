@@ -4,7 +4,7 @@ import { systemClock } from './clock';
 import type { Config } from './config';
 import type { Db } from './db/client';
 import { createDbJobs, type DbJobs } from './modules/jobs/db';
-import { createConsoleMailer, type Mailer } from './modules/mailer';
+import { createConsoleMailer, createOffMailer, type Mailer } from './modules/mailer';
 import { createResendMailer } from './modules/mailer/resend';
 import { createSmtpMailer } from './modules/mailer/smtp';
 import type { Storage } from './modules/storage';
@@ -13,6 +13,7 @@ import { createLocalStorage } from './modules/storage/local';
 import { createR2Storage } from './modules/storage/r2';
 
 function createMailer(config: Config): Mailer {
+  if (config.MAIL_DRIVER === 'off') return createOffMailer();
   if (config.MAIL_DRIVER === 'resend') {
     return createResendMailer({
       apiKey: config.RESEND_API_KEY as string,

@@ -177,4 +177,17 @@ describe('AccesosScreen', () => {
     );
     expect(await screen.findByText('Invitación enviada a nuevo@x.com.')).toBeTruthy();
   });
+
+  it('sin email: muestra el link de la invitación para compartir', async () => {
+    const url = 'http://localhost:3000/invitaciones/aceptar?token=abc';
+    api.invite.mockResolvedValue({ status: 'invited', inviteUrl: url });
+    renderEs(<AccesosScreen campoId="c1" />);
+    await screen.findByText('Ana Pérez');
+    const form = within(screen.getByRole('region', { name: 'Invitar a alguien' }));
+    fireEvent.change(form.getByLabelText('Email'), { target: { value: 'nuevo@x.com' } });
+    fireEvent.click(form.getByRole('button', { name: 'Enviar invitación' }));
+    const box = within(await screen.findByTestId('invite-link'));
+    expect((box.getByRole('textbox') as HTMLInputElement).value).toBe(url);
+    expect(await screen.findByText(/copiá el link y compartíselo/)).toBeTruthy();
+  });
 });

@@ -27,6 +27,35 @@ function useGestionT() {
   return useTranslations('acceso');
 }
 
+/** Link de invitación para compartir a mano (solo cuando la API no manda emails). */
+function InviteLinkBox({ url }: { url: string }) {
+  const t = useGestionT();
+  const [copied, setCopied] = useState(false);
+  return (
+    <div className="flex flex-wrap items-center gap-2" data-testid="invite-link">
+      <input
+        readOnly
+        value={url}
+        aria-label={t('gestion.invite.copyLink')}
+        className="min-w-0 flex-1 rounded border px-2 py-1 text-sm"
+        onFocus={(e) => e.currentTarget.select()}
+      />
+      <button
+        type="button"
+        className="rounded border px-3 py-1 text-sm"
+        onClick={async () => {
+          try {
+            await navigator.clipboard.writeText(url);
+            setCopied(true);
+          } catch {}
+        }}
+      >
+        {copied ? t('gestion.invite.copied') : t('gestion.invite.copyLink')}
+      </button>
+    </div>
+  );
+}
+
 function Message({ feedback }: { feedback: Feedback }) {
   if (!feedback) return null;
   return (
@@ -47,6 +76,7 @@ export function AccesosScreen({ campoId }: { campoId: string }) {
   const [invitations, setInvitations] = useState<PendingInvitation[]>([]);
   const [state, setState] = useState<'loading' | 'ready' | 'forbidden' | 'error'>('loading');
   const [feedback, setFeedback] = useState<Feedback>(null);
+  const [inviteLink, setInviteLink] = useState<string | null>(null);
 
   const reload = useCallback(async () => {
     try {
@@ -144,7 +174,12 @@ export function AccesosScreen({ campoId }: { campoId: string }) {
         onInvite={async (body) => {
           try {
             const res = await accesosApi.invite(campoId, body);
-            await done(t(`gestion.invite.${res.status}`, { email: body.email }));
+            setInviteLink(res.inviteUrl ?? null);
+            await done(
+              t(res.inviteUrl ? 'gestion.invite.invitedLink' : `gestion.invite.${res.status}`, {
+                email: body.email,
+              }),
+            );
             return true;
           } catch (e) {
             fail(e);
@@ -152,6 +187,8 @@ export function AccesosScreen({ campoId }: { campoId: string }) {
           }
         }}
       />
+
+      {inviteLink && <InviteLinkBox url={inviteLink} />}
 
       <InvitationsSection invitations={invitations} />
     </main>
