@@ -1,0 +1,35 @@
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import autoload from '@fastify/autoload';
+import Fastify from 'fastify';
+import type { Clock } from './clock';
+import type { Config } from './config';
+import type { Db } from './db/client';
+import depsPlugin from './plugins/deps';
+
+export interface AppDeps {
+  config: Config;
+  db: Db;
+  clock: Clock;
+}
+
+const here = dirname(fileURLToPath(import.meta.url));
+
+/** Construye la app sin `listen`, para poder testear con `app.inject`. */
+export async function buildApp(deps: AppDeps) {
+  const app = Fastify({
+    logger: deps.config.NODE_ENV === 'test' ? false : { level: 'info' },
+  });
+
+  await app.register(depsPlugin, deps);
+
+  // Cada módulo expone `routes.ts`; se registran solos bajo /v1 (no se edita app.ts).
+  await app.register(autoload, {
+    dir: resolve(here, 'modules'),
+    matchFilter: /(^|[\\/])routes\.(ts|js)$/,
+    dirNameRoutePrefix: false,
+    options: { prefix: '/v1' },
+  });
+
+  return app;
+}

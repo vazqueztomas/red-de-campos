@@ -1,0 +1,21 @@
+import type { FastifyInstance } from 'fastify';
+import fp from 'fastify-plugin';
+import type { AppDeps } from '../app';
+import type { Clock } from '../clock';
+import type { Config } from '../config';
+import type { Db } from '../db/client';
+
+declare module 'fastify' {
+  interface FastifyInstance {
+    config: Config;
+    db: Db;
+    clock: Clock;
+  }
+}
+
+/** Expone las dependencias inyectadas (`buildApp(deps)`) como decoradores de la instancia. */
+export default fp(async (app: FastifyInstance, deps: AppDeps) => {
+  app.decorate('config', deps.config);
+  app.decorate('db', deps.db);
+  app.decorate('clock', deps.clock);
+});

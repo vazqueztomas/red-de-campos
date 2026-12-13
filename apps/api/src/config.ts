@@ -1,0 +1,36 @@
+import { z } from 'zod';
+
+const csv = (v: string) =>
+  v
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+const EnvSchema = z.object({
+  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  PORT: z.coerce.number().int().min(0).default(3001),
+  DATABASE_URL: z.string().url(),
+  WEB_ORIGIN: z.string().url().default('http://localhost:3000'),
+  // Orígenes permitidos para mutaciones (CSRF). Si no se define, solo WEB_ORIGIN.
+  ALLOWED_ORIGINS: z.string().optional(),
+  MAIL_DRIVER: z.enum(['console', 'resend']).default('console'),
+  STORAGE_DRIVER: z.enum(['local', 'r2']).default('local'),
+  TERMS_VERSION: z.string().default('2026-12'),
+  MAIL_OUTBOX_DIR: z.string().default('.mail-outbox'),
+  UPLOADS_DIR: z.string().default('.uploads'),
+});
+
+export type Config = Omit<z.infer<typeof EnvSchema>, 'ALLOWED_ORIGINS'> & {
+  ALLOWED_ORIGINS: string[];
+};
+
+/** Lee y valida el env; tira un Error legible si falta algo (falla al arrancar). */
+export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
+  const parsed = EnvSchema.safeParse(env);
+  if (!parsed.success) {
+    const detail = parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ');
+    throw new Error(`Configuración inválida: ${detail}`);
+  }
+  const { ALLOWED_ORIGINS, ...rest } = parsed.data;
+  return { ...rest, ALLOWED_ORIGINS: ALLOWED_ORIGINS ? csv(ALLOWED_ORIGINS) : [rest.WEB_ORIGIN] };
+}
