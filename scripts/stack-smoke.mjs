@@ -85,7 +85,7 @@ async function main() {
   if (!cookie) fail('el registro no devolvió cookie de sesión');
   ok(`registro de ${EMAIL}`);
 
-  // 4. el email llega a Mailpit (lo envía el worker de pg-boss por SMTP)
+  // 4. el email llega a Mailpit (lo envía la cola de jobs por SMTP, justo después de responder)
   let message = null;
   for (let i = 0; i < 40 && !message; i++) {
     const list = await json(

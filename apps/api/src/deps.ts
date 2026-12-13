@@ -2,7 +2,7 @@ import type { AppDeps } from './app';
 import { systemClock } from './clock';
 import type { Config } from './config';
 import type { Db } from './db/client';
-import { createPgBossJobs } from './modules/jobs/pgboss';
+import { createDbJobs, type DbJobs } from './modules/jobs/db';
 import { createConsoleMailer, type Mailer } from './modules/mailer';
 import { createResendMailer } from './modules/mailer/resend';
 import { createSmtpMailer } from './modules/mailer/smtp';
@@ -50,8 +50,20 @@ function createStorage(config: Config): Storage {
   });
 }
 
+export interface CreateDepsOptions {
+  /**
+   * Cómo seguir procesando jobs después de responder: `waitUntil` en Vercel; en el servidor Node,
+   * disparar y olvidar. Sin esto, lo encolado espera al intervalo o al cron diario.
+   */
+  defer?: (p: Promise<unknown>) => void;
+}
+
 /** Dependencias de producción/desarrollo según el env. */
-export function createDeps(config: Config, db: Db): AppDeps {
+export function createDeps(
+  config: Config,
+  db: Db,
+  opts: CreateDepsOptions = {},
+): AppDeps & { jobs: DbJobs } {
   if (config.MAIL_DRIVER === 'resend' && (!config.RESEND_API_KEY || !config.MAIL_FROM))
     throw new Error('MAIL_DRIVER=resend requiere RESEND_API_KEY y MAIL_FROM');
   return {
@@ -60,7 +72,7 @@ export function createDeps(config: Config, db: Db): AppDeps {
     clock: systemClock,
     mailer: createMailer(config),
     storage: createStorage(config),
-    // pg-boss real; `server.ts` lo arranca (`start()`) y registra los workers.
-    jobs: createPgBossJobs({ connectionString: config.DATABASE_URL }),
+    // Cola sobre la tabla `jobs`; el punto de entrada registra los workers y el cron diario.
+    jobs: createDbJobs({ db, clock: systemClock, defer: opts.defer }),
   };
 }

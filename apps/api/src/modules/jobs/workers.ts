@@ -10,8 +10,8 @@ export interface SendEmailJob {
 }
 
 /**
- * Registra los procesadores de las colas. Si el envío falla, el handler tira y pg-boss reintenta
- * (3 veces con backoff).
+ * Registra los procesadores de las colas. Si el envío falla, el handler tira y la cola reintenta
+ * (3 veces con backoff, ver `createDbJobs`).
  */
 export async function registerWorkers(deps: { jobs: Jobs; mailer: Mailer }): Promise<void> {
   await deps.jobs.work<SendEmailJob>(SEND_EMAIL, async ({ template, to, data }) => {
