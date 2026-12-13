@@ -5,6 +5,7 @@ import { campoMembers, campos, invitations, users } from '../../db/schema';
 import { AppError } from '../../http/errors';
 import type { Jobs } from '../jobs';
 import { notify } from '../notifications/notify';
+import type { Track } from '../usage/track';
 
 type Role = (typeof campoMembers.$inferSelect)['role'];
 
@@ -179,11 +180,13 @@ export async function inviteMember(
   inviter: { id: string; nombre: string },
   input: { email: string; role: Role; expiresAt: Date | null },
   now: Date,
+  track?: Track,
 ): Promise<InviteResult> {
   assertFuture(input.expiresAt, now);
   const email = input.email.trim().toLowerCase();
 
   let emailJob: { campoName: string; token: string } | null = null;
+  let decidedEmail: { campoName: string; userId: string } | null = null;
   const result = await db.transaction(async (tx): Promise<InviteResult> => {
     const campo = await lockCampo(tx, campoId);
     const [user] = await tx.select({ id: users.id }).from(users).where(eq(users.email, email));
@@ -229,6 +232,7 @@ export async function inviteMember(
           invitadoPorNombre: inviter.nombre,
         });
       }
+      decidedEmail = { campoName: campo.name, userId: user.id };
       return { status: current ? 'member_updated' : 'member_added', userId: user.id };
     }
 
@@ -275,6 +279,22 @@ export async function inviteMember(
       to: email,
       data: { campoName, role: input.role, token, invitadoPorNombre: inviter.nombre },
     });
+  }
+  if (decidedEmail) {
+    const { campoName, userId } = decidedEmail as { campoName: string; userId: string };
+    await jobs.enqueue('send_email', {
+      template: 'access_decided',
+      to: email,
+      data: {
+        campoName,
+        campoId,
+        decision: 'approve',
+        role: input.role,
+        ...(input.expiresAt ? { expiresAt: input.expiresAt.toISOString() } : {}),
+      },
+    });
+    // userId = quien recibe el acceso (igual que en access-requests).
+    if (track) void track(userId, campoId, 'acceso_aprobado');
   }
   return result;
 }

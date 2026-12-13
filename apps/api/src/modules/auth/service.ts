@@ -3,6 +3,7 @@ import { and, desc, eq, isNull } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { consents, emailTokens, sessions, users } from '../../db/schema';
 import { AppError } from '../../http/errors';
+import { claimPendingInvitations } from '../members/service';
 import { burnPasswordCheck, hashPassword, verifyPassword } from './password';
 import { createSession } from './session';
 import { consumeEmailToken, createEmailToken } from './tokens';
@@ -73,6 +74,8 @@ export async function registerUser(
       to: user.email,
       data: { nombre: user.nombre, token: verifyToken },
     });
+    // Solo reclama si la cuenta ya queda verificada (hoy el registro no verifica: no-op defensivo).
+    if (user.emailVerifiedAt) await claimPendingInvitations(app.db, user, now);
     return { user, session };
   } catch (err) {
     if (isUniqueViolation(err)) {
@@ -146,14 +149,18 @@ async function enqueueTokenEmail(
 
 export async function verifyEmail(app: FastifyInstance, token: string) {
   const now = app.clock.now();
-  await app.db.transaction(async (tx) => {
+  const verified = await app.db.transaction(async (tx) => {
     const userId = await consumeEmailToken(tx, token, 'verify_email', now);
     if (!userId) throw invalidToken();
-    await tx
+    const [row] = await tx
       .update(users)
       .set({ emailVerifiedAt: now, updatedAt: now })
-      .where(and(eq(users.id, userId), isNull(users.emailVerifiedAt)));
+      .where(and(eq(users.id, userId), isNull(users.emailVerifiedAt)))
+      .returning();
+    return row ?? null;
   });
+  // Recién verificada: acepta las invitaciones pendientes dirigidas a este email.
+  if (verified) await claimPendingInvitations(app.db, verified, now);
 }
 
 /** Reenvía el email de verificación (invalida los tokens anteriores). No-op si ya está verificado. */

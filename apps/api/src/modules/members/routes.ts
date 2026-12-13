@@ -74,6 +74,7 @@ const routes: FastifyPluginAsync = async (app) => {
       user,
       { email: body.email, role: body.role, expiresAt: toDate(body.expiresAt) ?? null },
       now,
+      app.track,
     );
     return reply.status(result.status === 'invited' ? 201 : 200).send(result);
   });

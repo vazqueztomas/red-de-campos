@@ -1,6 +1,6 @@
 import { and, eq } from 'drizzle-orm';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { campoMembers, invitations, notifications } from '../../src/db/schema';
+import { campoMembers, invitations, notifications, usageEvents } from '../../src/db/schema';
 import { claimPendingInvitations } from '../../src/modules/members/service';
 import { addMember, createCampo, createUser, ensureGeo, inject, loginAs } from '../factories';
 import { buildTestApp, jobsOf, resetDb } from '../helpers';
@@ -149,7 +149,7 @@ describe('listar, cambiar y revocar', () => {
 });
 
 describe('invitaciones', () => {
-  it('email con cuenta: acceso directo + notificación, sin email', async () => {
+  it('email con cuenta: acceso directo + notificación + email access_decided', async () => {
     const { campo, cookie } = await setup();
     const u = await createUser(app, { email: 'Ana@Test.com' });
     const res = await call(cookie, 'POST', `/v1/campos/${campo.id}/invitations`, {
@@ -161,7 +161,20 @@ describe('invitaciones', () => {
     expect((await memberRow(campo.id, u.id))?.role).toBe('editor');
     const n = await app.db.select().from(notifications).where(eq(notifications.userId, u.id));
     expect(n.map((x) => x.type)).toEqual(['access_granted']);
-    expect(jobsOf(app).enqueued('send_email')).toHaveLength(0);
+    const mails = jobsOf(app).enqueued<{
+      template: string;
+      to: string;
+      data: Record<string, unknown>;
+    }>('send_email');
+    expect(mails).toHaveLength(1);
+    expect(mails[0]!.data).toEqual({
+      template: 'access_decided',
+      to: u.email,
+      data: { campoName: campo.name, campoId: campo.id, decision: 'approve', role: 'editor' },
+    });
+    await new Promise((r) => setTimeout(r, 50)); // métrica no bloqueante
+    const ev = await app.db.select().from(usageEvents).where(eq(usageEvents.userId, u.id));
+    expect(ev.map((e) => [e.type, e.campoId])).toEqual([['acceso_aprobado', campo.id]]);
   });
 
   it('invitar a un miembro existente actualiza rol y vencimiento, sin duplicar', async () => {
