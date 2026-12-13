@@ -21,7 +21,7 @@ async function validateGeo(db: DbOrTx, input: CreateCampoInput) {
   }
   if (input.area2Id) {
     const [a2] = await db.select().from(adminAreas).where(eq(adminAreas.id, input.area2Id));
-    if (!a2 || a2.level !== 2 || a2.parentId !== a1.id) {
+    if (a2?.level !== 2 || a2.parentId !== a1.id) {
       throw new AppError('invalid_area', 400, 'El partido no pertenece a la provincia');
     }
   }
