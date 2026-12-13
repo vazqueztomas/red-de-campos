@@ -14,6 +14,9 @@ const EnvSchema = z.object({
   // Orígenes permitidos para mutaciones (CSRF). Si no se define, solo WEB_ORIGIN.
   ALLOWED_ORIGINS: z.string().optional(),
   MAIL_DRIVER: z.enum(['console', 'resend']).default('console'),
+  // Solo con MAIL_DRIVER=resend.
+  RESEND_API_KEY: z.string().optional(),
+  MAIL_FROM: z.string().optional(),
   STORAGE_DRIVER: z.enum(['local', 'r2']).default('local'),
   TERMS_VERSION: z.string().default('2026-12'),
   MAIL_OUTBOX_DIR: z.string().default('.mail-outbox'),
