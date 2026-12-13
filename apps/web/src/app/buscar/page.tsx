@@ -1,5 +1,10 @@
-import { PendingPage } from '@/components/pending-page';
+import { Suspense } from 'react';
+import { SearchScreen } from '@/features/search/search-screen';
 
 export default function Page() {
-  return <PendingPage route="buscar" />;
+  return (
+    <Suspense>
+      <SearchScreen />
+    </Suspense>
+  );
 }

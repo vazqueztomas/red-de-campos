@@ -1,5 +1,5 @@
-import { PendingPage } from '@/components/pending-page';
+import { HomeScreen } from '@/features/home/home-screen';
 
 export default function Page() {
-  return <PendingPage route="home" />;
+  return <HomeScreen />;
 }

@@ -1,1 +1,24 @@
-{}
+{
+  "title": "Inicio",
+  "misCampos": {
+    "title": "Mis campos",
+    "empty": "Todavía no cargaste ningún campo.",
+    "create": "Cargar un campo"
+  },
+  "conAcceso": {
+    "title": "Campos con acceso",
+    "empty": "Todavía no tenés acceso a campos de otras personas."
+  },
+  "search": {
+    "cta": "Buscar un campo"
+  },
+  "role": {
+    "responsable": "Responsable",
+    "editor": "Editor",
+    "lector": "Lector"
+  },
+  "expires": {
+    "badge": "{days, plural, =0 {vence hoy} one {vence en # día} other {vence en # días}}"
+  },
+  "error": "No pudimos cargar tus campos."
+}

@@ -16,5 +16,5 @@ test('manifest instalable y página offline', async ({ page, request }) => {
 test('con sesión (responsable) se ve la pantalla de inicio', async ({ loginAs }) => {
   const page = await loginAs('responsable');
   await page.goto('/');
-  await expect(page.getByTestId('pending-home')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Mis campos' })).toBeVisible();
 });

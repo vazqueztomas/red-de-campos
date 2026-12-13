@@ -1,1 +1,43 @@
-{}
+{
+  "title": "Buscar campos",
+  "input": {
+    "label": "Nombre o localidad",
+    "placeholder": "Ej.: La Esperanza"
+  },
+  "nearMe": {
+    "button": "Cerca de mí",
+    "active": "Mostrando campos cerca tuyo",
+    "clear": "Quitar",
+    "unsupported": "Tu navegador no permite usar la ubicación.",
+    "denied": "No pudimos obtener tu ubicación. Revisá los permisos del navegador."
+  },
+  "filters": {
+    "country": "País",
+    "provincia": "Provincia",
+    "partido": "Partido",
+    "all": "Todas",
+    "allM": "Todos"
+  },
+  "view": {
+    "label": "Vista",
+    "list": "Lista",
+    "map": "Mapa"
+  },
+  "results": {
+    "count": "{count, plural, =0 {Sin resultados} one {# resultado} other {# resultados}}",
+    "loading": "Buscando…",
+    "loadMore": "Ver más",
+    "distance": "a unos {km} km",
+    "superficie": "{rango} ha",
+    "ubicacionAprox": "La ubicación en el mapa es aproximada.",
+    "open": "Ver {name}"
+  },
+  "empty": {
+    "title": "No encontramos campos",
+    "body": "Probá con otro nombre, quitá filtros o ampliá la zona."
+  },
+  "error": {
+    "title": "No pudimos buscar",
+    "retry": "Reintentar"
+  }
+}
