@@ -1,0 +1,31 @@
+import acceso from '../../messages/es-AR/acceso.json';
+import admin from '../../messages/es-AR/admin.json';
+import auth from '../../messages/es-AR/auth.json';
+import campo from '../../messages/es-AR/campo.json';
+import common from '../../messages/es-AR/common.json';
+import home from '../../messages/es-AR/home.json';
+import lluvias from '../../messages/es-AR/lluvias.json';
+import notificaciones from '../../messages/es-AR/notificaciones.json';
+import novedades from '../../messages/es-AR/novedades.json';
+import search from '../../messages/es-AR/search.json';
+import suelo from '../../messages/es-AR/suelo.json';
+
+/**
+ * Un archivo por feature en `messages/es-AR/<feature>.json`, combinados bajo el namespace
+ * `<feature>` (`useTranslations('auth')`). Cada tarea edita solo su archivo.
+ */
+export const messages = {
+  common,
+  auth,
+  home,
+  search,
+  campo,
+  acceso,
+  lluvias,
+  suelo,
+  novedades,
+  admin,
+  notificaciones,
+};
+
+export const LOCALE = 'es-AR';

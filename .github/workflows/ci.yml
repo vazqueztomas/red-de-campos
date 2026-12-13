@@ -35,3 +35,53 @@ jobs:
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test
+
+  e2e:
+    runs-on: ubuntu-latest
+    needs: check
+    services:
+      db:
+        image: postgis/postgis:16-3.4
+        env:
+          POSTGRES_USER: campos
+          POSTGRES_PASSWORD: campos
+          POSTGRES_DB: campos
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U campos"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://campos:campos@localhost:5432/campos
+      WEB_ORIGIN: http://localhost:3000
+      API_URL: http://localhost:3001
+      MAIL_DRIVER: console
+      STORAGE_DRIVER: local
+      E2E_NO_WEBSERVER: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter web exec playwright install --with-deps chromium
+      - run: pnpm db:migrate && pnpm db:seed
+      - name: Start API and web
+        run: |
+          pnpm --filter api dev > api.log 2>&1 &
+          pnpm --filter web build && (pnpm --filter web start > web.log 2>&1 &)
+          npx --yes wait-on http://localhost:3001/v1/health http://localhost:3000 --timeout 120000
+      - run: pnpm --filter web test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: e2e-report
+          path: |
+            apps/web/playwright-report
+            apps/web/test-results
+            api.log
+            web.log
