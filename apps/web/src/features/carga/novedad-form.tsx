@@ -213,7 +213,7 @@ function NovedadFormulario({
             type="file"
             accept="image/*"
             multiple
-            className="mt-1 block w-full"
+            className="mt-1 block w-full rounded border-[1.5px] border-linea-fuerte bg-superficie p-2 file:mr-3 file:min-h-14 file:rounded file:border-0 file:bg-cultivo file:px-4 file:font-semibold file:text-white"
             disabled={fotos.length >= MAX_NOVEDAD_FOTOS || comprimiendo}
             onChange={onFiles}
             aria-label={t('nueva.agregarFotos')}
@@ -228,7 +228,7 @@ function NovedadFormulario({
                 <img src={f.preview} alt="" className="aspect-square w-full rounded object-cover" />
                 <button
                   type="button"
-                  className="absolute right-1 top-1 rounded bg-superficie/90 px-2"
+                  className="absolute right-1 top-1 flex size-14 items-center justify-center rounded bg-superficie/90 text-2xl"
                   aria-label={t('nueva.quitarFoto', { n: i + 1 })}
                   onClick={() => quitar(f.id)}
                 >

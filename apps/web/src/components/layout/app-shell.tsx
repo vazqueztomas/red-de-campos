@@ -33,15 +33,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-dvh flex-col">
       {!landing && (
-        <header className="flex items-center justify-between gap-3 bg-tinta px-4 py-2 text-fondo">
+        <header className="flex items-center justify-between gap-3 bg-tinta px-4 py-1 text-fondo">
           <Link
             href={paths.home()}
-            className="flex min-h-11 items-center gap-2 font-display text-lg font-extrabold tracking-tight"
+            className="flex min-h-14 items-center gap-2 font-display text-lg font-extrabold tracking-tight"
           >
             <LogoSimbolo className="size-7 shrink-0 text-paja" />
-            {t('appName')}
+            <span className="max-[420px]:sr-only">{t('appName')}</span>
           </Link>
-          <nav className="flex items-center gap-1 text-sm font-semibold [&>a]:flex [&>a]:min-h-11 [&>a]:items-center [&>a]:px-2 [&>button]:min-h-11 [&>button]:px-2">
+          <nav className="flex items-center gap-1 text-sm font-semibold [&>a]:flex [&>a]:min-h-14 [&>a]:items-center [&>a]:px-2 [&>button]:min-h-14 [&>button]:whitespace-nowrap [&>button]:px-2">
             <Link href={paths.buscar()}>{t('nav.search')}</Link>
             <NotificationBell />
             {status === 'authenticated' && (

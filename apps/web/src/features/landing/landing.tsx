@@ -69,7 +69,7 @@ const FAQ = [
   },
   {
     q: '¿Quién ve la ubicación de mi campo?',
-    a: 'En la búsqueda y en la ficha pública solo se ve una zona aproximada (el punto se corre entre 1 y 3 km, siempre igual) y la superficie en rangos. La ubicación exacta (marcada con un pin en el mapa de la ficha, junto a los lotes), el cómo llegar y los contactos los ve solo quien tiene acceso. Además podés ocultar el campo de la búsqueda.',
+    a: 'En la búsqueda y en la ficha pública solo se ve una zona aproximada (el punto se corre entre 1 y 3 km, siempre igual) y la superficie en rangos. La ubicación exacta (marcada con un pin en el mapa de la ficha, junto a los lotes), el cómo llegar (con un botón para abrirlo en el mapa del celular) y los contactos los ve solo quien tiene acceso. Además podés ocultar el campo de la búsqueda.',
   },
   {
     q: '¿Cómo me contacto con el responsable de un campo?',

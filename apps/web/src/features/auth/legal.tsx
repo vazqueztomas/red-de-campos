@@ -19,12 +19,26 @@ export async function readLegalDoc(doc: LegalDoc): Promise<string | null> {
   return null;
 }
 
+/** Prepara el borrador para publicarlo: nombre de la marca y sin el aviso interno de borrador. */
+export function prepareLegal(source: string): string {
+  return source
+    .replace(/\r\n/g, '\n')
+    .split('\n')
+    .filter((l) => !l.startsWith('>'))
+    .join('\n')
+    .replace(/Red de Campos/g, 'Tranquera');
+}
+
 export async function LegalPage({ doc, testId }: { doc: LegalDoc; testId: string }) {
   const t = await getTranslations('auth.legal');
   const source = await readLegalDoc(doc);
   return (
     <main className="mx-auto max-w-2xl p-6" data-testid={testId}>
-      {source ? <Markdown source={source} /> : <p role="status">{t('placeholder')}</p>}
+      {source ? (
+        <Markdown source={prepareLegal(source)} />
+      ) : (
+        <p role="status">{t('placeholder')}</p>
+      )}
     </main>
   );
 }

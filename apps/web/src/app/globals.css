@@ -89,3 +89,24 @@
     cursor: pointer;
   }
 }
+
+/* Zonas táctiles de 56 px (uso con guantes, a pleno sol). */
+input[type="checkbox"] {
+  width: 1.75rem;
+  height: 1.75rem;
+  flex-shrink: 0;
+  accent-color: var(--color-cultivo);
+}
+
+.maplibregl-ctrl-group button,
+.maplibregl-ctrl-attrib-button {
+  width: 56px;
+  height: 56px;
+}
+
+.maplibregl-ctrl-group button.mapa-ctrl-texto {
+  width: auto;
+  padding: 0 14px;
+  font-size: 15px;
+  font-weight: 600;
+}

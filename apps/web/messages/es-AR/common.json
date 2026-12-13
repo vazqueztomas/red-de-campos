@@ -26,6 +26,11 @@
       "sinNombre": "Tu campo"
     }
   },
+  "notFound": {
+    "title": "No encontramos esta página",
+    "body": "Puede que el link esté mal o que ya no exista.",
+    "home": "Volver al inicio"
+  },
   "offline": {
     "title": "Sin conexión",
     "body": "No hay internet y esta pantalla no está guardada en el dispositivo. Volvé a intentar cuando tengas conexión."

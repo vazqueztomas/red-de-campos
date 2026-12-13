@@ -125,11 +125,10 @@ export function RegisterForm() {
       </div>
 
       <div className="flex flex-col gap-1">
-        <div className="flex items-start gap-2">
+        <div className="flex min-h-14 items-center gap-3">
           <input
             id={termsId}
             type="checkbox"
-            className="mt-1"
             checked={acceptTerms}
             onChange={(e) => setAcceptTerms(e.target.checked)}
           />
@@ -156,11 +155,10 @@ export function RegisterForm() {
         )}
       </div>
 
-      <div className="flex items-start gap-2">
+      <div className="flex min-h-14 items-center gap-3">
         <input
           id={aggId}
           type="checkbox"
-          className="mt-1"
           checked={aggregateDataOk}
           onChange={(e) => setAggregateDataOk(e.target.checked)}
         />

@@ -3,7 +3,8 @@
   "misCampos": {
     "title": "Mis campos",
     "empty": "Todavía no cargaste ningún campo.",
-    "create": "Cargar un campo"
+    "create": "Cargar un campo",
+    "createPrimary": "Cargar mi campo"
   },
   "conAcceso": {
     "title": "Campos con acceso",

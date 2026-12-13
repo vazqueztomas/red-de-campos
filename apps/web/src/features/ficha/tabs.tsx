@@ -59,6 +59,16 @@ export function ResumenTab({
         <Dato label={t('ubicacion')} value={[campo.localidad, zona].filter(Boolean).join(' · ')} />
         <Dato label={t('superficie')} value={`${campo.superficieHa} ha`} />
         {campo.comoLlegar && <Dato label={t('comoLlegar')} value={campo.comoLlegar} />}
+        <div className="col-span-2">
+          <a
+            href={`https://www.google.com/maps/search/?api=1&query=${campo.location.lat},${campo.location.lng}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={btnSecundario}
+          >
+            {t('abrirMapa')}
+          </a>
+        </div>
         {campo.contactoNombre && !campo.contactoTelefono && (
           <Dato label={t('contacto')} value={campo.contactoNombre} />
         )}

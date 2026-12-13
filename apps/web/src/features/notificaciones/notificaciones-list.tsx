@@ -48,7 +48,7 @@ export function NotificacionesList() {
       <header className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-xl font-semibold">{t('title')}</h1>
         <div className="flex items-center gap-3 text-sm">
-          <label className="flex items-center gap-1">
+          <label className="flex min-h-14 items-center gap-2">
             <input
               type="checkbox"
               checked={onlyUnread}
