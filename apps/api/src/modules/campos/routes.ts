@@ -12,6 +12,7 @@ import { accessRequests, campoMembers, campos } from '../../db/schema';
 import { AppError } from '../../http/errors';
 import { authorize, getActiveRole } from '../access/authorize';
 import { requireUser } from '../auth/session';
+import { assertSameSandbox } from '../demo/scope';
 import { findDuplicates } from './duplicates';
 import { fichaRoutes } from './ficha';
 import { getCampoRow, selectCampos } from './queries';
@@ -25,9 +26,9 @@ const routes: FastifyPluginAsync = async (app) => {
 
   // POST /v1/campos/check-duplicates
   app.post('/campos/check-duplicates', async (req) => {
-    requireUser(req);
+    const user = requireUser(req);
     const input = CheckDuplicatesInput.parse(req.body);
-    const rows = await findDuplicates(app.db, input);
+    const rows = await findDuplicates(app.db, input, user);
     return { duplicates: rows.map((r) => toPublicCampo(r)) };
   });
 
@@ -53,6 +54,8 @@ const routes: FastifyPluginAsync = async (app) => {
     }
     // Oculto y sin acceso: no existe (al oculto solo se entra por invitación).
     if (row.hidden) throw new AppError('not_found', 404, 'Campo no encontrado');
+    // Campo demo para un usuario real (o real para uno demo): tampoco existe.
+    await assertSameSandbox(app.db, user, id);
 
     const [pending] = await app.db
       .select({ id: accessRequests.id })

@@ -21,7 +21,7 @@ const routes: FastifyPluginAsync = async (app) => {
     const user = requireUser(req);
     await searchLimit.hit(user.id);
     const input = SearchQuery.parse(req.query);
-    const result = await searchCampos(app.db, input);
+    const result = await searchCampos(app.db, input, user);
     app.track(user.id, null, 'busqueda');
     return result;
   });

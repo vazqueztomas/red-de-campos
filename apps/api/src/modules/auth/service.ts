@@ -1,4 +1,5 @@
 import type { RegisterInput, UpdateMeInput } from '@campos/shared/auth';
+import { isDemoEmail } from '@campos/shared/demo';
 import { and, desc, eq, isNull } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { consents, emailTokens, sessions, users } from '../../db/schema';
@@ -41,6 +42,10 @@ export async function registerUser(
   meta: { userAgent?: string | null },
 ) {
   const now = app.clock.now();
+  // El dominio de las cuentas demo está reservado: nadie puede registrarse con él.
+  if (isDemoEmail(input.email)) {
+    throw new AppError('email_reserved', 400, 'Ese email no se puede usar');
+  }
   const [existing] = await app.db
     .select({ id: users.id })
     .from(users)
@@ -93,7 +98,9 @@ export async function loginUser(
 ) {
   const [user] = await app.db.select().from(users).where(eq(users.email, input.email));
   let ok = false;
-  if (user) ok = await verifyPassword(user.passwordHash, input.password);
+  // Las cuentas demo no aceptan login con contraseña (solo se entra por /v1/demo/enter).
+  if (user && !isDemoEmail(user.email))
+    ok = await verifyPassword(user.passwordHash, input.password);
   else await burnPasswordCheck(input.password);
   if (!user || !ok)
     throw new AppError('invalid_credentials', 401, 'Email o contraseña incorrectos');
@@ -187,7 +194,7 @@ export async function resendVerification(app: FastifyInstance, userId: string) {
 /** No revela si la cuenta existe: siempre termina sin error. */
 export async function forgotPassword(app: FastifyInstance, email: string) {
   const [user] = await app.db.select().from(users).where(eq(users.email, email));
-  if (!user) return;
+  if (!user || isDemoEmail(user.email)) return;
   const token = await createEmailToken(app.db, user.id, 'reset_password', app.clock.now());
   await enqueueTokenEmail(app, 'reset_password', user, token);
 }

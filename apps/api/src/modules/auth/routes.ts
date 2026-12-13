@@ -20,7 +20,14 @@ import {
   updateMe,
   verifyEmail,
 } from './service';
-import { clearSessionCookie, requireUser, setSessionCookie } from './session';
+import {
+  clearSessionCookie,
+  DEMO_ORIGIN_COOKIE,
+  hashToken,
+  requireUser,
+  sessionCookieOptions,
+  setSessionCookie,
+} from './session';
 
 const routes: FastifyPluginAsync = async (app) => {
   // Límites guardados en la DB (tabla rate_limits), compartidos entre instancias.
@@ -57,6 +64,12 @@ const routes: FastifyPluginAsync = async (app) => {
   // POST /v1/auth/logout (idempotente: sin sesión también da 204)
   app.post('/auth/logout', async (req, reply) => {
     if (req.sessionId) await app.db.delete(sessions).where(eq(sessions.id, req.sessionId));
+    // Si estaba en modo demo, también se cierra la sesión real guardada.
+    const origin = req.cookies?.[DEMO_ORIGIN_COOKIE];
+    if (origin) {
+      await app.db.delete(sessions).where(eq(sessions.id, hashToken(origin)));
+      reply.clearCookie(DEMO_ORIGIN_COOKIE, sessionCookieOptions(app.config));
+    }
     clearSessionCookie(reply, app.config);
     return reply.status(204).send();
   });

@@ -10,6 +10,7 @@ import type { FastifyInstance, FastifyPluginAsync } from 'fastify';
 import { AppError } from '../../http/errors';
 import { authorize } from '../access/authorize';
 import { requireUser } from '../auth/session';
+import { assertSameSandbox } from '../demo/scope';
 import {
   cancelRequest,
   createRequest,
@@ -39,6 +40,7 @@ const routes: FastifyPluginAsync = async (app) => {
     const user = requireUser(req);
     const campoId = uuidParam((req.params as { id: string }).id);
     const input = CreateAccessRequestInput.parse(req.body ?? {});
+    await assertSameSandbox(app.db, user, campoId);
     const created = await createRequest(ctxOf(app), user.id, campoId, input.message);
     return reply.status(201).send(created);
   });
