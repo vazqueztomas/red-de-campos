@@ -42,6 +42,9 @@ const EnvSchema = z.object({
     .optional()
     .transform((v) => (v === undefined ? undefined : v === 'true')),
   STORAGE_SIGNING_SECRET: z.string().default('dev-only-secret-change-me'),
+  // Secreto con el que Vercel Cron llama a /v1/cron/daily (`Authorization: Bearer <CRON_SECRET>`).
+  // Sin definir, el endpoint responde 401.
+  CRON_SECRET: z.string().min(16).optional(),
 });
 
 export type Config = Omit<z.infer<typeof EnvSchema>, 'ALLOWED_ORIGINS'> & {

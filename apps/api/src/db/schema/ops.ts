@@ -1,5 +1,15 @@
 import { sql } from 'drizzle-orm';
-import { index, jsonb, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
+import {
+  check,
+  index,
+  integer,
+  jsonb,
+  pgTable,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+} from 'drizzle-orm/pg-core';
 import { createdAt, pk, updatedAt } from './_common';
 import { campos } from './campos';
 import { users } from './identity';
@@ -42,3 +52,46 @@ export const usageEvents = pgTable(
     index('usage_events_user_idx').on(t.userId),
   ],
 );
+
+/**
+ * Cola de trabajos en la misma base (reemplaza a pg-boss: en Vercel no hay proceso que quede
+ * escuchando). Un endpoint que llama Vercel Cron cada minuto toma los pendientes con
+ * `FOR UPDATE SKIP LOCKED`, los corre y reintenta con backoff.
+ */
+export const jobs = pgTable(
+  'jobs',
+  {
+    id: pk(),
+    name: text('name').notNull(),
+    data: jsonb('data').$type<unknown>().notNull().default({}),
+    /** 'pending' | 'running' | 'done' | 'failed' (texto, sin enum). */
+    status: text('status').notNull().default('pending'),
+    attempts: integer('attempts').notNull().default(0),
+    maxAttempts: integer('max_attempts').notNull().default(4),
+    /** Cuándo puede correr (demora inicial o próximo reintento). */
+    runAt: timestamp('run_at', { withTimezone: true }).notNull().defaultNow(),
+    /** Si un worker muere a mitad de camino, el job vuelve a tomarse pasado este instante. */
+    lockedUntil: timestamp('locked_until', { withTimezone: true }),
+    lastError: text('last_error'),
+    /** Evita encolar dos veces el mismo trabajo lógico (por cola). */
+    singletonKey: text('singleton_key'),
+    completedAt: timestamp('completed_at', { withTimezone: true }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    index('jobs_pending_idx').on(t.status, t.runAt),
+    uniqueIndex('jobs_singleton')
+      .on(t.name, t.singletonKey)
+      .where(sql`${t.singletonKey} IS NOT NULL`),
+    check('jobs_status_check', sql`${t.status} IN ('pending', 'running', 'done', 'failed')`),
+  ],
+);
+
+/** Límites de frecuencia (ventana fija) compartidos entre instancias serverless. */
+export const rateLimits = pgTable('rate_limits', {
+  /** '<limiter>:<clave>', p. ej. 'login:1.2.3.4' o 'search:<userId>'. */
+  key: text('key').primaryKey(),
+  count: integer('count').notNull().default(0),
+  resetAt: timestamp('reset_at', { withTimezone: true }).notNull(),
+});
