@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
+import { LogoSimbolo } from '@/components/brand/logo';
 import { useAuth } from '@/features/auth/auth-provider';
 import { EmailVerificationBanner } from '@/features/auth/email-verification-banner';
 import { NotificationBell } from '@/features/notificaciones/bell';
@@ -28,8 +29,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <header className="flex items-center justify-between gap-3 bg-tinta px-4 py-2 text-fondo">
         <Link
           href={paths.home()}
-          className="flex min-h-11 items-center font-display text-lg font-extrabold tracking-tight"
+          className="flex min-h-11 items-center gap-2 font-display text-lg font-extrabold tracking-tight"
         >
+          <LogoSimbolo className="size-7 shrink-0 text-paja" />
           {t('appName')}
         </Link>
         <nav className="flex items-center gap-1 text-sm font-semibold [&>a]:flex [&>a]:min-h-11 [&>a]:items-center [&>a]:px-2 [&>button]:min-h-11 [&>button]:px-2">
