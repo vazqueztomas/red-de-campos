@@ -106,11 +106,15 @@ describe('modo demo (habilitado para una cuenta)', () => {
     expect((await me(jar)).email).toBe(TOMAS);
     expect(jar).not.toContain('sid_demo_origin');
 
-    // auditoría: cada entrada y la salida quedan registradas a nombre de la cuenta real
-    const events = await app.db
-      .select({ type: usageEvents.type, userId: usageEvents.userId })
-      .from(usageEvents)
-      .where(like(usageEvents.type, 'demo_%'));
+    // auditoría: cada entrada y la salida quedan registradas a nombre de la cuenta real.
+    // `track` no se espera (fire-and-forget): se espera a que el INSERT de la salida termine.
+    const demoEvents = () =>
+      app.db
+        .select({ type: usageEvents.type, userId: usageEvents.userId })
+        .from(usageEvents)
+        .where(like(usageEvents.type, 'demo_%'));
+    await vi.waitFor(async () => expect(await demoEvents()).toHaveLength(3));
+    const events = await demoEvents();
     expect(events.map((e) => e.type).sort()).toEqual([
       'demo_entrar_muestreador',
       'demo_entrar_responsable',
