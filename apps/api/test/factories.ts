@@ -1,6 +1,6 @@
 import argon2 from 'argon2';
 import type { FastifyInstance, InjectOptions, LightMyRequestResponse } from 'fastify';
-import { campoMembers, users } from '../src/db/schema';
+import { adminAreas, campoMembers, countries, users } from '../src/db/schema';
 
 type User = typeof users.$inferSelect;
 
@@ -85,4 +85,51 @@ export function inject(
       ...headers,
     },
   });
+}
+
+// IDs fijos para que los tests puedan referenciarlos.
+export const GEO = {
+  AR: 'AR',
+  buenosAires: '11111111-1111-4111-8111-111111111111',
+  pergamino: '22222222-2222-4222-8222-222222222222',
+  cordoba: '33333333-3333-4333-8333-333333333333',
+  cordobaCapital: '44444444-4444-4444-8444-444444444444',
+} as const;
+
+/** Inserta (idempotente) el país AR y dos provincias con un partido cada una. */
+export async function ensureGeo(app: FastifyInstance) {
+  await app.db
+    .insert(countries)
+    .values([
+      { code: 'AR', name: 'Argentina', campaignStartMonth: 7 },
+      { code: 'UY', name: 'Uruguay', campaignStartMonth: 7 },
+    ])
+    .onConflictDoNothing();
+  await app.db
+    .insert(adminAreas)
+    .values([
+      { id: GEO.buenosAires, countryCode: 'AR', level: 1, name: 'Buenos Aires' },
+      { id: GEO.cordoba, countryCode: 'AR', level: 1, name: 'Córdoba' },
+    ])
+    .onConflictDoNothing();
+  await app.db
+    .insert(adminAreas)
+    .values([
+      {
+        id: GEO.pergamino,
+        countryCode: 'AR',
+        level: 2,
+        parentId: GEO.buenosAires,
+        name: 'Pergamino',
+      },
+      {
+        id: GEO.cordobaCapital,
+        countryCode: 'AR',
+        level: 2,
+        parentId: GEO.cordoba,
+        name: 'Capital',
+      },
+    ])
+    .onConflictDoNothing();
+  return GEO;
 }
