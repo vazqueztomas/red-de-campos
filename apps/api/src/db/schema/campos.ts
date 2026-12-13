@@ -62,7 +62,10 @@ export const campos = pgTable(
     index('campos_location_gix').using('gist', t.location),
     // búsqueda sin tildes: "La Union" encuentra "La Unión"
     index('campos_name_trgm').using('gin', sql`immutable_unaccent(${t.name}) gin_trgm_ops`),
-    index('campos_localidad_trgm').using('gin', sql`immutable_unaccent(${t.localidad}) gin_trgm_ops`),
+    index('campos_localidad_trgm').using(
+      'gin',
+      sql`immutable_unaccent(${t.localidad}) gin_trgm_ops`,
+    ),
   ],
 );
 
