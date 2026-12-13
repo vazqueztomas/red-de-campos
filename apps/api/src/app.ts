@@ -6,6 +6,7 @@ import type { Clock } from './clock';
 import type { Config } from './config';
 import type { Db } from './db/client';
 import { registerErrorHandler } from './http/errors';
+import csrfPlugin from './plugins/csrf';
 import depsPlugin from './plugins/deps';
 
 export interface AppDeps {
@@ -24,6 +25,7 @@ export async function buildApp(deps: AppDeps) {
 
   registerErrorHandler(app);
   await app.register(depsPlugin, deps);
+  await app.register(csrfPlugin);
 
   // Cada módulo expone `routes.ts`; se registran solos bajo /v1 (no se edita app.ts).
   await app.register(autoload, {

@@ -28,7 +28,12 @@ describe('envelope de errores', () => {
 
   it('ZodError → 400 validation_error con el detalle', async () => {
     const a = await app();
-    const res = await a.inject({ method: 'POST', url: '/t/zod', payload: { n: 'x' } });
+    const res = await a.inject({
+      method: 'POST',
+      url: '/t/zod',
+      headers: { 'x-requested-with': 'campos' },
+      payload: { n: 'x' },
+    });
     expect(res.statusCode).toBe(400);
     const body = res.json();
     expect(body.error.code).toBe('validation_error');
@@ -49,7 +54,7 @@ describe('envelope de errores', () => {
     const res = await a.inject({
       method: 'POST',
       url: '/t/zod',
-      headers: { 'content-type': 'application/json' },
+      headers: { 'content-type': 'application/json', 'x-requested-with': 'campos' },
       payload: '{no es json',
     });
     expect(res.statusCode).toBe(400);
