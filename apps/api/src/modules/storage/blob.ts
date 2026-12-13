@@ -25,6 +25,11 @@ export interface BlobStorageOptions {
   allowedContentTypes: string[];
   /** Tamaño máximo de cualquier subida (techo del token; cada URL lo achica al tamaño declarado). */
   maximumSizeInBytes: number;
+  /**
+   * Token fijo del store (`BLOB_READ_WRITE_TOKEN`). Si está, se pasa explícito y gana sobre OIDC
+   * (el SDK, sin token explícito, prueba OIDC primero cuando hay `BLOB_STORE_ID`). Sin token, OIDC.
+   */
+  token?: string;
   sdk?: Partial<BlobSdk>;
   now?: () => Date;
 }
@@ -54,6 +59,7 @@ export function createBlobStorage(opts: BlobStorageOptions): Storage {
     ...opts.sdk,
   };
   const now = opts.now ?? (() => new Date());
+  const auth = opts.token ? { token: opts.token } : {};
   let cached: Promise<IssuedSignedToken> | null = null;
   let cachedUntil = 0;
 
@@ -70,6 +76,7 @@ export function createBlobStorage(opts: BlobStorageOptions): Storage {
           validUntil,
           allowedContentTypes: opts.allowedContentTypes,
           maximumSizeInBytes: opts.maximumSizeInBytes,
+          ...auth,
         })
         .then((tk) => {
           cachedUntil = Math.min(cachedUntil, tk.validUntil);
@@ -120,10 +127,11 @@ export function createBlobStorage(opts: BlobStorageOptions): Storage {
         contentType,
         addRandomSuffix: false,
         allowOverwrite: true,
+        ...auth,
       });
     },
     async deleteObject(key) {
-      await sdk.del(key);
+      await sdk.del(key, auth);
     },
     async getSignedUrl(key, o: SignedUrlOptions) {
       if (o.method === 'PUT') {

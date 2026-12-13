@@ -94,9 +94,10 @@ Fotos de campos y novedades y PDFs de análisis de suelo van a un store de **Ver
 
 - **Store:** Storage → Create → Blob, acceso **Private**, región la misma de la función (`gru1`) o
   la más cercana que ofrezca. Conectarlo al proyecto `red-de-campos-api` (Production y Preview).
-  La conexión por defecto usa OIDC: crea `BLOB_STORE_ID` y la función recibe `VERCEL_OIDC_TOKEN`
-  sola. Alternativa: conexión con token fijo (`BLOB_READ_WRITE_TOKEN`). La config exige uno de los
-  dos. No hace falta CORS ni nada en la web.
+  La conexión puede ser OIDC (crea `BLOB_STORE_ID`; la función recibe `VERCEL_OIDC_TOKEN` sola) o
+  con token fijo (`BLOB_READ_WRITE_TOKEN`). La config exige uno de los dos. **Si hay
+  `BLOB_READ_WRITE_TOKEN`, el driver lo pasa explícito y gana sobre OIDC** (sin eso, el SDK prueba
+  OIDC primero cuando existe `BLOB_STORE_ID`). Hoy el store `red-de-campos` está conectado con token. No hace falta CORS ni nada en la web.
 - **Subida:** `POST /v1/uploads/sign` chequea permisos (`authorize`), tipo y tamaño, y devuelve
   una URL **prefirmada** de Blob (`presignUrl` con un token de `issueSignedToken`) más los headers
   del `PUT`. El navegador sube directo a Blob: los bytes no pasan por la función, así que no

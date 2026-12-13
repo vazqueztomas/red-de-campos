@@ -116,7 +116,31 @@ describe('driver Vercel Blob (SDK mockeado)', () => {
       allowOverwrite: true,
     });
     await storage.deleteObject('campos/c/campo_foto/a.png');
-    expect(del).toHaveBeenCalledWith('campos/c/campo_foto/a.png');
+    expect(del).toHaveBeenCalledWith('campos/c/campo_foto/a.png', {});
+  });
+
+  it('con BLOB_READ_WRITE_TOKEN lo pasa explícito (gana sobre OIDC) en token, put y del', async () => {
+    const issueSignedToken = vi.fn(async (o: { validUntil?: number }) => ({
+      delegationToken: `${payload(o.validUntil!)}.sig`,
+      clientSigningToken: 's',
+      validUntil: o.validUntil!,
+    }));
+    const put = vi.fn().mockResolvedValue({});
+    const del = vi.fn().mockResolvedValue(undefined);
+    const s = createBlobStorage({
+      allowedContentTypes: ['image/jpeg'],
+      maximumSizeInBytes: 1000,
+      token: 'vercel_blob_rw_store_secret',
+      sdk: { issueSignedToken, put: put as never, del },
+    });
+    await s.getSignedUrl('k', { method: 'GET' });
+    await s.putObject('k', Buffer.from('a'), 'image/jpeg');
+    await s.deleteObject('k');
+    expect(issueSignedToken.mock.calls[0]![0]).toMatchObject({
+      token: 'vercel_blob_rw_store_secret',
+    });
+    expect(put.mock.calls[0]![2]).toMatchObject({ token: 'vercel_blob_rw_store_secret' });
+    expect(del).toHaveBeenCalledWith('k', { token: 'vercel_blob_rw_store_secret' });
   });
 
   it('con el SDK real, la URL prefirmada es de Blob y lleva pathname y vencimiento', async () => {

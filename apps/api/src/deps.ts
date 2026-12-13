@@ -39,6 +39,7 @@ function createStorage(config: Config): Storage {
     return createBlobStorage({
       allowedContentTypes: [...new Set(rules.flatMap((r) => [...r.contentTypes]))],
       maximumSizeInBytes: Math.max(...rules.map((r) => r.maxBytes)),
+      token: config.BLOB_READ_WRITE_TOKEN,
     });
   }
   if (config.STORAGE_DRIVER === 'r2') {
