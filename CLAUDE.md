@@ -15,7 +15,7 @@ Documentos de referencia: diseño `2026-12-13-red-de-campos-design.md` y plan `p
 - Las rutas viven en `apps/api/src/modules/*/routes.ts` y se registran solas con `@fastify/autoload`. No se edita `app.ts` para sumar un módulo.
 - El esquema de Drizzle (`apps/api/src/db/schema/*.ts`) es el único que genera migraciones. Las tareas posteriores no corren `db:generate`; si falta una columna, se frena y se avisa.
 - Permisos solo vía `authorize()` (`modules/access/authorize.ts`).
-- Tests: una base por worker de Vitest, clonada de `campos_template`.
+- Tests: una base por worker de Vitest (`campos_test_<VITEST_POOL_ID>`), clonada de `campos_template`, que se migra una vez en `test/global-setup.ts`.
 - Commits: Conventional Commits en inglés con scope, un commit por tarea.
 
 ## Local run & QA
@@ -36,6 +36,46 @@ pnpm --filter api test authorize  # un archivo
 
 Variables: `DATABASE_URL` (desarrollo) y `DATABASE_URL_TEST` (tests; por defecto `postgres://campos:campos@localhost:5432/campos_test`). Los tests necesitan un usuario con permiso `CREATEDB` (crean `campos_template` y `campos_test_<worker>`).
 
+## Entorno sin Docker (cómo se hizo en la Ola 0)
+
+En el entorno de la Ola 0 el daemon de Docker no corría (`docker info` falla), así que se usó Postgres local:
+
+- Se instaló `postgresql-16-postgis-3` por apt y se actualizó `postgresql-16` a 16.16 (con 16.15 PostGIS falla con `undefined symbol: heap_datum_check`).
+- `sudo ./scripts/local-db.sh` crea el rol `campos` (superusuario, pass `campos`) y las bases `campos` y `campos_test` con las extensiones (`docker/initdb/01-extensions.sql`). Es el equivalente local de `docker compose up -d db`.
+- `docker-compose.yml` y `docker/initdb/*` NO se pudieron ejecutar acá (solo `docker compose config`); revisarlos la primera vez que se use Docker.
+- Los tests funcionan con cualquiera de los dos: `DATABASE_URL_TEST` (default `postgres://campos:campos@localhost:5432/campos_test`) solo define servidor y credenciales; las bases `campos_template` y `campos_test_<worker>` se crean solas.
+
+## Convenciones de la API (Ola 0)
+
+- Imports sin extensión (`'../auth/session'`). Las rutas se cargan con `@fastify/autoload` (`src/modules/**/routes.ts`, prefijo `/v1`); en Vitest autoload está en `server.deps.inline` para que su `import()` pase por Vite (si no, Node nativo no resuelve los imports sin extensión y duplica módulos como `AppError`).
+- Errores: `throw new AppError(code, status, message)` o dejar subir un `ZodError` (→ 400 `validation_error`). Forma: `{ error: { code, message, details? } }`.
+- Rutas protegidas: `requireUser(req)` (401). Permisos: `authorize(db, userId, campoId, action)`; nunca consultar datos de un campo sin pasar por ahí.
+- Lecturas de `geography`: `geoJson(col)` en el select (el driver devuelve EWKB); escritura con el `customType` (GeoJSON) o `makePoint(lng, lat)`.
+- Métricas: `app.track(userId, campoId, type)` (no bloqueante, no hace falta `await`). Notificaciones: `notify(tx, userId, type, payload, dedupeKey?)`.
+- Campos: usar `selectCampos(db)` / `getCampoRow(db, id)` (`modules/campos/queries.ts`) y los serializers `toPublicCampo` / `toFullCampo`. Nunca devolver una fila de `campos` cruda.
+- Migraciones: `pnpm db:generate` (drizzle-kit + `scripts/fix-geography.mjs`, que des-entrecomilla el tipo `geography(...)`). Solo el esquema genera migraciones.
+
+## Helpers de test (`apps/api/test/`)
+
+- `helpers.ts`: `buildTestApp({ setup?, clock?, deps? })`, `getTestDb()`, `resetDb(db)`, `jobsOf(app)`, `readOutbox(app)`, `createTestClock(start)`, `testConfig(url)`, `ensureWorkerDb()`.
+- `factories.ts`: `createUser(app, opts)`, `loginAs(app, user)`, `createCampo(app, owner, overrides, rng?)`, `addMember(app, campo, user, role, expiresAt?)`, `inject(app, opts)`, `ensureGeo(app)`, `GEO`, `TEST_PASSWORD`.
+- Tests lentos: archivos `*.slow.test.ts` (se excluyen salvo `SLOW=1 pnpm --filter api test`).
+
 ## Decisiones de la Ola 0
 
-(Se completa al final de la Ola 0.)
+1. **Node:** local es 22; `.nvmrc` = 24, `engines: ">=22"`. La suite pasó con Node 22.23 y con Node 24.24.
+2. **Sin Docker** (daemon caído): Postgres 16 + PostGIS por apt, ver arriba.
+3. **`packages/shared` sin `src/index.ts`** (la 0.1 lo lista, la 3b lo prohíbe: manda la 3b). Para que `tsc` tenga entradas se agregó `src/ids.ts` (`UuidSchema`). Zod 3.25 (no 4).
+4. **Scaffold web:** `create-next-app` resolvió Next 16.5.1. Se sacaron del `next.config.ts` generado `cacheComponents` y `partialPrefetching` (no pedidos por el plan), se agregó `transpilePackages: ['@campos/shared']`, se borraron los SVG de ejemplo y se reemplazó la página de ejemplo. Nada más de la web en la Ola 0.
+5. **Biome 2.6** con `noNonNullAssertion` apagado (los tests usan `!` mucho) y `tailwindDirectives` activado para el CSS.
+6. **Migraciones:** `0000_extensions.sql` (custom, escrita a mano: extensiones + `immutable_unaccent`) y `0001_schema.sql` (generada). Los índices que el plan pedía "a mano" (GiST, trigram sobre `immutable_unaccent(name)`, únicos parciales y con `COALESCE`, CHECK de `mm`) se declararon dentro del esquema de Drizzle, así quedan en el snapshot y `drizzle-kit generate` da "No schema changes".
+7. **Columnas/tablas extra** (el esquema es el único que genera migraciones; esto evita que la Ola 1 tenga que migrar): tabla `email_tokens` (tokens de verificación/reset de la 2.3), `admin_areas.code` (código externo, p. ej. Georef, con único parcial) y `parent_id` con FK propia, `access_requests.decision_token_expires_at`, `reportes.nota` y `reportes.resolved_at`, `consents` con `accepted_at`. `notifications.type` y `usage_events.type` son `text` (sin enum) para no requerir migraciones al sumar tipos. `sessions.id` es el sha256 hex del token. `usage_events` solo tiene `created_at` (append-only). `campos.area1_id/area2_id` son nullable (UY/PY todavía no tienen áreas).
+8. **`CreateCampoInput`:** `area1Id` obligatorio, `area2Id` opcional (hay provincias/CABA sin partido), `contacto` es `{ nombre?, telefono? }` y sale plano como `contactoNombre`/`contactoTelefono`. Bounding boxes de AR/UY/PY en `packages/shared/src/country-bbox.ts`. Errores de dominio de la creación: `email_not_verified` (403), `invalid_country`, `location_out_of_country`, `invalid_area` (400).
+9. **`jitter`:** distancia uniforme entre 1005 y 2995 m (5 m de margen para que, medida con la distancia esferoidal de PostGIS, quede siempre en [1000, 3000] m). Usa metros por grado WGS84, no haversine.
+10. **CSRF:** un `Origin` ausente se acepta (clientes no-navegador); si viene, debe estar en `ALLOWED_ORIGINS` (default: `WEB_ORIGIN`). Excepción: `PUT /v1/uploads/local/*`.
+11. **Puertos:** `Jobs` suma `work(name, handler)` (hace falta para procesar colas; no estaba en la firma del plan). `track` es `app.track(...)` (decorador) porque la firma del plan no recibe `db`. `authorize`/`getActiveRole` aceptan un `now` opcional para usar el reloj inyectado. Storage local: URLs firmadas con HMAC (`verifySignature`), secreto `STORAGE_SIGNING_SECRET`.
+12. **`server.ts`/`createDeps`:** hasta la 6.1 los jobs son un fake en memoria que no procesa solo (los emails encolados no se envían); `MAIL_DRIVER=resend` y `STORAGE_DRIVER=r2` tiran un error explícito hasta las tareas 6.1 y 5.6.
+13. **Fábricas:** reciben `app` como primer argumento (el plan no lo decía, pero necesitan la DB y el reloj). `loginAs` y `createCampo` se completaron en los commits de `session.ts` y 3.2 porque dependen de ellos. `createUser` hashea con argon2id de costo mínimo (el hash igual empieza con `$argon2id$`).
+14. **Test de atomicidad de 3.2:** no se agregó un test que fuerce un fallo a mitad de la transacción (no hay un punto de inyección razonable); la transacción es la única forma de escritura.
+15. **Pendiente de verificar:** `docker-compose.yml`, `docker/initdb/02-test-db.sh` y el workflow de CI no se ejecutaron (sin Docker ni GitHub).
+16. El commit de `campanaDe` incluye un retoque de lint menor en `modules/campos/service.ts`.
