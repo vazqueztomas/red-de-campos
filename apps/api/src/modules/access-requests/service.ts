@@ -300,6 +300,7 @@ async function applyDecision(ctx: Ctx, p: DecideParams) {
         to: solicitante.email,
         data: {
           campoName: campo.name,
+          campoId: req.campoId,
           decision: p.decision,
           ...(role ? { role } : {}),
           ...(expiresAt ? { expiresAt: expiresAt.toISOString() } : {}),

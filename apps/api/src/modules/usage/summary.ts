@@ -11,6 +11,11 @@ export async function usageSummary(db: Db, desde: Date, hasta: Date) {
     .from(usageEvents)
     .where(inRange);
 
+  const [aprobados] = await db
+    .select({ n: sql<number>`count(*)::int` })
+    .from(usageEvents)
+    .where(and(inRange, eq(usageEvents.type, 'acceso_aprobado')));
+
   const porActividad = await db
     .select({ actividad: users.actividad, fichasVistas: sql<number>`count(*)::int` })
     .from(usageEvents)
@@ -36,6 +41,7 @@ export async function usageSummary(db: Db, desde: Date, hasta: Date) {
     desde: desde.toISOString(),
     hasta: hasta.toISOString(),
     usuariosActivos: Number(activos?.n ?? 0),
+    accesosAprobados: Number(aprobados?.n ?? 0),
     fichasVistasPorActividad: porActividad,
     camposAccedidosPorProfesional: porProfesional,
   };
