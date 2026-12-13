@@ -142,7 +142,9 @@
       "contacto": "Contacto",
       "lluviaCampana": "Lluvia campaña {campana}",
       "lotes": "Lotes",
-      "novedades": "Novedades recientes"
+      "novedades": "Novedades recientes",
+      "dividir": "Dividir el campo en lotes",
+      "dividirAyuda": "¿Querés anotar cultivos y análisis de suelo por separado en cada parte del campo? Dividilo en lotes."
     },
     "lluvias": {
       "campana": "Campaña",
@@ -159,12 +161,16 @@
       "vacio": "Todavía no hay lluvias cargadas.",
       "fecha": "Fecha",
       "mm": "mm",
-      "nota": "Nota"
+      "nota": "Nota",
+      "pluviometros": "Mis pluviómetros"
     },
     "lotes": {
       "vacio": "Este campo todavía no tiene lotes.",
       "cultivoActual": "Cultivo actual: {cultivo}",
-      "sinCultivo": "Sin cultivo cargado"
+      "sinCultivo": "Sin cultivo cargado",
+      "agregar": "Agregar un lote",
+      "cargarCultivo": "Cargar cultivo",
+      "cargarCultivoEn": "Cargar cultivo en {lote}"
     },
     "suelo": {
       "vacio": "Todavía no hay análisis de suelo.",
@@ -174,7 +180,8 @@
       "p": "P (ppm)",
       "nitratos": "N-nitratos (ppm)",
       "pdf": "Informe",
-      "verPdf": "Ver PDF"
+      "verPdf": "Ver PDF",
+      "cargar": "Cargar análisis de suelo"
     },
     "novedades": {
       "nueva": "Nueva novedad",

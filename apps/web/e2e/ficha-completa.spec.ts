@@ -24,6 +24,36 @@ test('el responsable recorre las pestañas y ve los botones de gestión', async 
   await expect(page.getByRole('link', { name: 'Nueva novedad' })).toBeVisible();
 });
 
+test('desde la ficha se llega a cargar lotes, cultivos y análisis de suelo', async ({
+  loginAs,
+}) => {
+  const page = await loginAs('responsable');
+  await page.goto('/');
+  await page
+    .getByRole('link', { name: /La Esperanza/ })
+    .first()
+    .click();
+  await page.waitForURL(/\/campos\/[^/]+\/completa/);
+  const ficha = page.url();
+
+  await page.getByRole('tab', { name: 'Lotes' }).click();
+  await page.getByRole('link', { name: 'Agregar un lote' }).click();
+  await page.waitForURL(/\/lotes\/nuevo$/);
+  await expect(page.getByLabel('Nombre del lote')).toBeVisible();
+
+  await page.goto(ficha);
+  await page.getByRole('tab', { name: 'Lotes' }).click();
+  await page.getByRole('link', { name: 'Cargar cultivo en Lote Norte' }).click();
+  await page.waitForURL(/\/lotes\/[^/]+\/cultivos\/nuevo$/);
+  await expect(page.getByLabel('Cultivo')).toBeVisible();
+
+  await page.goto(ficha);
+  await page.getByRole('tab', { name: 'Suelo' }).click();
+  await page.getByRole('link', { name: 'Cargar análisis de suelo' }).click();
+  await page.waitForURL(/\/suelo\/nuevo$/);
+  await expect(page.getByLabel('pH')).toBeVisible();
+});
+
 test('el muestreador ve el vencimiento y puede pedir extensión, sin gestión', async ({
   loginAs,
 }) => {

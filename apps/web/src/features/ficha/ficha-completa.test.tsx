@@ -279,6 +279,51 @@ describe('ficha completa', () => {
     expect(screen.queryByRole('button', { name: 'Ver más' })).toBeNull();
   });
 
+  it('editor: accesos para agregar lotes, cultivos, análisis de suelo y pluviómetros', async () => {
+    await open(fichaFx({ role: 'editor' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Lotes' }));
+    expect(screen.getByRole('link', { name: 'Agregar un lote' }).getAttribute('href')).toBe(
+      `/campos/${CAMPO}/lotes/nuevo`,
+    );
+    expect(
+      screen.getByRole('link', { name: 'Cargar cultivo en Lote Norte' }).getAttribute('href'),
+    ).toBe(`/campos/${CAMPO}/lotes/${LOTE}/cultivos/nuevo`);
+    fireEvent.click(screen.getByRole('tab', { name: 'Suelo' }));
+    expect(
+      screen.getByRole('link', { name: 'Cargar análisis de suelo' }).getAttribute('href'),
+    ).toBe(`/campos/${CAMPO}/suelo/nuevo`);
+    fireEvent.click(screen.getByRole('tab', { name: 'Lluvias' }));
+    expect(screen.getByRole('link', { name: 'Mis pluviómetros' }).getAttribute('href')).toBe(
+      `/campos/${CAMPO}/pluviometros`,
+    );
+  });
+
+  it('suelo vacío: igual se puede cargar el primer análisis', async () => {
+    await open(fichaFx({ ultimoAnalisisPorLote: [] }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Suelo' }));
+    expect(screen.getByText('Todavía no hay análisis de suelo.')).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Cargar análisis de suelo' })).toBeTruthy();
+  });
+
+  it('lector: no ve accesos de carga de lotes ni de suelo', async () => {
+    await open(fichaFx({ role: 'lector' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Lotes' }));
+    expect(screen.queryByRole('link', { name: 'Agregar un lote' })).toBeNull();
+    expect(screen.queryByRole('link', { name: /Cargar cultivo/ })).toBeNull();
+    fireEvent.click(screen.getByRole('tab', { name: 'Suelo' }));
+    expect(screen.queryByRole('link', { name: 'Cargar análisis de suelo' })).toBeNull();
+  });
+
+  it('modo simple: el responsable puede dividir el campo en lotes; el editor no', async () => {
+    await open(fichaFx({}, false));
+    expect(
+      screen.getByRole('link', { name: 'Dividir el campo en lotes' }).getAttribute('href'),
+    ).toBe(`/campos/${CAMPO}/lotes/nuevo`);
+    cleanup();
+    await open(fichaFx({ role: 'editor' }, false));
+    expect(screen.queryByRole('link', { name: 'Dividir el campo en lotes' })).toBeNull();
+  });
+
   it('403: mensaje de sin acceso con link a la ficha pública', async () => {
     apiMock.mockRejectedValueOnce(new ApiError(403, 'forbidden', 'x'));
     renderIntl(<FichaCompleta campoId={CAMPO} />);
