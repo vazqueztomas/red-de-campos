@@ -101,6 +101,8 @@ export const FichaSchema = z.object({
   ultimoAnalisisPorLote: z.array(AnalisisOut),
   /** Las últimas 60, de la más reciente a la más antigua. */
   ultimasLluvias: z.array(FichaLluviaSchema),
+  /** Pluviómetros del campo (para rotular series y filas de lluvia). Fichas viejas en caché no lo traen. */
+  pluviometros: z.array(z.object({ id: UuidSchema, name: z.string() })),
   acumulados: z.object({
     campanaActual: z.string(),
     campanaAnterior: z.string(),

@@ -136,6 +136,7 @@ function fichaFx(over: Partial<Ficha> = {}, modoLotes = true): Ficha {
         updatedAt: '2026-03-10T00:00:00Z',
       },
     ],
+    pluviometros: [],
     ultimasLluvias: [
       {
         id: U(50),

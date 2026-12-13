@@ -12,7 +12,7 @@ function CampoRow({ campo, now }: { campo: MiCampo; now: Date }) {
   const days = daysUntil(campo.expiresAt, now);
   return (
     <li className="flex items-center justify-between gap-3 rounded border-[1.5px] bg-superficie p-3">
-      <Link href={paths.campo(campo.id)} className="min-w-0 flex-1">
+      <Link href={paths.campoCompleta(campo.id)} className="min-w-0 flex-1">
         <span className="block truncate text-lg font-bold">{campo.name}</span>
         <span className="block truncate text-sm text-tinta-2">
           {campo.localidad}

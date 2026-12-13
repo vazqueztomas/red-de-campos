@@ -10,7 +10,7 @@ import { AppError } from '../../http/errors';
 import { authorize } from '../access/authorize';
 import { requireUser } from '../auth/session';
 import { getAcumuladosCampanaPorPluviometro, getCampaignStartMonth } from '../lluvias/acumulados';
-import { getUltimasLluvias } from '../lluvias/service';
+import { getUltimasLluvias, listPluviometros } from '../lluvias/service';
 import { getLotesConCultivoActual } from '../lotes/queries';
 import { getUltimasNovedades } from '../novedades/service';
 import { getUltimoAnalisisPorLote, serializeAnalisis } from '../suelo/service';
@@ -39,15 +39,17 @@ export async function buildFicha(
   const actual = campanaDe(now, startMonth);
   const anterior = campanaAnteriorDe(now, startMonth);
 
-  const [row, lotes, analisis, lluvias, acumActual, acumAnterior, novedades] = await Promise.all([
-    getCampoRow(app.db, campoId),
-    getLotesConCultivoActual(app.db, campoId, actual),
-    getUltimoAnalisisPorLote(app.db, campoId),
-    getUltimasLluvias(app.db, campoId, FICHA_LLUVIAS),
-    getAcumuladosCampanaPorPluviometro(app.db, campoId, actual),
-    getAcumuladosCampanaPorPluviometro(app.db, campoId, anterior),
-    getUltimasNovedades(app.db, app.storage, campoId, FICHA_NOVEDADES),
-  ]);
+  const [row, lotes, analisis, lluvias, acumActual, acumAnterior, novedades, pluvios] =
+    await Promise.all([
+      getCampoRow(app.db, campoId),
+      getLotesConCultivoActual(app.db, campoId, actual),
+      getUltimoAnalisisPorLote(app.db, campoId),
+      getUltimasLluvias(app.db, campoId, FICHA_LLUVIAS),
+      getAcumuladosCampanaPorPluviometro(app.db, campoId, actual),
+      getAcumuladosCampanaPorPluviometro(app.db, campoId, anterior),
+      getUltimasNovedades(app.db, app.storage, campoId, FICHA_NOVEDADES),
+      listPluviometros(app.db, campoId),
+    ]);
   if (!row) throw new AppError('not_found', 404, 'Campo no encontrado');
 
   return {
@@ -61,6 +63,7 @@ export async function buildFicha(
       analisis.map((a) => serializeAnalisis(app.storage, a)),
     ),
     ultimasLluvias: lluvias as unknown as Ficha['ultimasLluvias'],
+    pluviometros: pluvios.map((p) => ({ id: p.id, name: p.name })),
     acumulados: {
       campanaActual: actual,
       campanaAnterior: anterior,

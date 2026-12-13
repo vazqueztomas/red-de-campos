@@ -250,7 +250,7 @@ function Gestion({ campoId }: { campoId: string }) {
           )}
         </div>
       </form>
-      <Link href={paths.campo(campoId)} className="underline">
+      <Link href={paths.campoCompleta(campoId)} className="underline">
         {t('volver')}
       </Link>
     </div>

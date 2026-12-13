@@ -17,8 +17,10 @@ export function nombreSerie(
   s: FichaAcumulados,
   idx: number,
   t: (k: string, v?: Record<string, string | number>) => string,
+  nombres: Record<string, string> = {},
 ): string {
-  return s.pluviometroId === null ? t('serieCampo') : t('seriePluviometro', { n: idx + 1 });
+  if (s.pluviometroId === null) return t('serieCampo');
+  return nombres[s.pluviometroId] ?? t('seriePluviometro', { n: idx + 1 });
 }
 
 const W = 640;
@@ -26,7 +28,15 @@ const H = 260;
 const PAD = { top: 12, right: 8, bottom: 28, left: 40 };
 
 /** Barras agrupadas por mes (12) con una serie por pluviómetro. SVG propio y accesible. */
-export function LluviaChart({ series, campana }: { series: FichaAcumulados[]; campana: string }) {
+export function LluviaChart({
+  series,
+  campana,
+  nombresPluviometros,
+}: {
+  series: FichaAcumulados[];
+  campana: string;
+  nombresPluviometros?: Record<string, string>;
+}) {
   const t = useTranslations('campo.completa.lluvias');
   const meses = series[0]?.meses ?? [];
   const max = Math.max(10, ...series.flatMap((s) => s.meses.map((m) => m.mmTotal)));
@@ -37,7 +47,7 @@ export function LluviaChart({ series, campana }: { series: FichaAcumulados[]; ca
   const barW = Math.max(2, (groupW * 0.8) / Math.max(series.length, 1));
   const y = (v: number) => PAD.top + innerH - (v / top) * innerH;
 
-  const nombres = series.map((s, i) => nombreSerie(s, i, t));
+  const nombres = series.map((s, i) => nombreSerie(s, i, t, nombresPluviometros));
   const resumen = series
     .map((s, i) => t('totalSerie', { serie: nombres[i] ?? '', mm: Math.round(s.total.mmTotal) }))
     .join('; ');

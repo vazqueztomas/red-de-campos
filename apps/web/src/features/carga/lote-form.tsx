@@ -173,6 +173,7 @@ function LoteFormulario({ campo, esResponsable }: { campo: CampoCarga; esRespons
             <LoteMapaLazy
               modo={modo}
               punto={punto}
+              polygon={polygon}
               onPolygon={setPolygon}
               onPunto={setPunto}
               center={campo.location ? [campo.location.lng, campo.location.lat] : undefined}

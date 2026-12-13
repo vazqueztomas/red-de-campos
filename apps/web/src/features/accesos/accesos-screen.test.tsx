@@ -153,8 +153,18 @@ describe('AccesosScreen', () => {
     expect(new Date(body.expiresAt as string).getFullYear()).toBe(2027);
   });
 
+  it('al único responsable no le ofrece revocar ni cambiar de rol', async () => {
+    renderEs(<AccesosScreen campoId="c1" />);
+    const row = within(await screen.findByTestId('member-u-self'));
+    expect(row.queryByRole('button', { name: 'Revocar acceso' })).toBeNull();
+    expect(row.queryByRole('combobox')).toBeNull();
+  });
+
   it('revoca con confirmación y muestra last_responsable', async () => {
     api.revokeMember.mockRejectedValue(new ApiError(409, 'last_responsable', 'x'));
+    api.members.mockResolvedValue({
+      members: [member(), member({ userId: 'u9', nombre: 'Otra Dueña', role: 'responsable' })],
+    });
     renderEs(<AccesosScreen campoId="c1" />);
     const row = within(await screen.findByTestId('member-u-self'));
     fireEvent.click(row.getByRole('button', { name: 'Revocar acceso' }));

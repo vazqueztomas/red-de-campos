@@ -41,7 +41,7 @@ export function ResumenTab({
       <CampoMapaLazy
         nombre={campo.name}
         location={campo.location}
-        lotes={ficha.lotes}
+        lotes={lotesVisibles(ficha)}
         className="h-56 w-full rounded"
       />
       {campo.contactoTelefono && (
@@ -66,7 +66,7 @@ export function ResumenTab({
           label={t('lluviaCampana', { campana: acumulados.campanaActual })}
           value={`${Math.round(total)} mm`}
         />
-        <Dato label={t('lotes')} value={String(ficha.lotes.length)} />
+        <Dato label={t('lotes')} value={String(lotesVisibles(ficha).length)} />
         <Dato label={t('novedades')} value={String(ficha.ultimasNovedades.length)} />
       </dl>
       {puedeDividir && (
@@ -90,11 +90,24 @@ function Dato({ label, value }: { label: string; value: string }) {
   );
 }
 
+/**
+ * Con lotes reales cargados, el lote por defecto ("General") sin cultivo ni análisis ya no aporta
+ * nada y su cuadrado grande tapa a los demás: se oculta. Si tiene datos, se muestra.
+ */
+export function lotesVisibles(ficha: Ficha) {
+  const conAnalisis = new Set(ficha.ultimoAnalisisPorLote.map((a) => a.loteId));
+  const hayReales = ficha.lotes.some((l) => !l.isDefault);
+  return ficha.lotes.filter(
+    (l) => !(hayReales && l.isDefault && l.cultivosActuales.length === 0 && !conAnalisis.has(l.id)),
+  );
+}
+
 export function LluviasTab({ ficha, puedeEscribir }: { ficha: Ficha; puedeEscribir: boolean }) {
   const t = useTranslations('campo.completa.lluvias');
   const [cual, setCual] = useState<'actual' | 'anterior'>('actual');
   const { acumulados } = ficha;
   const series = acumulados[cual];
+  const nombresPluvio = Object.fromEntries((ficha.pluviometros ?? []).map((p) => [p.id, p.name]));
   const campana = cual === 'actual' ? acumulados.campanaActual : acumulados.campanaAnterior;
   return (
     <div className="space-y-4" data-testid="tab-lluvias">
@@ -123,7 +136,7 @@ export function LluviasTab({ ficha, puedeEscribir }: { ficha: Ficha; puedeEscrib
           </div>
         )}
       </div>
-      <LluviaChart series={series} campana={campana} />
+      <LluviaChart series={series} campana={campana} nombresPluviometros={nombresPluvio} />
       <h3 className="font-medium">{t('ultimas')}</h3>
       {ficha.ultimasLluvias.length === 0 ? (
         <p className="text-sm text-tinta-2">{t('vacio')}</p>
@@ -133,6 +146,7 @@ export function LluviasTab({ ficha, puedeEscribir }: { ficha: Ficha; puedeEscrib
             <tr>
               <th className={th}>{t('fecha')}</th>
               <th className={th}>{t('mm')}</th>
+              <th className={th}>{t('pluviometro')}</th>
               <th className={th}>{t('nota')}</th>
             </tr>
           </thead>
@@ -141,6 +155,9 @@ export function LluviasTab({ ficha, puedeEscribir }: { ficha: Ficha; puedeEscrib
               <tr key={l.id} className="border-t">
                 <td className={td}>{fmtFecha(l.fecha)}</td>
                 <td className={td}>{l.mm}</td>
+                <td className={td}>
+                  {l.pluviometroId ? (nombresPluvio[l.pluviometroId] ?? '') : t('serieCampo')}
+                </td>
                 <td className={td}>{l.nota ?? ''}</td>
               </tr>
             ))}
@@ -153,7 +170,8 @@ export function LluviasTab({ ficha, puedeEscribir }: { ficha: Ficha; puedeEscrib
 
 export function LotesTab({ ficha, puedeEscribir }: { ficha: Ficha; puedeEscribir: boolean }) {
   const t = useTranslations('campo.completa.lotes');
-  const { campo, lotes } = ficha;
+  const { campo } = ficha;
+  const lotes = lotesVisibles(ficha);
   return (
     <div className="space-y-3" data-testid="tab-lotes">
       {puedeEscribir && (

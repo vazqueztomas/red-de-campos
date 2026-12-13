@@ -61,7 +61,7 @@ describe('driver Vercel Blob (SDK mockeado)', () => {
     // El token cubre todo el store pero con el techo de tipos/tamaño de la app.
     expect(issueSignedToken.mock.calls[0]![0]).toMatchObject({
       pathname: '*',
-      operations: ['get', 'put'],
+      operations: ['put'],
       allowedContentTypes: ['image/jpeg', 'application/pdf'],
       maximumSizeInBytes: 20 * 1024 * 1024,
     });
@@ -80,6 +80,12 @@ describe('driver Vercel Blob (SDK mockeado)', () => {
       access: 'private',
       validUntil: NOW.getTime() + 60_000,
     });
+  });
+
+  it('las URLs de lectura se firman con un token solo de lectura', async () => {
+    const { storage, issueSignedToken } = setup();
+    await storage.getSignedUrl('k1', { method: 'GET' });
+    expect(issueSignedToken.mock.calls[0]![0]).toMatchObject({ operations: ['get'] });
   });
 
   it('cachea el token y pide otro cuando no le alcanza la vida', async () => {

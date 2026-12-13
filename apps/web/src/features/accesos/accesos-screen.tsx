@@ -139,7 +139,7 @@ export function AccesosScreen({
     <main className="mx-auto flex max-w-3xl flex-col gap-8 p-4" data-testid="accesos-screen">
       <header className="flex items-center justify-between">
         <h1 className="text-xl font-semibold">{t('gestion.title')}</h1>
-        <Link href={paths.campo(campoId)} className="text-sm underline">
+        <Link href={paths.campoCompleta(campoId)} className="text-sm underline">
           {t('gestion.back')}
         </Link>
       </header>
@@ -353,6 +353,11 @@ function MembersSection({
             key={m.userId}
             member={m}
             isSelf={m.userId === selfId}
+            // El único responsable no se puede degradar ni revocar: el campo quedaría sin dueño.
+            soloResponsable={
+              m.role === 'responsable' &&
+              members.filter((x) => x.role === 'responsable' && !x.expired).length <= 1
+            }
             onSave={onSave}
             onRevoke={onRevoke}
           />
@@ -365,11 +370,13 @@ function MembersSection({
 function MemberRow({
   member,
   isSelf,
+  soloResponsable,
   onSave,
   onRevoke,
 }: {
   member: Member;
   isSelf: boolean;
+  soloResponsable: boolean;
   onSave: React.ComponentProps<typeof MembersSection>['onSave'];
   onRevoke: React.ComponentProps<typeof MembersSection>['onRevoke'];
 }) {
@@ -397,75 +404,77 @@ function MemberRow({
           t('gestion.noExpiry')
         )}
       </p>
-      <div className="mt-2 flex flex-wrap items-end gap-3">
-        <label className="flex flex-col text-sm">
-          {t('gestion.members.role', { nombre: member.nombre })}
-          <select
-            value={role}
-            onChange={(e) => setRole(e.target.value as MemberRole)}
-            className="min-h-12 rounded border-[1.5px] border-linea-fuerte bg-superficie px-3 py-2"
-          >
-            {ROLES.map((r) => (
-              <option key={r} value={r}>
-                {t(`gestion.roles.${r}`)}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="flex flex-col text-sm">
-          {t('gestion.members.expiresAt', { nombre: member.nombre })}
-          <input
-            type="date"
-            value={date}
-            min={tomorrowInput()}
-            onChange={(e) => setDate(e.target.value)}
-            className="min-h-12 rounded border-[1.5px] border-linea-fuerte bg-superficie px-3 py-2"
-          />
-        </label>
-        <button
-          type="button"
-          disabled={!dirty}
-          className="inline-flex min-h-12 items-center justify-center rounded bg-cultivo px-4 py-2 font-semibold text-white disabled:opacity-50"
-          onClick={() => {
-            const body: { role?: MemberRole; expiresAt?: string | null } = {};
-            if (role !== member.role) body.role = role;
-            if (date !== isoToDateInput(member.expiresAt)) body.expiresAt = dateInputToIso(date);
-            void onSave(member, body);
-          }}
-        >
-          {t('gestion.members.save')}
-        </button>
-        {confirming ? (
-          <span className="flex items-center gap-2 text-sm">
-            {t('gestion.members.revokeConfirm', { nombre: member.nombre })}
-            <button
-              type="button"
-              className="inline-flex min-h-12 items-center justify-center rounded bg-peligro px-4 py-2 font-semibold text-white"
-              onClick={() => {
-                setConfirming(false);
-                void onRevoke(member);
-              }}
+      {soloResponsable ? null : (
+        <div className="mt-2 flex flex-wrap items-end gap-3">
+          <label className="flex flex-col text-sm">
+            {t('gestion.members.role', { nombre: member.nombre })}
+            <select
+              value={role}
+              onChange={(e) => setRole(e.target.value as MemberRole)}
+              className="min-h-12 rounded border-[1.5px] border-linea-fuerte bg-superficie px-3 py-2"
             >
-              {t('gestion.members.revokeYes')}
-            </button>
-            <button
-              type="button"
-              className="inline-flex min-h-12 items-center justify-center rounded border-[1.5px] border-linea-fuerte bg-superficie px-4 py-2 font-semibold"
-              onClick={() => setConfirming(false)}
-            >
-              {t('gestion.members.revokeNo')}
-            </button>
-          </span>
-        ) : (
+              {ROLES.map((r) => (
+                <option key={r} value={r}>
+                  {t(`gestion.roles.${r}`)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="flex flex-col text-sm">
+            {t('gestion.members.expiresAt', { nombre: member.nombre })}
+            <input
+              type="date"
+              value={date}
+              min={tomorrowInput()}
+              onChange={(e) => setDate(e.target.value)}
+              className="min-h-12 rounded border-[1.5px] border-linea-fuerte bg-superficie px-3 py-2"
+            />
+          </label>
           <button
             type="button"
-            className="inline-flex min-h-12 items-center justify-center rounded border-[1.5px] border-peligro bg-superficie px-4 py-2 font-semibold text-peligro"
-            onClick={() => setConfirming(true)}
+            disabled={!dirty}
+            className="inline-flex min-h-12 items-center justify-center rounded bg-cultivo px-4 py-2 font-semibold text-white disabled:opacity-50"
+            onClick={() => {
+              const body: { role?: MemberRole; expiresAt?: string | null } = {};
+              if (role !== member.role) body.role = role;
+              if (date !== isoToDateInput(member.expiresAt)) body.expiresAt = dateInputToIso(date);
+              void onSave(member, body);
+            }}
           >
-            {t('gestion.members.revoke')}
+            {t('gestion.members.save')}
           </button>
-        )}
-      </div>
+          {confirming ? (
+            <span className="flex items-center gap-2 text-sm">
+              {t('gestion.members.revokeConfirm', { nombre: member.nombre })}
+              <button
+                type="button"
+                className="inline-flex min-h-12 items-center justify-center rounded bg-peligro px-4 py-2 font-semibold text-white"
+                onClick={() => {
+                  setConfirming(false);
+                  void onRevoke(member);
+                }}
+              >
+                {t('gestion.members.revokeYes')}
+              </button>
+              <button
+                type="button"
+                className="inline-flex min-h-12 items-center justify-center rounded border-[1.5px] border-linea-fuerte bg-superficie px-4 py-2 font-semibold"
+                onClick={() => setConfirming(false)}
+              >
+                {t('gestion.members.revokeNo')}
+              </button>
+            </span>
+          ) : (
+            <button
+              type="button"
+              className="inline-flex min-h-12 items-center justify-center rounded border-[1.5px] border-peligro bg-superficie px-4 py-2 font-semibold text-peligro"
+              onClick={() => setConfirming(true)}
+            >
+              {t('gestion.members.revoke')}
+            </button>
+          )}
+        </div>
+      )}
     </li>
   );
 }

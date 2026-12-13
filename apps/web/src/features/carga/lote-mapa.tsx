@@ -27,18 +27,20 @@ export type LoteMapaModo = 'poligono' | 'punto' | 'ninguno';
 interface Props {
   modo: LoteMapaModo;
   punto: LotePoint | null;
+  polygon: LotePolygon | null;
   onPolygon: (p: LotePolygon | null) => void;
   onPunto: (p: LotePoint) => void;
   center?: [number, number];
 }
 
 const POINT_SOURCE = 'lote-punto';
+const POLY_SOURCE = 'lote-poligono';
 
 /**
  * Mapa del lote: dibujo del polígono con Terra Draw o marcado de un punto. Los clics sobre el
  * mapa solo marcan el punto en modo `punto`; en `poligono` los toma Terra Draw.
  */
-export function LoteMapa({ modo, punto, onPolygon, onPunto, center }: Props) {
+export function LoteMapa({ modo, punto, polygon, onPolygon, onPunto, center }: Props) {
   const t = useTranslations('carga.lote');
   const drawRef = useRef<TerraDraw | null>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
@@ -47,6 +49,22 @@ export function LoteMapa({ modo, punto, onPolygon, onPunto, center }: Props) {
 
   const onReady = useCallback((map: MapLibreMap) => {
     mapRef.current = map;
+    map.addSource(POLY_SOURCE, {
+      type: 'geojson',
+      data: { type: 'FeatureCollection', features: [] },
+    });
+    map.addLayer({
+      id: `${POLY_SOURCE}-fill`,
+      type: 'fill',
+      source: POLY_SOURCE,
+      paint: { 'fill-color': '#15803d', 'fill-opacity': 0.3 },
+    });
+    map.addLayer({
+      id: `${POLY_SOURCE}-line`,
+      type: 'line',
+      source: POLY_SOURCE,
+      paint: { 'line-color': '#15803d', 'line-width': 3 },
+    });
     map.addSource(POINT_SOURCE, {
       type: 'geojson',
       data: { type: 'FeatureCollection', features: [] },
@@ -78,6 +96,8 @@ export function LoteMapa({ modo, punto, onPolygon, onPunto, center }: Props) {
       const f = draw.getSnapshotFeature(id);
       if (f?.geometry.type === 'Polygon') {
         cbs.current.onPolygon(f.geometry as LotePolygon);
+        // La figura final la dibuja nuestra capa (ver efecto de `polygon`), no Terra Draw.
+        draw.clear();
         draw.setMode('render');
       }
     });
@@ -99,6 +119,14 @@ export function LoteMapa({ modo, punto, onPolygon, onPunto, center }: Props) {
       features: punto ? [{ type: 'Feature', properties: {}, geometry: punto }] : [],
     });
   }, [punto]);
+
+  useEffect(() => {
+    const src = mapRef.current?.getSource(POLY_SOURCE) as GeoJSONSource | undefined;
+    src?.setData({
+      type: 'FeatureCollection',
+      features: polygon ? [{ type: 'Feature', properties: {}, geometry: polygon }] : [],
+    });
+  }, [polygon]);
 
   useEffect(() => {
     if (modo !== 'poligono') drawRef.current?.setMode('render');

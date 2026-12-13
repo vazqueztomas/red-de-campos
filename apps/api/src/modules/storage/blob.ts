@@ -60,34 +60,39 @@ export function createBlobStorage(opts: BlobStorageOptions): Storage {
   };
   const now = opts.now ?? (() => new Date());
   const auth = opts.token ? { token: opts.token } : {};
-  let cached: Promise<IssuedSignedToken> | null = null;
-  let cachedUntil = 0;
+  // Un token por operación: las URLs de lectura (GET) viajan al navegador y no deben llevar un
+  // token con permiso de escritura. La firma de cada URL igual la ata a un pathname y operación.
+  const cache: Record<'get' | 'put', { p: Promise<IssuedSignedToken> | null; until: number }> = {
+    get: { p: null, until: 0 },
+    put: { p: null, until: 0 },
+  };
 
-  /** Token de delegación de todo el store para get/put, válido al menos `minValidMs` más. */
-  const token = (minValidMs: number) => {
+  /** Token de delegación de todo el store para `op`, válido al menos `minValidMs` más. */
+  const token = (op: 'get' | 'put', minValidMs: number) => {
     const t = now().getTime();
-    if (!cached || cachedUntil - t < minValidMs) {
+    const slot = cache[op];
+    if (!slot.p || slot.until - t < minValidMs) {
       const validUntil = t + TOKEN_TTL_MS;
-      cachedUntil = validUntil;
-      cached = sdk
+      slot.until = validUntil;
+      slot.p = sdk
         .issueSignedToken({
           pathname: '*',
-          operations: ['get', 'put'],
+          operations: [op],
           validUntil,
           allowedContentTypes: opts.allowedContentTypes,
           maximumSizeInBytes: opts.maximumSizeInBytes,
           ...auth,
         })
         .then((tk) => {
-          cachedUntil = Math.min(cachedUntil, tk.validUntil);
+          slot.until = Math.min(slot.until, tk.validUntil);
           return tk;
         })
         .catch((err) => {
-          cached = null;
+          slot.p = null;
           throw err;
         });
     }
-    return cached;
+    return slot.p;
   };
 
   const signUpload = async (
@@ -95,7 +100,7 @@ export function createBlobStorage(opts: BlobStorageOptions): Storage {
     o: { contentType: string; sizeBytes: number; expiresInSec?: number },
   ): Promise<SignedUpload> => {
     const ttlMs = (o.expiresInSec ?? 600) * 1000;
-    const tk = await token(ttlMs + 60_000);
+    const tk = await token('put', ttlMs + 60_000);
     const { presignedUrl } = await sdk.presignUrl(tk, {
       operation: 'put',
       pathname: key,
@@ -147,7 +152,7 @@ export function createBlobStorage(opts: BlobStorageOptions): Storage {
         ).url;
       }
       const ttlMs = (o.expiresInSec ?? 600) * 1000;
-      const tk = await token(ttlMs + 60_000);
+      const tk = await token('get', ttlMs + 60_000);
       const { presignedUrl } = await sdk.presignUrl(tk, {
         operation: 'get',
         pathname: key,
