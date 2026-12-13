@@ -167,7 +167,12 @@ export async function revokeMember(
 
 export type InviteResult =
   | { status: 'member_added' | 'member_updated'; userId: string }
-  | { status: 'invited'; invitationId: string };
+  | {
+      status: 'invited';
+      invitationId: string;
+      /** Token del link de la invitación (la ruta lo muestra solo si no hay email). */
+      token: string;
+    };
 
 /**
  * Invita por email. Con cuenta: acceso directo (si ya era miembro, actualiza rol y vencimiento) y
@@ -269,7 +274,7 @@ export async function inviteMember(
       invitationId = created!.id;
     }
     emailJob = { campoName: campo.name, token };
-    return { status: 'invited', invitationId };
+    return { status: 'invited', invitationId, token };
   });
 
   if (emailJob) {
@@ -368,6 +373,7 @@ export async function acceptInvitation(
   user: { id: string; email: string; nombre: string; emailVerifiedAt: Date | null },
   token: string,
   now: Date,
+  opts: { requireVerifiedEmail?: boolean } = {},
 ) {
   return db.transaction(async (tx) => {
     const [inv] = await tx
@@ -385,7 +391,8 @@ export async function acceptInvitation(
         'La invitación es para otro email. Iniciá sesión con la cuenta invitada',
       );
     }
-    if (!user.emailVerifiedAt) {
+    // Sin email, el link (token secreto que el responsable compartió) es la prueba.
+    if ((opts.requireVerifiedEmail ?? true) && !user.emailVerifiedAt) {
       throw new AppError('email_not_verified', 403, 'Verificá tu email para aceptar la invitación');
     }
     const applied = await applyInvitation(tx, inv, user, now);

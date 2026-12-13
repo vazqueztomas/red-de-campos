@@ -7,6 +7,7 @@ import { AppError } from '../../http/errors';
 import { authorize } from '../access/authorize';
 import { requireUser } from '../auth/session';
 import { isDemoCampo } from '../demo/scope';
+import { emailEnabled } from '../mailer';
 import {
   acceptInvitation,
   inviteMember,
@@ -87,13 +88,24 @@ const routes: FastifyPluginAsync = async (app) => {
       now,
       app.track,
     );
-    return reply.status(result.status === 'invited' ? 201 : 200).send(result);
+    if (result.status !== 'invited') return reply.status(200).send(result);
+    const { token, ...rest } = result;
+    // Sin email, el responsable recibe el link para compartirlo él (WhatsApp, etc.).
+    const sent = emailEnabled(app.config)
+      ? rest
+      : {
+          ...rest,
+          inviteUrl: `${app.config.WEB_ORIGIN}/invitaciones/aceptar?token=${encodeURIComponent(token)}`,
+        };
+    return reply.status(201).send(sent);
   });
 
   app.post('/invitations/accept', async (req) => {
     const user = requireUser(req);
     const { token } = AcceptInvitationInput.parse(req.body);
-    const granted = await acceptInvitation(app.db, user, token, app.clock.now());
+    const granted = await acceptInvitation(app.db, user, token, app.clock.now(), {
+      requireVerifiedEmail: emailEnabled(app.config),
+    });
     return { campoId: granted.campoId, campoName: granted.campoName, role: granted.role };
   });
 };

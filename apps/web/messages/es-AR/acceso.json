@@ -127,6 +127,9 @@
       "expiresAt": "Vencimiento del acceso (opcional)",
       "submit": "Enviar invitación",
       "invited": "Invitación enviada a {email}.",
+      "invitedLink": "Invitación creada para {email}. Por ahora no mandamos emails: copiá el link y compartíselo (por WhatsApp, por ejemplo). Tiene que entrar con ese mismo email.",
+      "copyLink": "Copiar link",
+      "copied": "Link copiado",
       "member_added": "{email} ya tenía cuenta y quedó agregado al campo.",
       "member_updated": "{email} ya era miembro: se actualizó su acceso."
     },

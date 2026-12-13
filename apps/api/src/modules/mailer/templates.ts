@@ -125,7 +125,7 @@ export function renderEmail(
       break;
     }
     case 'reset_password': {
-      const url = `${origin}/restablecer?token=${enc(d.token!)}`;
+      const url = `${origin}/resetear?token=${enc(d.token!)}`;
       links.reset = url;
       subject = 'Restablecé tu contraseña de Tranquera';
       title = `Hola ${d.nombre}`;
@@ -185,7 +185,7 @@ export function renderEmail(
       break;
     }
     case 'invitation': {
-      const url = `${origin}/invitacion?token=${enc(d.token!)}`;
+      const url = `${origin}/invitaciones/aceptar?token=${enc(d.token!)}`;
       links.accept = url;
       subject = `${d.invitadoPorNombre} te invitó a ${d.campoName}`;
       title = 'Te invitaron a un campo';

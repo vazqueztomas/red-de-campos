@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
+import { useEmailEnabled } from '@/lib/app-config';
 import { ROUTES } from '@/lib/routes';
 import { loginRequest, safeNext } from './auth-api';
 import { useAuth } from './auth-provider';
@@ -11,6 +12,7 @@ import { buttonCls, FormError, linkCls, TextField } from './fields';
 import { useAuthError } from './use-auth-error';
 
 export function LoginForm() {
+  const emailEnabled = useEmailEnabled();
   const t = useTranslations('auth');
   const authError = useAuthError();
   const router = useRouter();
@@ -64,9 +66,11 @@ export function LoginForm() {
         {busy ? t('login.submitting') : t('login.submit')}
       </button>
       <p className="flex flex-col gap-1 text-sm">
-        <Link href={ROUTES.recuperar.pattern} className={linkCls}>
-          {t('login.forgot')}
-        </Link>
+        {emailEnabled && (
+          <Link href={ROUTES.recuperar.pattern} className={linkCls}>
+            {t('login.forgot')}
+          </Link>
+        )}
         <span>
           {t('login.noAccount')}{' '}
           <Link href={ROUTES.registro.pattern} className={linkCls}>

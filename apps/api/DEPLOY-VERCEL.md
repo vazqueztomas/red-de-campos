@@ -76,9 +76,9 @@ renombrar ni borrar en el mismo deploy).
 | `WEB_ORIGIN`                                | `https://<dominio de la web>` (links de los emails, CSRF)                                  |
 | `ALLOWED_ORIGINS`                           | `https://<dominio de la web>` (separar con comas si hay más)                               |
 | `API_ORIGIN`                                | `https://<dominio de la API>`                                                              |
-| `MAIL_DRIVER`                               | `resend`                                                                                   |
-| `RESEND_API_KEY`                            | la clave de Resend                                                                         |
-| `MAIL_FROM`                                 | p. ej. `Red de Campos <avisos@<dominio>>` (dominio verificado en Resend)                   |
+| `MAIL_DRIVER`                               | `off` en el MVP (no manda emails; ver "MVP sin email"). Más adelante `resend`              |
+| `RESEND_API_KEY`                            | solo con `MAIL_DRIVER=resend`: la clave de Resend                                          |
+| `MAIL_FROM`                                 | solo con `MAIL_DRIVER=resend`: p. ej. `Tranquera <avisos@<dominio>>` (dominio verificado)  |
 | `STORAGE_DRIVER`                            | `blob`                                                                                     |
 | `BLOB_STORE_ID` (o `BLOB_READ_WRITE_TOKEN`) | los crea Vercel al conectar el store de Blob al proyecto (ver abajo); no cargarlos a mano  |
 | `CRON_SECRET`                               | secreto aleatorio de 16+ caracteres; Vercel Cron lo manda como `Authorization: Bearer ...` |
@@ -134,6 +134,26 @@ final) **en el build**: el rewrite `/api/:path* → ${API_URL}/v1/:path*` de `ne
 resuelve al compilar. Si cambia el dominio de la API hay que redeployar la web. El navegador habla
 siempre con el dominio de la web, así que la cookie de sesión es de ese dominio y no hace falta CORS
 en la API.
+
+## MVP sin email (`MAIL_DRIVER=off`)
+
+Decisión de Tomas (2026-12-13): el MVP sale sin emails (sin Resend ni dominio todavía). Con
+`MAIL_DRIVER=off` la API no manda nada (cada email que se habría mandado deja una línea de log sin
+destinatario ni datos) y `GET /v1/config` responde `{ "emailEnabled": false }` para que la web
+oculte lo que depende del email:
+
+- **Registro:** no se manda verificación y no se exige para crear campos. El banner de
+  "verificá tu email" no aparece.
+- **Solicitudes de acceso:** el responsable las ve en Notificaciones y las aprueba o rechaza en
+  la pantalla de accesos del campo (`POST /v1/access-requests/:id/decision`). El link de decisión
+  por email no existe sin email.
+- **Invitaciones a alguien sin cuenta:** la respuesta trae `inviteUrl` y la web lo muestra para
+  copiar y compartir a mano. Ese link (token secreto) alcanza para aceptar sin email verificado;
+  la cuenta tiene que tener el mismo email invitado. Las invitaciones no se reclaman solas al
+  registrarse (eso sigue pidiendo email verificado).
+- **Recuperar contraseña y reenviar verificación:** `503 email_disabled`; la web oculta el link.
+- El driver de Resend sigue en el código: para activarlo, `MAIL_DRIVER=resend`, `RESEND_API_KEY`
+  y `MAIL_FROM`.
 
 ## Cron y emails en Hobby
 

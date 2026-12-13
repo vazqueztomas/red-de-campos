@@ -24,10 +24,11 @@ export const accesosApi = {
   invitations: (campoId: string) =>
     api<{ invitations: PendingInvitation[] }>(`/campos/${campoId}/invitations`),
   invite: (campoId: string, body: { email: string; role: MemberRole; expiresAt?: string | null }) =>
-    api<{ status: 'invited' | 'member_added' | 'member_updated' }>(
-      `/campos/${campoId}/invitations`,
-      { method: 'POST', body },
-    ),
+    api<{
+      status: 'invited' | 'member_added' | 'member_updated';
+      /** Solo sin email (MAIL_DRIVER=off): link para que el responsable lo comparta. */
+      inviteUrl?: string;
+    }>(`/campos/${campoId}/invitations`, { method: 'POST', body }),
   acceptInvitation: (token: string) =>
     api<{ campoId: string; campoName: string; role: MemberRole }>('/invitations/accept', {
       method: 'POST',
