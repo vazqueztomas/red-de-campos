@@ -6,6 +6,12 @@ import { renderIntl } from '@/features/acceso/test-utils';
 import { ApiError } from '@/lib/api';
 import { FichaCompleta } from './ficha-completa';
 
+vi.mock('@/features/clima/condiciones-previas', () => ({
+  CondicionesPrevias: () => <div data-testid="condiciones-previas" />,
+}));
+vi.mock('@/features/clima/clima-tab', () => ({
+  ClimaTab: () => <div data-testid="tab-clima" />,
+}));
 vi.mock('next/link', () => ({
   default: ({ href, children, ...p }: { href: string; children: React.ReactNode }) => (
     <a href={href} {...p}>
@@ -182,6 +188,7 @@ describe('ficha completa', () => {
     expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual([
       'Resumen',
       'Lluvias',
+      'Clima',
       'Lotes',
       'Suelo',
       'Novedades',
