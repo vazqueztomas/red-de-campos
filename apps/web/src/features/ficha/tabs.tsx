@@ -17,9 +17,20 @@ const fmtFecha = (f: string) =>
 const num = (v: number | null | undefined) => (v == null ? '—' : String(v));
 
 const th = 'px-2 py-1 text-left font-medium';
+const btnPrincipal =
+  'inline-flex min-h-12 items-center justify-center rounded bg-cultivo px-4 py-2 font-semibold text-white';
+const btnSecundario =
+  'inline-flex min-h-12 items-center justify-center rounded border-[1.5px] border-linea-fuerte bg-superficie px-4 py-2 font-semibold text-sm';
 const td = 'px-2 py-1';
 
-export function ResumenTab({ ficha }: { ficha: Ficha }) {
+export function ResumenTab({
+  ficha,
+  puedeDividir = false,
+}: {
+  ficha: Ficha;
+  /** Responsable de un campo en modo simple: se le ofrece pasar a lotes. */
+  puedeDividir?: boolean;
+}) {
   const t = useTranslations('campo.completa.resumen');
   const { campo, acumulados } = ficha;
   const zona = [campo.area2?.name, campo.area1?.name].filter(Boolean).join(', ');
@@ -49,6 +60,14 @@ export function ResumenTab({ ficha }: { ficha: Ficha }) {
         <Dato label={t('lotes')} value={String(ficha.lotes.length)} />
         <Dato label={t('novedades')} value={String(ficha.ultimasNovedades.length)} />
       </dl>
+      {puedeDividir && (
+        <section className="space-y-2 rounded border-[1.5px] bg-superficie p-3 text-sm">
+          <p>{t('dividirAyuda')}</p>
+          <Link href={paths.loteNuevo(campo.id)} className={btnSecundario}>
+            {t('dividir')}
+          </Link>
+        </section>
+      )}
     </div>
   );
 }
@@ -85,12 +104,14 @@ export function LluviasTab({ ficha, puedeEscribir }: { ficha: Ficha; puedeEscrib
           </select>
         </label>
         {puedeEscribir && (
-          <Link
-            href={paths.lluviaNueva(ficha.campo.id)}
-            className="inline-flex min-h-12 items-center justify-center rounded bg-cultivo px-4 py-2 font-semibold text-white"
-          >
-            {t('cargar')}
-          </Link>
+          <div className="flex flex-wrap gap-2">
+            <Link href={paths.lluviaNueva(ficha.campo.id)} className={btnPrincipal}>
+              {t('cargar')}
+            </Link>
+            <Link href={paths.pluviometros(ficha.campo.id)} className={btnSecundario}>
+              {t('pluviometros')}
+            </Link>
+          </div>
         )}
       </div>
       <LluviaChart series={series} campana={campana} />
@@ -121,11 +142,16 @@ export function LluviasTab({ ficha, puedeEscribir }: { ficha: Ficha; puedeEscrib
   );
 }
 
-export function LotesTab({ ficha }: { ficha: Ficha }) {
+export function LotesTab({ ficha, puedeEscribir }: { ficha: Ficha; puedeEscribir: boolean }) {
   const t = useTranslations('campo.completa.lotes');
   const { campo, lotes } = ficha;
   return (
     <div className="space-y-3" data-testid="tab-lotes">
+      {puedeEscribir && (
+        <Link href={paths.loteNuevo(campo.id)} className={btnPrincipal}>
+          {t('agregar')}
+        </Link>
+      )}
       <CampoMapaLazy nombre={campo.name} location={campo.location} lotes={lotes} />
       {lotes.length === 0 ? (
         <p className="text-sm text-tinta-2">{t('vacio')}</p>
@@ -142,6 +168,15 @@ export function LotesTab({ ficha }: { ficha: Ficha }) {
                     })
                   : t('sinCultivo')}
               </span>
+              {puedeEscribir && (
+                <Link
+                  href={paths.cultivoNuevo(campo.id, l.id)}
+                  className="mt-1 inline-flex min-h-12 items-center font-semibold text-cultivo underline"
+                  aria-label={t('cargarCultivoEn', { lote: l.name })}
+                >
+                  {t('cargarCultivo')}
+                </Link>
+              )}
             </li>
           ))}
         </ul>
@@ -150,58 +185,70 @@ export function LotesTab({ ficha }: { ficha: Ficha }) {
   );
 }
 
-export function SueloTab({ ficha, mostrarLote }: { ficha: Ficha; mostrarLote: boolean }) {
+export function SueloTab({
+  ficha,
+  mostrarLote,
+  puedeEscribir,
+}: {
+  ficha: Ficha;
+  mostrarLote: boolean;
+  puedeEscribir: boolean;
+}) {
   const t = useTranslations('campo.completa.suelo');
   const nombres = new Map(ficha.lotes.map((l) => [l.id, l.name]));
   const rows = ficha.ultimoAnalisisPorLote;
-  if (rows.length === 0) {
-    return (
-      <p className="text-sm text-tinta-2" data-testid="tab-suelo">
-        {t('vacio')}
-      </p>
-    );
-  }
   return (
-    <div className="overflow-x-auto" data-testid="tab-suelo">
-      <table className="w-full text-sm">
-        <thead>
-          <tr>
-            {mostrarLote && <th className={th}>{t('lote')}</th>}
-            <th className={th}>{t('fecha')}</th>
-            <th className={th}>pH</th>
-            <th className={th}>{t('mo')}</th>
-            <th className={th}>{t('p')}</th>
-            <th className={th}>{t('nitratos')}</th>
-            <th className={th}>{t('pdf')}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((a) => (
-            <tr key={a.id} className="border-t">
-              {mostrarLote && <td className={td}>{nombres.get(a.loteId) ?? '—'}</td>}
-              <td className={td}>{fmtFecha(a.fecha)}</td>
-              <td className={td}>{num(a.ph)}</td>
-              <td className={td}>{num(a.moPct)}</td>
-              <td className={td}>{num(a.pPpm)}</td>
-              <td className={td}>{num(a.nNitratosPpm)}</td>
-              <td className={td}>
-                {a.pdfUrl ? (
-                  <a
-                    href={a.pdfUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="underline"
-                  >
-                    {t('verPdf')}
-                  </a>
-                ) : (
-                  '—'
-                )}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+    <div className="space-y-3" data-testid="tab-suelo">
+      {puedeEscribir && (
+        <Link href={paths.sueloNuevo(ficha.campo.id)} className={btnPrincipal}>
+          {t('cargar')}
+        </Link>
+      )}
+      {rows.length === 0 ? (
+        <p className="text-sm text-tinta-2">{t('vacio')}</p>
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead>
+              <tr>
+                {mostrarLote && <th className={th}>{t('lote')}</th>}
+                <th className={th}>{t('fecha')}</th>
+                <th className={th}>pH</th>
+                <th className={th}>{t('mo')}</th>
+                <th className={th}>{t('p')}</th>
+                <th className={th}>{t('nitratos')}</th>
+                <th className={th}>{t('pdf')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((a) => (
+                <tr key={a.id} className="border-t">
+                  {mostrarLote && <td className={td}>{nombres.get(a.loteId) ?? '—'}</td>}
+                  <td className={td}>{fmtFecha(a.fecha)}</td>
+                  <td className={td}>{num(a.ph)}</td>
+                  <td className={td}>{num(a.moPct)}</td>
+                  <td className={td}>{num(a.pPpm)}</td>
+                  <td className={td}>{num(a.nNitratosPpm)}</td>
+                  <td className={td}>
+                    {a.pdfUrl ? (
+                      <a
+                        href={a.pdfUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="underline"
+                      >
+                        {t('verPdf')}
+                      </a>
+                    ) : (
+                      '—'
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
     </div>
   );
 }
@@ -251,10 +298,7 @@ export function NovedadesTab({ ficha, mostrarLote }: { ficha: Ficha; mostrarLote
 
   return (
     <div className="space-y-3" data-testid="tab-novedades">
-      <Link
-        href={paths.novedadNueva(campoId)}
-        className="inline-block inline-flex min-h-12 items-center justify-center rounded bg-cultivo px-4 py-2 font-semibold text-white"
-      >
+      <Link href={paths.novedadNueva(campoId)} className={btnPrincipal}>
         {t('nueva')}
       </Link>
       {items.length === 0 ? (

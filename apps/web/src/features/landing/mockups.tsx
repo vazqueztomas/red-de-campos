@@ -270,6 +270,9 @@ export function MockLotes() {
           <span className="text-tinta-2">Maíz tardío</span>
         </li>
       </ul>
+      <p className="mt-2 inline-flex rounded-md bg-cultivo px-2 py-1 text-xs font-semibold text-white">
+        + Agregar un lote
+      </p>
     </div>
   );
 }
@@ -295,9 +298,14 @@ export function MockSuelo() {
           </div>
         ))}
       </dl>
-      <p className="mt-2 inline-flex rounded-md border-[1.5px] border-linea-fuerte px-2 py-1 text-xs font-semibold">
-        PDF del laboratorio
-      </p>
+      <div className="mt-2 flex flex-wrap gap-1">
+        <p className="inline-flex rounded-md border-[1.5px] border-linea-fuerte px-2 py-1 text-xs font-semibold">
+          PDF del laboratorio
+        </p>
+        <p className="inline-flex rounded-md bg-cultivo px-2 py-1 text-xs font-semibold text-white">
+          + Cargar análisis de suelo
+        </p>
+      </div>
     </div>
   );
 }
