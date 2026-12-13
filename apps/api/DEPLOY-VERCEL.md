@@ -97,7 +97,7 @@ Fotos de campos y novedades y PDFs de análisis de suelo van a un store de **Ver
   La conexión puede ser OIDC (crea `BLOB_STORE_ID`; la función recibe `VERCEL_OIDC_TOKEN` sola) o
   con token fijo (`BLOB_READ_WRITE_TOKEN`). La config exige uno de los dos. **Si hay
   `BLOB_READ_WRITE_TOKEN`, el driver lo pasa explícito y gana sobre OIDC** (sin eso, el SDK prueba
-  OIDC primero cuando existe `BLOB_STORE_ID`). Hoy el store `red-de-campos` está conectado con token. No hace falta CORS ni nada en la web.
+  OIDC primero cuando existe `BLOB_STORE_ID`). Hoy el store (`store_re0pMyot8zvaQ7oT`, privado, gru1) está conectado con token. No hace falta CORS ni nada en la web.
 - **Subida:** `POST /v1/uploads/sign` chequea permisos (`authorize`), tipo y tamaño, y devuelve
   una URL **prefirmada** de Blob (`presignUrl` con un token de `issueSignedToken`) más los headers
   del `PUT`. El navegador sube directo a Blob: los bytes no pasan por la función, así que no
