@@ -1,0 +1,300 @@
+'use client';
+
+import type { Ficha } from '@campos/shared/ficha';
+import type { Novedad, NovedadesPage } from '@campos/shared/novedades';
+import Link from 'next/link';
+import { useTranslations } from 'next-intl';
+import { useState } from 'react';
+import { api } from '@/lib/api';
+import { paths } from '@/lib/routes';
+import { LluviaChart } from './lluvia-chart';
+import { LotesMapaLazy } from './lotes-mapa-lazy';
+
+const fmtFecha = (f: string) =>
+  new Intl.DateTimeFormat('es-AR', { dateStyle: 'medium', timeZone: 'UTC' }).format(
+    new Date(`${f.slice(0, 10)}T00:00:00Z`),
+  );
+const num = (v: number | null | undefined) => (v == null ? '—' : String(v));
+
+const th = 'px-2 py-1 text-left font-medium';
+const td = 'px-2 py-1';
+
+export function ResumenTab({ ficha }: { ficha: Ficha }) {
+  const t = useTranslations('campo.completa.resumen');
+  const { campo, acumulados } = ficha;
+  const zona = [campo.area2?.name, campo.area1?.name].filter(Boolean).join(', ');
+  const total = acumulados.actual.reduce((a, s) => a + s.total.mmTotal, 0);
+  return (
+    <dl className="grid grid-cols-2 gap-3 text-sm" data-testid="tab-resumen">
+      <Dato label={t('ubicacion')} value={[campo.localidad, zona].filter(Boolean).join(' · ')} />
+      <Dato label={t('superficie')} value={`${campo.superficieHa} ha`} />
+      {campo.comoLlegar && <Dato label={t('comoLlegar')} value={campo.comoLlegar} />}
+      {(campo.contactoNombre || campo.contactoTelefono) && (
+        <Dato
+          label={t('contacto')}
+          value={[campo.contactoNombre, campo.contactoTelefono].filter(Boolean).join(' · ')}
+        />
+      )}
+      <Dato
+        label={t('lluviaCampana', { campana: acumulados.campanaActual })}
+        value={`${Math.round(total)} mm`}
+      />
+      <Dato label={t('lotes')} value={String(ficha.lotes.length)} />
+      <Dato label={t('novedades')} value={String(ficha.ultimasNovedades.length)} />
+    </dl>
+  );
+}
+
+function Dato({ label, value }: { label: string; value: string }) {
+  return (
+    <div>
+      <dt className="opacity-70">{label}</dt>
+      <dd>{value}</dd>
+    </div>
+  );
+}
+
+export function LluviasTab({ ficha, puedeEscribir }: { ficha: Ficha; puedeEscribir: boolean }) {
+  const t = useTranslations('campo.completa.lluvias');
+  const [cual, setCual] = useState<'actual' | 'anterior'>('actual');
+  const { acumulados } = ficha;
+  const series = acumulados[cual];
+  const campana = cual === 'actual' ? acumulados.campanaActual : acumulados.campanaAnterior;
+  return (
+    <div className="space-y-4" data-testid="tab-lluvias">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <label className="flex items-center gap-2 text-sm">
+          {t('campana')}
+          <select
+            value={cual}
+            onChange={(e) => setCual(e.target.value as 'actual' | 'anterior')}
+            className="rounded border px-2 py-1"
+          >
+            <option value="actual">{t('actual', { campana: acumulados.campanaActual })}</option>
+            <option value="anterior">
+              {t('anterior', { campana: acumulados.campanaAnterior })}
+            </option>
+          </select>
+        </label>
+        {puedeEscribir && (
+          <Link
+            href={paths.lluviaNueva(ficha.campo.id)}
+            className="rounded bg-green-700 px-3 py-2 text-sm text-white"
+          >
+            {t('cargar')}
+          </Link>
+        )}
+      </div>
+      <LluviaChart series={series} campana={campana} />
+      <h3 className="font-medium">{t('ultimas')}</h3>
+      {ficha.ultimasLluvias.length === 0 ? (
+        <p className="text-sm opacity-70">{t('vacio')}</p>
+      ) : (
+        <table className="w-full text-sm">
+          <thead>
+            <tr>
+              <th className={th}>{t('fecha')}</th>
+              <th className={th}>{t('mm')}</th>
+              <th className={th}>{t('nota')}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {ficha.ultimasLluvias.map((l) => (
+              <tr key={l.id} className="border-t">
+                <td className={td}>{fmtFecha(l.fecha)}</td>
+                <td className={td}>{l.mm}</td>
+                <td className={td}>{l.nota ?? ''}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </div>
+  );
+}
+
+export function LotesTab({ ficha }: { ficha: Ficha }) {
+  const t = useTranslations('campo.completa.lotes');
+  const { campo, lotes } = ficha;
+  return (
+    <div className="space-y-3" data-testid="tab-lotes">
+      <LotesMapaLazy lotes={lotes} center={[campo.location.lng, campo.location.lat]} />
+      {lotes.length === 0 ? (
+        <p className="text-sm opacity-70">{t('vacio')}</p>
+      ) : (
+        <ul className="space-y-1 text-sm">
+          {lotes.map((l) => (
+            <li key={l.id} className="rounded border p-2">
+              <span className="font-medium">{l.name}</span>
+              {l.superficieHa != null && <span> · {l.superficieHa} ha</span>}
+              <span className="block opacity-80">
+                {l.cultivosActuales.length > 0
+                  ? t('cultivoActual', {
+                      cultivo: l.cultivosActuales.map((c) => c.cultivo).join(' / '),
+                    })
+                  : t('sinCultivo')}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+export function SueloTab({ ficha, mostrarLote }: { ficha: Ficha; mostrarLote: boolean }) {
+  const t = useTranslations('campo.completa.suelo');
+  const nombres = new Map(ficha.lotes.map((l) => [l.id, l.name]));
+  const rows = ficha.ultimoAnalisisPorLote;
+  if (rows.length === 0) {
+    return (
+      <p className="text-sm opacity-70" data-testid="tab-suelo">
+        {t('vacio')}
+      </p>
+    );
+  }
+  return (
+    <div className="overflow-x-auto" data-testid="tab-suelo">
+      <table className="w-full text-sm">
+        <thead>
+          <tr>
+            {mostrarLote && <th className={th}>{t('lote')}</th>}
+            <th className={th}>{t('fecha')}</th>
+            <th className={th}>pH</th>
+            <th className={th}>{t('mo')}</th>
+            <th className={th}>{t('p')}</th>
+            <th className={th}>{t('nitratos')}</th>
+            <th className={th}>{t('pdf')}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((a) => (
+            <tr key={a.id} className="border-t">
+              {mostrarLote && <td className={td}>{nombres.get(a.loteId) ?? '—'}</td>}
+              <td className={td}>{fmtFecha(a.fecha)}</td>
+              <td className={td}>{num(a.ph)}</td>
+              <td className={td}>{num(a.moPct)}</td>
+              <td className={td}>{num(a.pPpm)}</td>
+              <td className={td}>{num(a.nNitratosPpm)}</td>
+              <td className={td}>
+                {a.pdfUrl ? (
+                  <a
+                    href={a.pdfUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline"
+                  >
+                    {t('verPdf')}
+                  </a>
+                ) : (
+                  '—'
+                )}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+export function NovedadesTab({ ficha, mostrarLote }: { ficha: Ficha; mostrarLote: boolean }) {
+  const t = useTranslations('campo.completa.novedades');
+  const campoId = ficha.campo.id;
+  const [items, setItems] = useState<Novedad[]>(ficha.ultimasNovedades);
+  const [cursor, setCursor] = useState<string | null | undefined>(undefined);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(false);
+  // `undefined`: todavía no se pidió ninguna página; `null`: no hay más.
+  const hayMas = cursor !== null && (cursor !== undefined || items.length >= 20);
+  const nombres = new Map(ficha.lotes.map((l) => [l.id, l.name]));
+
+  async function cargarMas() {
+    setBusy(true);
+    setError(false);
+    try {
+      let cur = cursor ?? undefined;
+      const known = new Set(items.map((n) => n.id));
+      const acc = [...items];
+      // Sin cursor la API devuelve la primera página (ya mostrada): se avanza hasta ver algo nuevo.
+      for (let i = 0; i < 5; i++) {
+        const page = await api<NovedadesPage>(`/campos/${campoId}/novedades`, {
+          query: { cursor: cur },
+        });
+        let nuevos = 0;
+        for (const n of page.novedades) {
+          if (!known.has(n.id)) {
+            known.add(n.id);
+            acc.push(n);
+            nuevos++;
+          }
+        }
+        cur = page.nextCursor ?? undefined;
+        setCursor(page.nextCursor);
+        if (nuevos > 0 || !page.nextCursor) break;
+      }
+      setItems(acc);
+    } catch {
+      setError(true);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="space-y-3" data-testid="tab-novedades">
+      <Link
+        href={paths.novedadNueva(campoId)}
+        className="inline-block rounded bg-green-700 px-3 py-2 text-sm text-white"
+      >
+        {t('nueva')}
+      </Link>
+      {items.length === 0 ? (
+        <p className="text-sm opacity-70">{t('vacio')}</p>
+      ) : (
+        <ul className="space-y-3">
+          {items.map((n) => (
+            <li key={n.id} className="rounded border p-3 text-sm" data-testid="novedad">
+              <p className="text-xs opacity-70">
+                {fmtFecha(n.fecha)} · {n.authorNombre}
+                {mostrarLote && n.loteId && nombres.get(n.loteId)
+                  ? ` · ${nombres.get(n.loteId)}`
+                  : ''}
+              </p>
+              <p className="whitespace-pre-wrap">{n.texto}</p>
+              {n.fotos.length > 0 && (
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {n.fotos.map((f) => (
+                    // biome-ignore lint/performance/noImgElement: URLs firmadas externas
+                    <img
+                      key={f.key}
+                      src={f.url}
+                      alt={t('foto', { autor: n.authorNombre })}
+                      loading="lazy"
+                      className="h-24 w-24 rounded object-cover"
+                    />
+                  ))}
+                </div>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+      {error && (
+        <p role="alert" className="text-sm text-red-700">
+          {t('errorMas')}
+        </p>
+      )}
+      {hayMas && (
+        <button
+          type="button"
+          onClick={cargarMas}
+          disabled={busy}
+          className="rounded border px-3 py-2 text-sm disabled:opacity-60"
+        >
+          {busy ? t('cargando') : t('verMas')}
+        </button>
+      )}
+    </div>
+  );
+}
