@@ -86,7 +86,7 @@ No vendemos tus datos personales. Los compartimos solo con:
 - **Otros usuarios**, según los permisos descritos arriba.
 - **Proveedores de servicios** que nos ayudan a operar (encargados del tratamiento), con obligaciones de confidencialidad y seguridad:
   - Alojamiento de base de datos y servidor: [COMPLETAR: proveedor] (región: São Paulo, Brasil).
-  - Almacenamiento de fotos y PDF: Cloudflare R2. [COMPLETAR: confirmar región y condiciones.]
+  - Almacenamiento de fotos y PDF: Vercel Blob (store privado). [COMPLETAR: confirmar región y condiciones.]
   - Envío de emails: Resend. [COMPLETAR: confirmar condiciones.]
   - Mapas e imágenes satelitales: [COMPLETAR: proveedores, p. ej. Esri World Imagery y proveedor de mapa base]. Al ver el mapa, el proveedor puede recibir tu IP.
 - **Autoridades**, cuando una ley o una orden judicial lo exija.

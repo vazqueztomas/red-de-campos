@@ -22,7 +22,12 @@ const EnvSchema = z.object({
   SMTP_PORT: z.coerce.number().int().min(1).max(65535).optional(), // default 1025 (en deps)
   SMTP_USER: z.string().optional(),
   SMTP_PASS: z.string().optional(),
-  STORAGE_DRIVER: z.enum(['local', 'r2']).default('local'),
+  // local: disco (dev/test). blob: Vercel Blob privado (producción). r2: S3/MinIO (stack local).
+  STORAGE_DRIVER: z.enum(['local', 'blob', 'r2']).default('local'),
+  // Vercel Blob (STORAGE_DRIVER=blob). Al conectar el store al proyecto, Vercel crea BLOB_STORE_ID
+  // (credenciales OIDC, recomendado) o BLOB_READ_WRITE_TOKEN (token fijo). Hace falta uno de los dos.
+  BLOB_STORE_ID: z.string().optional(),
+  BLOB_READ_WRITE_TOKEN: z.string().optional(),
   TERMS_VERSION: z.string().default('2026-12'),
   MAIL_OUTBOX_DIR: z.string().default('.mail-outbox'),
   // Solo fuera de producción: sube el límite de logins por minuto por IP (e2e en CI loguea muchas veces).
@@ -31,7 +36,7 @@ const EnvSchema = z.object({
   // URL pública de la API (se usa para armar URLs firmadas del storage local).
   API_ORIGIN: z.string().url().default('http://localhost:3001'),
   // Secreto para firmar URLs del driver de storage local (solo desarrollo/test).
-  // Credenciales de Cloudflare R2 (obligatorias con STORAGE_DRIVER=r2).
+  // Credenciales S3/R2 (obligatorias con STORAGE_DRIVER=r2). Hoy solo para MinIO en el stack local.
   R2_ACCOUNT_ID: z.string().optional(),
   R2_ACCESS_KEY_ID: z.string().optional(),
   R2_SECRET_ACCESS_KEY: z.string().optional(),
@@ -87,11 +92,24 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
       throw new Error(`Configuración inválida: con STORAGE_DRIVER=r2 faltan ${missing.join(', ')}`);
     }
   }
+  if (
+    parsed.data.STORAGE_DRIVER === 'blob' &&
+    !parsed.data.BLOB_STORE_ID &&
+    !parsed.data.BLOB_READ_WRITE_TOKEN
+  ) {
+    throw new Error(
+      'Configuración inválida: con STORAGE_DRIVER=blob falta BLOB_STORE_ID o BLOB_READ_WRITE_TOKEN (conectar el store de Vercel Blob al proyecto)',
+    );
+  }
   if (parsed.data.NODE_ENV === 'production') {
-    // En producción los archivos van a R2 (o MinIO en el stack local) y los emails salen de verdad:
-    // nada de disco local (en serverless no persiste) ni de bandeja en archivos.
-    if (parsed.data.STORAGE_DRIVER !== 'r2') {
-      throw new Error('Configuración inválida: con NODE_ENV=production STORAGE_DRIVER debe ser r2');
+    // En producción los archivos van a Vercel Blob y los emails salen de verdad: nada de disco
+    // local (en serverless no persiste) ni de bandeja en archivos. Única excepción: el stack local
+    // de Docker, que corre con NODE_ENV=production y usa el driver S3 contra MinIO (R2_ENDPOINT).
+    const s3Local = parsed.data.STORAGE_DRIVER === 'r2' && parsed.data.R2_ENDPOINT !== undefined;
+    if (parsed.data.STORAGE_DRIVER !== 'blob' && !s3Local) {
+      throw new Error(
+        'Configuración inválida: con NODE_ENV=production STORAGE_DRIVER debe ser blob (r2 solo con R2_ENDPOINT, para MinIO en el stack local)',
+      );
     }
     if (parsed.data.MAIL_DRIVER === 'console') {
       throw new Error(

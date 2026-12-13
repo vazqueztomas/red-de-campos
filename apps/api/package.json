@@ -23,6 +23,7 @@
     "@campos/shared": "workspace:*",
     "@fastify/autoload": "^6.0.0",
     "@fastify/cookie": "^11.0.0",
+    "@vercel/blob": "^2.9.0",
     "@vercel/functions": "^4.0.0",
     "argon2": "^0.43.0",
     "drizzle-orm": "^0.44.0",
