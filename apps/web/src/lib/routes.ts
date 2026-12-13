@@ -25,6 +25,8 @@ export const ROUTES = {
   terminos: { pattern: '/terminos', access: 'public', task: '8.2' },
   privacidad: { pattern: '/privacidad', access: 'public', task: '8.2' },
   accesoDecidir: { pattern: '/acceso/decidir', access: 'public', task: '8.4' },
+  // Link de invitación (WhatsApp/QR): público, muestra la bienvenida antes de pedir cuenta.
+  invitacion: { pattern: '/i/[token]', access: 'public', task: 'invite-links' },
   invitacionAceptar: { pattern: '/invitaciones/aceptar', access: 'auth', task: '8.8' },
   campoNuevo: { pattern: '/campos/nuevo', access: 'auth', task: '8.5' },
   campo: { pattern: '/campos/[id]', access: 'auth', task: '8.4' },
@@ -55,6 +57,8 @@ export const paths = {
   home: () => '/',
   buscar: (q?: string) => (q ? `/buscar?q=${encodeURIComponent(q)}` : '/buscar'),
   login: (next?: string) => (next ? `/login?next=${encodeURIComponent(next)}` : '/login'),
+  registro: (next?: string) => (next ? `/registro?next=${encodeURIComponent(next)}` : '/registro'),
+  invitacion: (token: string) => `/i/${encodeURIComponent(token)}`,
   campo: (id: string) => `/campos/${id}`,
   campoCompleta: (id: string) => `/campos/${id}/completa`,
   accesoDecidir: (token: string) => `/acceso/decidir?token=${encodeURIComponent(token)}`,

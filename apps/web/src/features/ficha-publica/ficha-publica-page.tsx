@@ -19,6 +19,7 @@ import { useErrorText } from '@/features/acceso/use-error-text';
 import { btnPrimary, btnSecondary } from '@/features/campo-form/ui';
 import { CondicionesPrevias } from '@/features/clima/condiciones-previas';
 import { VerContacto } from '@/features/contacto/ver-contacto';
+import { CompartirCampo } from '@/features/invitar/compartir-campo';
 import { ApiError } from '@/lib/api';
 import { paths } from '@/lib/routes';
 import { UbicacionMapa } from './ubicacion-mapa';
@@ -240,6 +241,8 @@ export function FichaPublicaPage({ id }: { id: string }) {
           )}
         </section>
       )}
+
+      <CompartirCampo campoId={id} campoName={ficha.name} />
 
       <button
         type="button"

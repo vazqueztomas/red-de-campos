@@ -5,7 +5,9 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState } from 'react';
 import { useAuth } from '@/features/auth/auth-provider';
+import { InvitarPanel } from '@/features/invitar/invitar-panel';
 import { ApiError } from '@/lib/api';
+import { useEmailEnabled } from '@/lib/app-config';
 import { errorMessage } from '@/lib/error-message';
 import { paths } from '@/lib/routes';
 import { accesosApi } from './client';
@@ -68,8 +70,15 @@ function Message({ feedback }: { feedback: Feedback }) {
   );
 }
 
-export function AccesosScreen({ campoId }: { campoId: string }) {
+export function AccesosScreen({
+  campoId,
+  startInvite = false,
+}: {
+  campoId: string;
+  startInvite?: boolean;
+}) {
   const t = useGestionT();
+  const emailEnabled = useEmailEnabled();
   const { user } = useAuth();
   const [requests, setRequests] = useState<AccessRequestItem[]>([]);
   const [members, setMembers] = useState<Member[]>([]);
@@ -136,6 +145,8 @@ export function AccesosScreen({ campoId }: { campoId: string }) {
       </header>
       <Message feedback={feedback} />
 
+      <InvitarPanel campoId={campoId} startOpen={startInvite} />
+
       <RequestsSection
         requests={requests}
         onDecide={async (r, body, okText) => {
@@ -170,27 +181,30 @@ export function AccesosScreen({ campoId }: { campoId: string }) {
         }}
       />
 
-      <InviteSection
-        onInvite={async (body) => {
-          try {
-            const res = await accesosApi.invite(campoId, body);
-            setInviteLink(res.inviteUrl ?? null);
-            await done(
-              t(res.inviteUrl ? 'gestion.invite.invitedLink' : `gestion.invite.${res.status}`, {
-                email: body.email,
-              }),
-            );
-            return true;
-          } catch (e) {
-            fail(e);
-            return false;
-          }
-        }}
-      />
+      {/* Invitación por email: queda para cuando se activen los emails (hoy se invita por link). */}
+      {emailEnabled && (
+        <InviteSection
+          onInvite={async (body) => {
+            try {
+              const res = await accesosApi.invite(campoId, body);
+              setInviteLink(res.inviteUrl ?? null);
+              await done(
+                t(res.inviteUrl ? 'gestion.invite.invitedLink' : `gestion.invite.${res.status}`, {
+                  email: body.email,
+                }),
+              );
+              return true;
+            } catch (e) {
+              fail(e);
+              return false;
+            }
+          }}
+        />
+      )}
 
       {inviteLink && <InviteLinkBox url={inviteLink} />}
 
-      <InvitationsSection invitations={invitations} />
+      {(emailEnabled || invitations.length > 0) && <InvitationsSection invitations={invitations} />}
     </main>
   );
 }

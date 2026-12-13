@@ -3,6 +3,7 @@ import {
   boolean,
   check,
   index,
+  integer,
   numeric,
   pgEnum,
   pgTable,
@@ -157,4 +158,54 @@ export const invitations = pgTable(
     updatedAt: updatedAt(),
   },
   (t) => [index('invitations_email_idx').on(t.email), index('invitations_campo_idx').on(t.campoId)],
+);
+
+/**
+ * Links de invitación (sin email): el responsable comparte un link por WhatsApp o un QR.
+ * El token se guarda solo como SHA-256. `maxUses` 1 = para una persona.
+ */
+export const inviteLinks = pgTable(
+  'invite_links',
+  {
+    id: pk(),
+    campoId: uuid('campo_id')
+      .notNull()
+      .references(() => campos.id, { onDelete: 'cascade' }),
+    role: roleEnum('role').notNull(),
+    /** Días de acceso contados desde que la persona entra. null = sin vencimiento. */
+    accessDays: integer('access_days'),
+    /** Para quién es (texto libre del responsable, p. ej. "Juan, el muestreador"). */
+    label: text('label'),
+    tokenHash: text('token_hash').notNull().unique(),
+    /** Hasta cuándo sirve el link. */
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    maxUses: integer('max_uses').notNull().default(1),
+    usesCount: integer('uses_count').notNull().default(0),
+    revokedAt: timestamp('revoked_at', { withTimezone: true }),
+    createdBy: uuid('created_by')
+      .notNull()
+      .references(() => users.id),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index('invite_links_campo_idx').on(t.campoId)],
+);
+
+/** Auditoría: quién entró con qué link y con qué rol. */
+export const inviteLinkUses = pgTable(
+  'invite_link_uses',
+  {
+    inviteLinkId: uuid('invite_link_id')
+      .notNull()
+      .references(() => inviteLinks.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    role: roleEnum('role').notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.inviteLinkId, t.userId] }),
+    index('invite_link_uses_user_idx').on(t.userId),
+  ],
 );

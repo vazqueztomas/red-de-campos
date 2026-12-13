@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { vencePronto } from '@/features/acceso/api';
 import { SolicitarModal } from '@/features/acceso/solicitar-modal';
 import { ClimaTab } from '@/features/clima/clima-tab';
+import { Bienvenida } from '@/features/invitar/bienvenida';
 import { paths } from '@/lib/routes';
 import { OfflineBanner } from './offline-banner';
 import { LluviasTab, LotesTab, NovedadesTab, ResumenTab, SueloTab } from './tabs';
@@ -77,7 +78,14 @@ export function FichaCompleta({ campoId }: { campoId: string }) {
           {dias === null && <span> · {t('sinVencimiento')}</span>}
         </p>
         {role === 'responsable' && (
-          <div className="flex gap-2 pt-1">
+          <div className="flex flex-wrap gap-2 pt-1">
+            <Link
+              href={`${paths.campoAccesos(campoId)}?invitar=1`}
+              className="inline-flex min-h-12 items-center justify-center rounded bg-cultivo px-4 py-2 font-semibold text-sm text-white"
+              data-testid="invitar"
+            >
+              {t('invitar')}
+            </Link>
             <Link
               href={paths.campoEditar(campoId)}
               className="inline-flex min-h-12 items-center justify-center rounded border-[1.5px] border-linea-fuerte bg-superficie px-4 py-2 font-semibold text-sm"
@@ -93,6 +101,8 @@ export function FichaCompleta({ campoId }: { campoId: string }) {
           </div>
         )}
       </header>
+
+      <Bienvenida campoName={campo.name} role={role} />
 
       {expiresAt && vencePronto(expiresAt) && (
         <section className="rounded border border-aviso-borde bg-aviso p-3 text-sm text-tinta">
