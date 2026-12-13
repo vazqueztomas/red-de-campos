@@ -86,3 +86,41 @@ export interface FullCampo {
   createdAt: string;
   updatedAt: string;
 }
+
+export const CheckDuplicatesInput = z.object({
+  name: z.string().trim().min(2).max(120),
+  location: z.object({
+    lat: z.number().min(-90).max(90),
+    lng: z.number().min(-180).max(180),
+  }),
+});
+export type CheckDuplicatesInput = z.infer<typeof CheckDuplicatesInput>;
+
+/** Edición parcial (solo el responsable). El país no se cambia. */
+export const UpdateCampoInput = z
+  .object({
+    name: z.string().trim().min(2).max(120),
+    area1Id: z.string().uuid(),
+    area2Id: z.string().uuid().nullable(),
+    localidad: z.string().trim().min(1).max(120),
+    location: z.object({
+      lat: z.number().min(-90).max(90),
+      lng: z.number().min(-180).max(180),
+    }),
+    superficieHa: z.number().positive().max(1_000_000),
+    comoLlegar: z.string().trim().max(2000).nullable(),
+    contacto: z
+      .object({
+        nombre: z.string().trim().max(120).nullable().optional(),
+        telefono: z.string().trim().max(40).nullable().optional(),
+      })
+      .optional(),
+    showResponsableName: z.boolean(),
+    hidden: z.boolean(),
+    modoLotes: z.boolean(),
+  })
+  .partial()
+  .strict();
+export type UpdateCampoInput = z.infer<typeof UpdateCampoInput>;
+
+export type CampoAccess = 'none' | 'pending' | 'responsable' | 'editor' | 'lector';
