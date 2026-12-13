@@ -333,3 +333,42 @@ export function MockNovedad() {
     </div>
   );
 }
+
+export function MockInvitar() {
+  return (
+    <Screen
+      title="Invitar"
+      label="Ejemplo de la pantalla para invitar: se elige qué puede hacer la persona (solo ver, ver y cargar datos o responsable) y después aparecen los botones enviar por WhatsApp, copiar link y mostrar código QR."
+    >
+      <p className="text-xs font-bold tracking-wide text-tinta-2 uppercase">
+        ¿Qué va a poder hacer?
+      </p>
+      <ul className="mt-1.5 flex flex-col gap-1.5">
+        {[
+          ['Solo ver', 'Lluvias, lotes, cultivos y suelo.', false],
+          ['Ver y cargar datos', 'Además anota lluvias y análisis.', true],
+          ['Responsable', 'Puede todo, también invitar.', false],
+        ].map(([n, d, on]) => (
+          <li
+            key={n as string}
+            className={`${card} py-2 ${on ? 'border-cultivo bg-cultivo-suave' : ''}`}
+          >
+            <span className="block font-bold">{n}</span>
+            <span className="block text-xs text-tinta-2">{d}</span>
+          </li>
+        ))}
+      </ul>
+      <div className="mt-3 flex flex-col gap-1.5 text-sm font-bold">
+        <span className="rounded-[0.625rem] bg-[#1f7a3d] px-3 py-2.5 text-center text-white">
+          Enviar por WhatsApp
+        </span>
+        <span className="rounded-[0.625rem] border-[1.5px] border-linea-fuerte bg-superficie px-3 py-2.5 text-center">
+          Copiar link
+        </span>
+        <span className="rounded-[0.625rem] border-[1.5px] border-linea-fuerte bg-superficie px-3 py-2.5 text-center">
+          Mostrar código QR
+        </span>
+      </div>
+    </Screen>
+  );
+}

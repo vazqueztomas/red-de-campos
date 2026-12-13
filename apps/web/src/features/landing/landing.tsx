@@ -5,6 +5,7 @@ import {
   MockAviso,
   MockBuscar,
   MockFicha,
+  MockInvitar,
   MockLluvia,
   MockLotes,
   MockNovedad,
@@ -36,8 +37,8 @@ const PASOS_RESPONSABLE = [
     d: 'Lluvias por pluviómetro, lotes, cultivos por campaña, análisis de suelo y novedades con foto.',
   },
   {
-    t: 'Decidí quién entra',
-    d: 'Aprobás cada solicitud como lector o editor, con vencimiento o sin él. Podés sacar un acceso cuando quieras.',
+    t: 'Invitá por WhatsApp y decidí quién entra',
+    d: 'Mandás un link de invitación por WhatsApp (o mostrás un código QR) y la persona entra sola, sin emails. También aprobás las solicitudes que te llegan. Podés sacar un acceso cuando quieras.',
   },
 ];
 
@@ -47,8 +48,8 @@ const PASOS_PROFESIONAL = [
     d: 'Por nombre, por provincia y partido, o cerca de donde estás.',
   },
   {
-    t: 'Pedí acceso',
-    d: 'Escribí un mensaje corto al responsable. Te avisamos en la app cuando lo apruebe.',
+    t: 'Entrá con el link o pedí acceso',
+    d: 'Si el responsable te mandó un link, lo tocás, creás tu cuenta y ya estás adentro. Si no, le escribís un mensaje corto desde la ficha y te avisamos cuando lo apruebe.',
   },
   {
     t: 'Consultá todo en el lote',
@@ -76,6 +77,10 @@ const FAQ = [
   {
     q: '¿Qué pasa si no hay señal en el campo?',
     a: 'Las fichas que abriste quedan guardadas en el celular y se ven sin conexión, con la fecha de la última actualización. Las lluvias que cargás sin señal quedan en espera y se envían solas cuando vuelve la conexión.',
+  },
+  {
+    q: '¿Cómo invito a alguien a mi campo?',
+    a: 'Desde “Accesos” tocás “Invitar”, elegís qué va a poder hacer (solo ver, ver y cargar datos, o responsable) y lo mandás por WhatsApp, copiás el link o mostrás un código QR. No hace falta saber su email. El link es para una persona, vence en una semana y lo podés anular cuando quieras.',
   },
   {
     q: '¿Los accesos vencen?',
@@ -387,6 +392,18 @@ export function Landing() {
               visual={<MockSolicitud />}
             />
             <Funcion
+              eyebrow="Invitaciones"
+              title="Invitás por WhatsApp, sin emails"
+              text="Elegís qué va a poder hacer la persona y le mandás un link. Lo toca desde el celular, ve quién la invita y a qué campo, crea su cuenta y cae directo en la ficha."
+              bullets={[
+                'Tres opciones claras: solo ver, ver y cargar datos, o responsable.',
+                'WhatsApp, copiar el link o código QR para mostrar en persona.',
+                'El link vence solo y sirve una vez; ves quién entró y lo podés anular.',
+              ]}
+              visual={<MockInvitar />}
+            />
+            <Funcion
+              invertida
               eyebrow="Lluvias"
               title="Cada lluvia, por pluviómetro, con el acumulado de la campaña"
               text="La carga es de un solo paso: la fecha ya viene en hoy, ponés los milímetros y elegís el pluviómetro. Los acumulados del mes, la campaña y el año se calculan solos."
@@ -452,7 +469,7 @@ export function Landing() {
               ],
               [
                 'Permisos claros',
-                'Responsable, editor o lector: cada rol puede lo justo. Siempre queda al menos un responsable.',
+                'Responsable, “ver y cargar datos” o “solo ver”: cada uno puede lo justo. Siempre queda al menos un responsable.',
               ],
               [
                 'Accesos que vencen solos',

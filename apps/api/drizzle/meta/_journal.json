@@ -36,6 +36,13 @@
       "when": 1797175115723,
       "tag": "0004_loose_catseye",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797182469255,
+      "tag": "0005_invite_links",
+      "breakpoints": true
     }
   ]
 }

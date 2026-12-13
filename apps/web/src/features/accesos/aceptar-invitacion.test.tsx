@@ -30,7 +30,7 @@ describe('AceptarInvitacion', () => {
     renderEs(<AceptarInvitacion />);
     fireEvent.click(screen.getByRole('button', { name: 'Aceptar invitación' }));
     expect((await screen.findByRole('status')).textContent).toBe(
-      'Ya sos parte de La Esperanza como editor.',
+      'Ya sos parte de La Esperanza (ver y cargar datos).',
     );
     expect(accept).toHaveBeenCalledWith('abc123');
     expect(screen.getByRole('link', { name: 'Ir al campo' }).getAttribute('href')).toBe(
