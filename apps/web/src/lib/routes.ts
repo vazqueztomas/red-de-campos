@@ -21,6 +21,8 @@ export const ROUTES = {
   recuperar: { pattern: '/recuperar', access: 'public', task: '8.2' },
   resetear: { pattern: '/resetear', access: 'public', task: '8.2' },
   verificarEmail: { pattern: '/verificar-email', access: 'public', task: '8.2' },
+  terminos: { pattern: '/terminos', access: 'public', task: '8.2' },
+  privacidad: { pattern: '/privacidad', access: 'public', task: '8.2' },
   accesoDecidir: { pattern: '/acceso/decidir', access: 'public', task: '8.4' },
   invitacionAceptar: { pattern: '/invitaciones/aceptar', access: 'auth', task: '8.8' },
   campoNuevo: { pattern: '/campos/nuevo', access: 'auth', task: '8.5' },
