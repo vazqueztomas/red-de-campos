@@ -30,7 +30,6 @@ COPY --from=deps /app/packages/shared/node_modules ./packages/shared/node_module
 COPY package.json pnpm-workspace.yaml tsconfig.base.json ./
 COPY packages/shared ./packages/shared
 COPY apps/api ./apps/api
-COPY docker/api-prestart.ts ./apps/api/prestart.ts
 COPY docker/api-entrypoint.sh /usr/local/bin/api-entrypoint
 RUN chmod +x /usr/local/bin/api-entrypoint && chown -R node:node /app
 USER node
