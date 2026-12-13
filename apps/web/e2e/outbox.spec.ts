@@ -35,7 +35,8 @@ test('offline → cargar 12 mm → online → una sola vez en la API aunque se f
 
   await context.setOffline(false);
   // Doble flush forzado: el evento `online` más dos clics seguidos en "Reintentar".
-  await page.evaluate(() => window.dispatchEvent(new Event('online')));
+  // Al volver la conexión la página puede navegar (y destruir el contexto): ahí el flush ya arrancó.
+  await page.evaluate(() => window.dispatchEvent(new Event('online'))).catch(() => {});
   const reintentar = page
     .getByTestId('outbox-indicator')
     .getByRole('button', { name: 'Reintentar' });
