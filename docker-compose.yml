@@ -103,6 +103,10 @@ services:
       # Modo demo (docs/modo-demo.md): en el stack local, habilitado para el admin del seed.
       DEMO_MODE: ${DEMO_MODE:-on}
       DEMO_ALLOWED_EMAILS: ${DEMO_ALLOWED_EMAILS:-admin@campos.test}
+      # Modo super admin (docs/super-admin.md): en el stack local, para el admin del seed.
+      SUPERADMIN_MODE: ${SUPERADMIN_MODE:-on}
+      SUPERADMIN_EMAILS: ${SUPERADMIN_EMAILS:-admin@campos.test}
+      SUPERADMIN_ACCESS_KEY: ${SUPERADMIN_ACCESS_KEY:-clave-super-admin-local}
 
   web:
     build:

@@ -19,9 +19,15 @@ export interface Reporte {
   createdAt: string;
 }
 
+/** `/admin/reportes` (moderadores) o `/superadmin/reportes` (super admin, queda auditado). */
+export type ReportesBase = '/admin/reportes' | '/superadmin/reportes';
+
 export const adminApi = {
-  list: (status: ReporteStatus) =>
-    api<{ items: Reporte[] }>('/admin/reportes', { query: { status } }),
-  update: (id: string, body: { status: ReporteStatus; nota?: string; accion?: AdminAccion }) =>
-    api(`/admin/reportes/${id}`, { method: 'PATCH', body }),
+  list: (status: ReporteStatus, base: ReportesBase = '/admin/reportes') =>
+    api<{ items: Reporte[] }>(base, { query: { status } }),
+  update: (
+    id: string,
+    body: { status: ReporteStatus; nota?: string; accion?: AdminAccion },
+    base: ReportesBase = '/admin/reportes',
+  ) => api(`${base}/${id}`, { method: 'PATCH', body }),
 };

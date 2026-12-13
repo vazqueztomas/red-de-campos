@@ -15,6 +15,7 @@ import outbox from '../../messages/es-AR/outbox.json';
 import search from '../../messages/es-AR/search.json';
 import suelo from '../../messages/es-AR/suelo.json';
 import sueloReferencia from '../../messages/es-AR/sueloReferencia.json';
+import superadmin from '../../messages/es-AR/superadmin.json';
 
 /**
  * Un archivo por feature en `messages/es-AR/<feature>.json`, combinados bajo el namespace
@@ -36,6 +37,7 @@ export const messages = {
   invitar,
   outbox,
   demo,
+  superadmin,
   clima,
   sueloReferencia,
 };

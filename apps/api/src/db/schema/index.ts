@@ -1,3 +1,4 @@
+export * from './admin';
 export * from './agro';
 export * from './campos';
 export * from './clima';

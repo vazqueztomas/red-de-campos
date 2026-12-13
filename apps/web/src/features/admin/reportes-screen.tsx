@@ -7,12 +7,12 @@ import { useCallback, useEffect, useState } from 'react';
 import { formatDateTime } from '@/features/accesos/dates';
 import { errorMessage } from '@/lib/error-message';
 import { paths } from '@/lib/routes';
-import { adminApi, type Reporte, type ReporteStatus } from './client';
+import { adminApi, type Reporte, type ReporteStatus, type ReportesBase } from './client';
 
 const FILTERS: ReporteStatus[] = ['abierto', 'resuelto', 'descartado'];
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-export function ReportesScreen() {
+export function ReportesScreen({ base = '/admin/reportes' }: { base?: ReportesBase } = {}) {
   const t = useTranslations('admin');
   const [status, setStatus] = useState<ReporteStatus>('abierto');
   const [items, setItems] = useState<Reporte[]>([]);
@@ -21,12 +21,12 @@ export function ReportesScreen() {
 
   const load = useCallback(async () => {
     try {
-      setItems((await adminApi.list(status)).items);
+      setItems((await adminApi.list(status, base)).items);
       setState('ready');
     } catch {
       setState('error');
     }
-  }, [status]);
+  }, [status, base]);
 
   useEffect(() => {
     setState('loading');
@@ -40,11 +40,15 @@ export function ReportesScreen() {
     accion?: AdminAccion,
   ): Promise<boolean> => {
     try {
-      await adminApi.update(r.id, {
-        status: next,
-        nota: nota.trim() || undefined,
-        accion,
-      });
+      await adminApi.update(
+        r.id,
+        {
+          status: next,
+          nota: nota.trim() || undefined,
+          accion,
+        },
+        base,
+      );
       setFeedback({ kind: 'ok', text: t('reportes.updated') });
       await load();
       return true;

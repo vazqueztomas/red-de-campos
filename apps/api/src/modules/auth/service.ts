@@ -6,6 +6,7 @@ import { consents, emailTokens, sessions, users } from '../../db/schema';
 import { AppError } from '../../http/errors';
 import { emailEnabled } from '../mailer';
 import { claimPendingInvitations } from '../members/service';
+import { isFlagOn } from '../superadmin/flags';
 import { burnPasswordCheck, hashPassword, verifyPassword } from './password';
 import { createSession } from './session';
 import { consumeEmailToken, createEmailToken } from './tokens';
@@ -46,6 +47,13 @@ export async function registerUser(
   // El dominio de las cuentas demo está reservado: nadie puede registrarse con él.
   if (isDemoEmail(input.email)) {
     throw new AppError('email_reserved', 400, 'Ese email no se puede usar');
+  }
+  if (!(await isFlagOn(app.db, 'registro_abierto'))) {
+    throw new AppError(
+      'registration_closed',
+      403,
+      'El registro de cuentas nuevas está cerrado por ahora',
+    );
   }
   const [existing] = await app.db
     .select({ id: users.id })
@@ -107,6 +115,8 @@ export async function loginUser(
   else await burnPasswordCheck(input.password);
   if (!user || !ok)
     throw new AppError('invalid_credentials', 401, 'Email o contraseña incorrectos');
+  // Recién con la contraseña correcta se dice que está suspendida (no revela qué cuentas existen).
+  if (user.suspendedAt) throw new AppError('account_suspended', 403, 'Esta cuenta está suspendida');
   const session = await createSession(app.db, user.id, {
     now: app.clock.now(),
     userAgent: meta.userAgent,

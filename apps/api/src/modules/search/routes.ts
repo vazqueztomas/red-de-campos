@@ -22,7 +22,7 @@ const routes: FastifyPluginAsync = async (app) => {
     await searchLimit.hit(user.id);
     const input = SearchQuery.parse(req.query);
     const result = await searchCampos(app.db, input, user);
-    app.track(user.id, null, 'busqueda');
+    if (!req.impersonatedBy) app.track(user.id, null, 'busqueda');
     return result;
   });
 };

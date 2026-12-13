@@ -109,7 +109,8 @@ export const fichaRoutes: FastifyPluginAsync = async (app) => {
       .where(and(eq(campoMembers.campoId, id), eq(campoMembers.userId, user.id)));
 
     const ficha = await buildFicha(app, id, role, member?.expiresAt ?? null);
-    void app.track(user.id, id, 'ficha_vista');
+    // Lo que se mira en "ver como" (super admin) no cuenta en las métricas.
+    if (!req.impersonatedBy) void app.track(user.id, id, 'ficha_vista');
 
     const etag = fichaEtag(ficha);
     reply.header('Cache-Control', 'private, no-cache').header('ETag', etag);

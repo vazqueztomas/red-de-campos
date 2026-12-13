@@ -47,8 +47,15 @@
     {
       "idx": 6,
       "version": "7",
-      "when": 1797183465475,
-      "tag": "0006_swift_the_fallen",
+      "when": 1797183278178,
+      "tag": "0006_superadmin",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797183789280,
+      "tag": "0007_right_slapstick",
       "breakpoints": true
     }
   ]
