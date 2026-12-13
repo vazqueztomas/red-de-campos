@@ -1,5 +1,20 @@
 import { z } from 'zod';
 
+/**
+ * Quién ve el contacto del campo (nombre y teléfono). Lo elige el responsable.
+ * - `nadie`: solo el responsable.
+ * - `miembros` (default): quienes tienen acceso aprobado.
+ * - `cuentas`: además, cualquier persona registrada que lo pida desde la ficha pública.
+ */
+export const ContactoVisibilidad = z.enum(['nadie', 'miembros', 'cuentas']);
+export type ContactoVisibilidad = z.infer<typeof ContactoVisibilidad>;
+
+/** Respuesta de `GET /campos/:id/contacto`. */
+export interface CampoContacto {
+  nombre: string | null;
+  telefono: string;
+}
+
 export const CreateCampoInput = z.object({
   name: z.string().trim().min(2).max(120),
   countryCode: z.string().length(2).toUpperCase(),
@@ -18,6 +33,7 @@ export const CreateCampoInput = z.object({
       telefono: z.string().trim().max(40).optional(),
     })
     .optional(),
+  contactoVisibilidad: ContactoVisibilidad.default('miembros'),
   showResponsableName: z.boolean().default(false),
   hidden: z.boolean().default(false),
   modoLotes: z.boolean().default(false),
@@ -61,6 +77,11 @@ export interface PublicCampo {
   responsableNombre?: string;
   /** Solo en la búsqueda: distancia redondeada a 5 km. */
   distanciaKmAprox?: number;
+  /**
+   * Solo en `GET /campos/:id`: el responsable eligió mostrar el contacto a cualquier cuenta y
+   * hay teléfono. El número no viene acá: se pide con `GET /campos/:id/contacto`.
+   */
+  contactoDisponible?: boolean;
 }
 
 /** Ficha completa: solo con acceso vigente. */
@@ -79,6 +100,7 @@ export interface FullCampo {
   comoLlegar: string | null;
   contactoNombre: string | null;
   contactoTelefono: string | null;
+  contactoVisibilidad: ContactoVisibilidad;
   showResponsableName: boolean;
   hidden: boolean;
   modoLotes: boolean;
@@ -115,6 +137,7 @@ export const UpdateCampoInput = z
         telefono: z.string().trim().max(40).nullable().optional(),
       })
       .optional(),
+    contactoVisibilidad: ContactoVisibilidad,
     showResponsableName: z.boolean(),
     hidden: z.boolean(),
     modoLotes: z.boolean(),
@@ -124,3 +147,50 @@ export const UpdateCampoInput = z
 export type UpdateCampoInput = z.infer<typeof UpdateCampoInput>;
 
 export type CampoAccess = 'none' | 'pending' | 'responsable' | 'editor' | 'lector';
+
+/** Prefijo telefónico internacional por país (los que soporta la app). */
+const PREFIJO_PAIS: Record<string, string> = { AR: '54', UY: '598', PY: '595' };
+
+/**
+ * Número en formato internacional solo con dígitos (lo que piden `wa.me` y `tel:`), o null si
+ * no parece un teléfono. Acepta "+54 9 2477 123456", "0054...", o un número local con código
+ * de área ("02477 15-123456" no: el "15" local no se puede quitar con seguridad, ver ayuda).
+ * Para WhatsApp en Argentina hace falta el 9 de celular después del 54: con `whatsapp` se
+ * agrega si falta (para llamar no, porque un fijo no lo lleva).
+ */
+export function telefonoInternacional(
+  raw: string,
+  countryCode: string,
+  opts: { whatsapp?: boolean } = {},
+): string | null {
+  const t = raw.trim();
+  let digits = t.replace(/\D/g, '');
+  if (t.startsWith('+')) {
+    // ya es internacional
+  } else if (digits.startsWith('00')) {
+    digits = digits.slice(2);
+  } else {
+    const pref = PREFIJO_PAIS[countryCode.toUpperCase()];
+    if (!pref) return null;
+    digits = pref + digits.replace(/^0+/, '');
+  }
+  if (opts.whatsapp && digits.startsWith('54') && !digits.startsWith('549')) {
+    digits = `549${digits.slice(2)}`;
+  }
+  return digits.length >= 8 && digits.length <= 15 ? digits : null;
+}
+
+/** Links de contacto: WhatsApp con un mensaje que nombra el campo, y llamada. */
+export function contactoLinks(
+  telefono: string,
+  countryCode: string,
+  mensaje: string,
+): { whatsapp: string; llamar: string } | null {
+  const tel = telefonoInternacional(telefono, countryCode);
+  const wa = telefonoInternacional(telefono, countryCode, { whatsapp: true });
+  if (!tel || !wa) return null;
+  return {
+    whatsapp: `https://wa.me/${wa}?text=${encodeURIComponent(mensaje)}`,
+    llamar: `tel:+${tel}`,
+  };
+}

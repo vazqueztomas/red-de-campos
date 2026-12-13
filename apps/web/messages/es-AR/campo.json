@@ -55,7 +55,18 @@
       "contactoTelefono": "Teléfono de contacto",
       "mostrarNombre": "Mostrar mi nombre como responsable en la ficha pública",
       "cargandoAreas": "Cargando…",
-      "sinAreas": "Todavía no hay provincias cargadas para este país."
+      "sinAreas": "Todavía no hay provincias cargadas para este país.",
+      "contactoTelefonoAyuda": "Con código de país y de área, sin 0 ni 15. Por ejemplo: +54 9 2477 123456.",
+      "contactoVisibilidad": "¿Quién puede ver este contacto?",
+      "contactoVisibilidadAyuda": "Con el teléfono, quien lo vea tiene botones para escribirte por WhatsApp o llamarte. Vos decidís quién: lo podés cambiar cuando quieras.",
+      "contactoVis": {
+        "nadie": "Solo yo",
+        "nadieAyuda": "No se muestra a nadie más, ni a quienes tienen acceso.",
+        "miembros": "Quienes tienen acceso al campo",
+        "miembrosAyuda": "Recomendado. Lo ven las personas que aprobaste.",
+        "cuentas": "Cualquier persona con cuenta en Tranquera",
+        "cuentasAyuda": "Aparece un botón \"Ver contacto\" en la ficha pública. El número nunca sale en la búsqueda y cada persona puede pedir pocos contactos por hora."
+      }
     },
     "duplicados": {
       "titulo": "¿Es alguno de estos campos?",
@@ -194,5 +205,21 @@
       "fotoNoDisponible": "Foto no disponible"
     },
     "invitar": "＋ Invitar"
+  },
+  "contacto": {
+    "titulo": "Contacto",
+    "whatsapp": "WhatsApp",
+    "llamar": "Llamar",
+    "whatsappAria": "Escribir por WhatsApp a {nombre}",
+    "llamarAria": "Llamar a {nombre}",
+    "mensaje": "Hola, te escribo por el campo {campo} que vi en Tranquera.",
+    "responsable": "el responsable",
+    "telefonoInvalido": "El teléfono no tiene un formato que podamos marcar: {telefono}",
+    "ver": "Ver contacto",
+    "verAyuda": "El responsable comparte su contacto con quienes tienen cuenta.",
+    "cargando": "Buscando contacto…",
+    "error": "No se pudo obtener el contacto.",
+    "limite": "Pediste muchos contactos seguidos. Probá más tarde.",
+    "noDisponible": "El responsable ya no comparte el contacto."
   }
 }

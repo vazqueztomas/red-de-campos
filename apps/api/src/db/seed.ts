@@ -275,6 +275,8 @@ export async function runSeed(db: Db, opts: { now?: Date } = {}): Promise<SeedRe
       superficieHa: cfg.superficieHa,
       comoLlegar: `Desde ${cfg.localidad}, camino rural, 12 km (dato de prueba).`,
       contacto: { nombre: u.responsable.nombre, telefono: '+54 9 11 5555-0000' },
+      // El primero comparte el contacto con cualquier cuenta (para probar los botones).
+      contactoVisibilidad: idx === 0 ? 'cuentas' : 'miembros',
       showResponsableName: idx % 2 === 0,
       hidden: false,
       modoLotes: cfg.modoLotes,

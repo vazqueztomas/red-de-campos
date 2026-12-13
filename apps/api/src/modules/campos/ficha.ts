@@ -52,7 +52,7 @@ export async function buildFicha(
 
   return {
     generatedAt: now.toISOString(),
-    campo: toFullCampo(row),
+    campo: toFullCampo(row, role),
     role,
     expiresAt: expiresAt?.toISOString() ?? null,
     // Las filas llevan `Date`; el JSON las emite como ISO (ver FichaSchema).
