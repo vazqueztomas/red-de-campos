@@ -9,6 +9,10 @@ import { accesosApi } from './client';
 vi.mock('@/features/auth/auth-provider', () => ({
   useAuth: () => ({ user: { id: 'u-self', isAdmin: false } }),
 }));
+vi.mock('@/features/invitar/invitar-panel', () => ({
+  InvitarPanel: () => <div data-testid="invitar-panel" />,
+}));
+vi.mock('@/lib/app-config', () => ({ useEmailEnabled: () => true }));
 vi.mock('./client', () => ({
   accesosApi: {
     requests: vi.fn(),

@@ -17,6 +17,8 @@ import { ReportarModal } from '@/features/acceso/reportar-modal';
 import { SolicitarModal } from '@/features/acceso/solicitar-modal';
 import { useErrorText } from '@/features/acceso/use-error-text';
 import { btnPrimary, btnSecondary } from '@/features/campo-form/ui';
+import { CondicionesPrevias } from '@/features/clima/condiciones-previas';
+import { CompartirCampo } from '@/features/invitar/compartir-campo';
 import { ApiError } from '@/lib/api';
 import { paths } from '@/lib/routes';
 import { UbicacionMapa } from './ubicacion-mapa';
@@ -164,7 +166,11 @@ export function FichaPublicaPage({ id }: { id: string }) {
 
       <section>
         <h2 className="mb-2 text-lg">{t('ubicacion')}</h2>
-        <UbicacionMapa lat={ficha.ubicacionAprox.lat} lng={ficha.ubicacionAprox.lng} />
+        <UbicacionMapa
+          lat={ficha.ubicacionAprox.lat}
+          lng={ficha.ubicacionAprox.lng}
+          nombre={ficha.name}
+        />
         <p className="mt-1 text-xs text-tinta-2">{t('ubicacionAviso')}</p>
       </section>
 
@@ -184,6 +190,8 @@ export function FichaPublicaPage({ id }: { id: string }) {
           </div>
         )}
       </dl>
+
+      <CondicionesPrevias campoId={id} />
 
       {notice && (
         <p role="status" className="text-sm text-cultivo">
@@ -228,6 +236,8 @@ export function FichaPublicaPage({ id }: { id: string }) {
           )}
         </section>
       )}
+
+      <CompartirCampo campoId={id} campoName={ficha.name} />
 
       <button
         type="button"

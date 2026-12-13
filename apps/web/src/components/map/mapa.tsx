@@ -11,6 +11,18 @@ import { type MapProviders, type RasterProvider, resolveMapProviders } from './p
 
 export const SATELITE_LAYER = 'satelite';
 
+/**
+ * URL del worker de MapLibre (copiado a `public/` por `scripts/copy-maplibre-worker.mjs`).
+ * Sin esto MapLibre 6 lo busca al lado de su chunk, no lo encuentra y no dibuja capas GeoJSON.
+ */
+export function maplibreWorkerUrl(version = maplibregl.getVersion()) {
+  return `/maplibre/maplibre-gl-worker.mjs?v=${encodeURIComponent(version)}`;
+}
+
+function ensureWorkerUrl() {
+  if (!maplibregl.getWorkerUrl()) maplibregl.setWorkerUrl(maplibreWorkerUrl());
+}
+
 function rasterSource(p: RasterProvider) {
   return {
     type: 'raster' as const,
@@ -106,6 +118,7 @@ export function Mapa({
   // biome-ignore lint/correctness/useExhaustiveDependencies: el mapa se crea una sola vez
   useEffect(() => {
     if (!container.current) return;
+    ensureWorkerUrl();
     const providers = resolveMapProviders(MAP_ENV);
     const map = new maplibregl.Map({
       container: container.current,

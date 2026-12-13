@@ -116,6 +116,7 @@ export function EditarCampo({ id }: { id: string }) {
       <h1 className="text-xl font-semibold">{t('editarTitulo')}</h1>
       <UbicacionPicker
         value={state.location}
+        nombre={state.name}
         onChange={(location) => patch({ location })}
         error={errors.location ? t(`errores.${errors.location}`) : undefined}
       />

@@ -40,8 +40,15 @@
     {
       "idx": 5,
       "version": "7",
-      "when": 1797182469771,
-      "tag": "0005_serious_wild_pack",
+      "when": 1797182469255,
+      "tag": "0005_invite_links",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797183278178,
+      "tag": "0006_superadmin",
       "breakpoints": true
     }
   ]

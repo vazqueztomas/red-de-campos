@@ -6,6 +6,7 @@ import {
   MockAviso,
   MockBuscar,
   MockFicha,
+  MockInvitar,
   MockLluvia,
   MockLotes,
   MockNovedad,
@@ -37,8 +38,8 @@ const PASOS_RESPONSABLE = [
     d: 'Lluvias por pluviómetro, lotes, cultivos por campaña, análisis de suelo y novedades con foto.',
   },
   {
-    t: 'Decidí quién entra',
-    d: 'Aprobás cada solicitud como lector o editor, con vencimiento o sin él. Podés sacar un acceso cuando quieras.',
+    t: 'Invitá por WhatsApp y decidí quién entra',
+    d: 'Mandás un link de invitación por WhatsApp (o mostrás un código QR) y la persona entra sola, sin emails. También aprobás las solicitudes que te llegan. Podés sacar un acceso cuando quieras.',
   },
 ];
 
@@ -48,8 +49,8 @@ const PASOS_PROFESIONAL = [
     d: 'Por nombre, por provincia y partido, o cerca de donde estás.',
   },
   {
-    t: 'Pedí acceso',
-    d: 'Escribí un mensaje corto al responsable. Te avisamos en la app cuando lo apruebe.',
+    t: 'Entrá con el link o pedí acceso',
+    d: 'Si el responsable te mandó un link, lo tocás, creás tu cuenta y ya estás adentro. Si no, le escribís un mensaje corto desde la ficha y te avisamos cuando lo apruebe.',
   },
   {
     t: 'Consultá todo en el lote',
@@ -68,7 +69,7 @@ const FAQ = [
   },
   {
     q: '¿Quién ve la ubicación de mi campo?',
-    a: 'En la búsqueda y en la ficha pública solo se ve una zona aproximada (el punto se corre entre 1 y 3 km, siempre igual) y la superficie en rangos. La ubicación exacta, el cómo llegar y los contactos los ve solo quien tiene acceso. Además podés ocultar el campo de la búsqueda.',
+    a: 'En la búsqueda y en la ficha pública solo se ve una zona aproximada (el punto se corre entre 1 y 3 km, siempre igual) y la superficie en rangos. La ubicación exacta (marcada con un pin en el mapa de la ficha, junto a los lotes), el cómo llegar y los contactos los ve solo quien tiene acceso. Además podés ocultar el campo de la búsqueda.',
   },
   {
     q: '¿Qué diferencia hay entre lector y editor?',
@@ -77,6 +78,10 @@ const FAQ = [
   {
     q: '¿Qué pasa si no hay señal en el campo?',
     a: 'Las fichas que abriste quedan guardadas en el celular y se ven sin conexión, con la fecha de la última actualización. Las lluvias que cargás sin señal quedan en espera y se envían solas cuando vuelve la conexión.',
+  },
+  {
+    q: '¿Cómo invito a alguien a mi campo?',
+    a: 'Desde “Accesos” tocás “Invitar”, elegís qué va a poder hacer (solo ver, ver y cargar datos, o responsable) y lo mandás por WhatsApp, copiás el link o mostrás un código QR. No hace falta saber su email. El link es para una persona, vence en una semana y lo podés anular cuando quieras.',
   },
   {
     q: '¿Los accesos vencen?',
@@ -370,7 +375,8 @@ export function Landing() {
               text="Buscá por nombre, filtrá por provincia y partido, o mirá qué campos hay cerca. Los resultados se ven en lista y en el mapa."
               bullets={[
                 'Distancias redondeadas y superficie en rangos.',
-                'Zonas aproximadas en el mapa, nunca el punto exacto.',
+                'Cada campo se marca en el mapa con su nombre, como zona aproximada: nunca el punto exacto.',
+                'El campo que elegís se resalta y el mapa se centra en él.',
                 'El responsable puede ocultar su campo de la búsqueda.',
               ]}
               visual={<MockBuscar />}
@@ -388,6 +394,18 @@ export function Landing() {
               visual={<MockSolicitud />}
             />
             <Funcion
+              eyebrow="Invitaciones"
+              title="Invitás por WhatsApp, sin emails"
+              text="Elegís qué va a poder hacer la persona y le mandás un link. Lo toca desde el celular, ve quién la invita y a qué campo, crea su cuenta y cae directo en la ficha."
+              bullets={[
+                'Tres opciones claras: solo ver, ver y cargar datos, o responsable.',
+                'WhatsApp, copiar el link o código QR para mostrar en persona.',
+                'El link vence solo y sirve una vez; ves quién entró y lo podés anular.',
+              ]}
+              visual={<MockInvitar />}
+            />
+            <Funcion
+              invertida
               eyebrow="Lluvias"
               title="Cada lluvia, por pluviómetro, con el acumulado de la campaña"
               text="La carga es de un solo paso: la fecha ya viene en hoy, ponés los milímetros y elegís el pluviómetro. Los acumulados del mes, la campaña y el año se calculan solos."
@@ -410,6 +428,14 @@ export function Landing() {
               title="Análisis de suelo"
               text="Cargá pH, materia orgánica, fósforo, nitratos y otros valores por lote y profundidad, con el PDF del laboratorio adjunto."
               visual={<MockSuelo />}
+            />
+            <Tarjeta
+              title="Clima e historial de la zona"
+              text="Lluvia, temperatura y humedad del suelo día por día desde hace 10 años, por semana, mes o campaña. Tus pluviómetros mandan; los días sin carga se completan con la estimación satelital de NASA POWER, marcada como estimada."
+            />
+            <Tarjeta
+              title="Condiciones previas al muestreo"
+              text="Antes de ir al campo, el muestreador ve cómo venía la zona: lluvia de los últimos 7, 30 y 90 días contra la normal, días desde la última lluvia fuerte y la humedad del suelo."
             />
             <Tarjeta
               title="Novedades con foto"
@@ -445,7 +471,7 @@ export function Landing() {
               ],
               [
                 'Permisos claros',
-                'Responsable, editor o lector: cada rol puede lo justo. Siempre queda al menos un responsable.',
+                'Responsable, “ver y cargar datos” o “solo ver”: cada uno puede lo justo. Siempre queda al menos un responsable.',
               ],
               [
                 'Accesos que vencen solos',
@@ -467,8 +493,8 @@ export function Landing() {
               <span className="mr-2 rounded-md bg-aviso px-2 py-0.5 text-xs text-aviso-tinta">
                 Próximamente
               </span>
-              Historial de condiciones del campo y datos de suelo por zona, a partir de la
-              información que los usuarios acepten compartir de forma anónima.
+              Datos de suelo de referencia por zona (cartas de suelos del INTA: índice de
+              productividad, capacidad de uso y textura) en la ficha de cada campo.
             </p>
           </div>
         </Seccion>

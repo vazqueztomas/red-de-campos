@@ -3,9 +3,11 @@ import admin from '../../messages/es-AR/admin.json';
 import auth from '../../messages/es-AR/auth.json';
 import campo from '../../messages/es-AR/campo.json';
 import carga from '../../messages/es-AR/carga.json';
+import clima from '../../messages/es-AR/clima.json';
 import common from '../../messages/es-AR/common.json';
 import demo from '../../messages/es-AR/demo.json';
 import home from '../../messages/es-AR/home.json';
+import invitar from '../../messages/es-AR/invitar.json';
 import lluvias from '../../messages/es-AR/lluvias.json';
 import notificaciones from '../../messages/es-AR/notificaciones.json';
 import novedades from '../../messages/es-AR/novedades.json';
@@ -31,9 +33,11 @@ export const messages = {
   novedades,
   admin,
   notificaciones,
+  invitar,
   outbox,
   demo,
   superadmin,
+  clima,
 };
 
 export const LOCALE = 'es-AR';

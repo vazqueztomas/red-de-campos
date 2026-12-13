@@ -2,11 +2,11 @@
 
 import { ActividadSchema, EmailSchema, PasswordSchema } from '@campos/shared/auth';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useId, useState } from 'react';
 import { paths, ROUTES } from '@/lib/routes';
-import { registerRequest, TERMS_VERSION } from './auth-api';
+import { registerRequest, safeNext, TERMS_VERSION } from './auth-api';
 import { useAuth } from './auth-provider';
 import { buttonCls, FormError, linkCls, TextField } from './fields';
 import { useAuthError } from './use-auth-error';
@@ -18,6 +18,8 @@ export function RegisterForm() {
   const authError = useAuthError();
   const router = useRouter();
   const { refresh } = useAuth();
+  const rawNext = useSearchParams().get('next');
+  const next = safeNext(rawNext);
   const actId = useId();
   const termsId = useId();
   const aggId = useId();
@@ -58,7 +60,7 @@ export function RegisterForm() {
         aggregateDataOk,
       });
       await refresh();
-      router.replace(paths.home());
+      router.replace(next);
     } catch (err) {
       setFormError(authError(err));
       setBusy(false);
@@ -172,7 +174,7 @@ export function RegisterForm() {
       </button>
       <p className="text-sm">
         {t('register.haveAccount')}{' '}
-        <Link href={paths.login()} className={linkCls}>
+        <Link href={paths.login(rawNext ? next : undefined)} className={linkCls}>
           {t('register.loginLink')}
         </Link>
       </p>

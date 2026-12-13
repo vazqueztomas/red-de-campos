@@ -1,0 +1,166 @@
+{
+  "roles": {
+    "lector": {
+      "title": "Solo ver",
+      "desc": "Mirar las lluvias, los lotes, los cultivos y el suelo, y dejar novedades."
+    },
+    "editor": {
+      "title": "Ver y cargar datos",
+      "desc": "Mirar todo y anotar lluvias, cultivos, análisis de suelo y lotes."
+    },
+    "responsable": {
+      "title": "Responsable",
+      "desc": "Todo: cargar datos, invitar a otras personas y cambiar los datos del campo. Solo para gente de mucha confianza."
+    }
+  },
+  "panel": {
+    "title": "Invitar a alguien",
+    "intro": "Armá un link y mandáselo por WhatsApp. No hace falta saber su email.",
+    "open": "Invitar",
+    "step1": "1. ¿Qué va a poder hacer?",
+    "step2": "2. ¿Para quién es? (opcional)",
+    "labelPlaceholder": "Por ejemplo: Juan, el muestreador",
+    "more": "Más opciones",
+    "accessDays": "¿Por cuánto tiempo tiene acceso?",
+    "accessDaysOptions": {
+      "none": "Sin vencimiento",
+      "30": "1 mes",
+      "90": "3 meses",
+      "365": "1 año"
+    },
+    "maxUses": "¿Para cuántas personas sirve el link?",
+    "maxUsesOne": "Para una sola persona (recomendado)",
+    "maxUsesMany": "Para varias personas (hasta 20)",
+    "maxUsesManyDisabled": "Un link de responsable es siempre para una sola persona.",
+    "validDays": "¿Hasta cuándo sirve el link?",
+    "validDaysOptions": {
+      "1": "1 día",
+      "7": "1 semana (recomendado)",
+      "30": "1 mes"
+    },
+    "create": "Crear link de invitación",
+    "creating": "Creando…",
+    "cancel": "Cancelar"
+  },
+  "share": {
+    "title": "¡Listo! Ahora mandale el link",
+    "whatsapp": "Enviar por WhatsApp",
+    "copy": "Copiar link",
+    "copied": "¡Link copiado! Pegalo en un mensaje.",
+    "copyFallback": "Mantené apretado el link para copiarlo:",
+    "qr": "Mostrar código QR",
+    "qrHide": "Ocultar código QR",
+    "qrHint": "Si la persona está con vos, que apunte la cámara del celular a este código.",
+    "done": "Listo",
+    "message": "¡Hola{nombre}! Te invito a ver el campo *{campo}* en Tranquera. Vas a poder: {que}.\n\nTocá este link para entrar (sirve hasta el {date}):\n{url}\n\n{inviter}"
+  },
+  "list": {
+    "title": "Invitaciones enviadas",
+    "empty": "Todavía no mandaste ninguna invitación por link.",
+    "sinNombre": "Invitación",
+    "state": {
+      "active": "Esperando que entre",
+      "used": "Ya entró",
+      "expired": "Venció",
+      "revoked": "Anulada"
+    },
+    "uses": "Entraron {used} de {max}",
+    "expiresOn": "El link sirve hasta el {date}",
+    "joined": "{nombre} entró el {date}",
+    "resend": "Volver a enviar",
+    "resendHint": "Se arma un link nuevo y el anterior deja de andar.",
+    "revoke": "Anular",
+    "revokeConfirm": "¿Anular esta invitación? El link deja de andar.",
+    "revokeYes": "Sí, anular",
+    "revokeNo": "No",
+    "revoked": "Invitación anulada.",
+    "showMore": "Ver invitaciones viejas ({count})"
+  },
+  "help": {
+    "title": "¿Cómo funciona?",
+    "steps": [
+      "Elegí qué va a poder hacer la persona y tocá «Crear link».",
+      "Mandale el link por WhatsApp, copialo o mostrale el código QR.",
+      "La persona toca el link, crea su cuenta (o entra con la que ya tiene) y queda adentro del campo.",
+      "Te llega un aviso cuando entra. Podés anular el link cuando quieras."
+    ],
+    "safety": "El link es secreto: cualquiera que lo tenga puede usarlo. Por eso vence solo y, si es para una persona, sirve una sola vez."
+  },
+  "errors": {
+    "rate_limited": "Creaste muchos links seguidos. Esperá un rato y probá de nuevo.",
+    "invite_link_closed": "Esta invitación ya no se puede volver a enviar. Creá una nueva.",
+    "forbidden": "Solo los responsables del campo pueden invitar.",
+    "not_found": "No encontramos esa invitación.",
+    "generic": "No se pudo hacer. Revisá la señal y probá de nuevo."
+  },
+  "invitado": {
+    "loading": "Abriendo la invitación…",
+    "kicker": "Te invitaron a Tranquera",
+    "title": "{inviter} te invita al campo {campo}",
+    "titleNoInviter": "Te invitan al campo {campo}",
+    "where": "Queda en {lugar}.",
+    "canDo": "Vas a poder:",
+    "accessFor": "Vas a tener acceso por {days} días.",
+    "accessForever": "El acceso no vence (quien te invitó lo puede sacar cuando quiera).",
+    "accept": "Entrar al campo",
+    "accepting": "Entrando…",
+    "register": "Crear mi cuenta y entrar",
+    "registerHint": "Es gratis. Te pedimos nombre, email y una contraseña.",
+    "login": "Ya tengo cuenta",
+    "loggedAs": "Vas a entrar como {nombre}.",
+    "notYou": "¿No sos vos? Entrá con otra cuenta",
+    "already": "Ya sos parte de este campo.",
+    "goCampo": "Ir al campo",
+    "states": {
+      "expired": {
+        "title": "Este link venció",
+        "body": "Los links de invitación duran unos días por seguridad. Pedile a {inviter} que te mande uno nuevo."
+      },
+      "used": {
+        "title": "Este link ya se usó",
+        "body": "Era para una sola persona y alguien ya entró con él. Si no fuiste vos, pedile a {inviter} uno nuevo."
+      },
+      "revoked": {
+        "title": "Esta invitación fue anulada",
+        "body": "Quien te invitó la anuló. Si te parece un error, pedile a {inviter} que te mande otra."
+      },
+      "not_found": {
+        "title": "No encontramos esta invitación",
+        "body": "Revisá que el link esté completo (a veces WhatsApp lo corta). Si no anda, pedí uno nuevo."
+      },
+      "error": {
+        "title": "No pudimos abrir la invitación",
+        "body": "Puede ser la señal. Probá de nuevo en un rato."
+      }
+    },
+    "retry": "Probar de nuevo",
+    "home": "Ir al inicio",
+    "someone": "quien te invitó"
+  },
+  "bienvenida": {
+    "title": "¡Bienvenido a {campo}!",
+    "intro": "Ya sos parte del campo. Te mostramos lo básico:",
+    "pasos": {
+      "lector": [
+        "Arriba tenés las pestañas: Lluvias, Suelo, Novedades y más.",
+        "En «Novedades» podés avisar algo (por ejemplo, «el camino está cortado»).",
+        "Lo que ya miraste queda guardado y se ve aunque no tengas señal."
+      ],
+      "editor": [
+        "Arriba tenés las pestañas: Lluvias, Suelo, Novedades y más.",
+        "Para anotar una lluvia, tocá «Cargar lluvia» en la pestaña Lluvias.",
+        "Si no tenés señal, lo que cargás se guarda y se manda solo cuando vuelve."
+      ],
+      "responsable": [
+        "Arriba tenés las pestañas con todos los datos del campo.",
+        "Con «Accesos» invitás gente y ves quién entra.",
+        "Si no tenés señal, lo que cargás se guarda y se manda solo cuando vuelve."
+      ]
+    },
+    "ok": "Entendido"
+  },
+  "compartirCampo": {
+    "button": "Compartir por WhatsApp",
+    "message": "Mirá el campo *{campo}* en Tranquera. Si necesitás ver sus datos, pedí acceso desde acá:\n{url}"
+  }
+}
