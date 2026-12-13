@@ -107,5 +107,84 @@
       "volver": "Volver al campo",
       "cargando": "Cargando campo…"
     }
+  },
+  "completa": {
+    "sinConexion": "Sin conexión · datos al {fecha}",
+    "sinConexionSinFecha": "Sin conexión · datos guardados",
+    "cargando": "Cargando ficha…",
+    "error": "No se pudo cargar la ficha.",
+    "noEncontrado": "No encontramos este campo.",
+    "sinAcceso": "No tenés acceso vigente a este campo.",
+    "verPublica": "Ver la ficha pública",
+    "rol": {
+      "responsable": "Responsable",
+      "editor": "Editor",
+      "lector": "Lector"
+    },
+    "vence": "vence en {dias, plural, one {# día} other {# días}}",
+    "sinVencimiento": "sin vencimiento",
+    "venceAviso": "Tu acceso vence en {dias, plural, one {# día} other {# días}}. Podés pedir una extensión.",
+    "pedirExtension": "Pedir extensión",
+    "extensionEnviada": "Pedido de extensión enviado.",
+    "editar": "Editar campo",
+    "accesos": "Accesos",
+    "pestanas": "Secciones de la ficha",
+    "tabs": {
+      "resumen": "Resumen",
+      "lluvias": "Lluvias",
+      "lotes": "Lotes",
+      "suelo": "Suelo",
+      "novedades": "Novedades"
+    },
+    "resumen": {
+      "ubicacion": "Ubicación",
+      "superficie": "Superficie",
+      "comoLlegar": "Cómo llegar",
+      "contacto": "Contacto",
+      "lluviaCampana": "Lluvia campaña {campana}",
+      "lotes": "Lotes",
+      "novedades": "Novedades recientes"
+    },
+    "lluvias": {
+      "campana": "Campaña",
+      "actual": "Actual ({campana})",
+      "anterior": "Anterior ({campana})",
+      "cargar": "Cargar lluvia",
+      "serieCampo": "Campo (sin pluviómetro)",
+      "seriePluviometro": "Pluviómetro {n}",
+      "totalSerie": "{serie}: {mm} mm",
+      "alt": "Lluvia mensual de la campaña {campana}. {resumen}",
+      "sinDatos": "sin datos",
+      "dias": "{n, plural, one {# día} other {# días}} con lluvia",
+      "ultimas": "Últimas lluvias",
+      "vacio": "Todavía no hay lluvias cargadas.",
+      "fecha": "Fecha",
+      "mm": "mm",
+      "nota": "Nota"
+    },
+    "lotes": {
+      "vacio": "Este campo todavía no tiene lotes.",
+      "cultivoActual": "Cultivo actual: {cultivo}",
+      "sinCultivo": "Sin cultivo cargado"
+    },
+    "suelo": {
+      "vacio": "Todavía no hay análisis de suelo.",
+      "lote": "Lote",
+      "fecha": "Fecha",
+      "mo": "MO (%)",
+      "p": "P (ppm)",
+      "nitratos": "N-nitratos (ppm)",
+      "pdf": "Informe",
+      "verPdf": "Ver PDF"
+    },
+    "novedades": {
+      "nueva": "Nueva novedad",
+      "vacio": "Todavía no hay novedades.",
+      "verMas": "Ver más",
+      "cargando": "Cargando…",
+      "errorMas": "No se pudieron cargar más novedades.",
+      "foto": "Foto de la novedad de {autor}",
+      "fotoNoDisponible": "Foto no disponible"
+    }
   }
 }

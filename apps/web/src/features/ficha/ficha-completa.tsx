@@ -1,0 +1,150 @@
+'use client';
+
+import Link from 'next/link';
+import { useTranslations } from 'next-intl';
+import { useState } from 'react';
+import { vencePronto } from '@/features/acceso/api';
+import { SolicitarModal } from '@/features/acceso/solicitar-modal';
+import { paths } from '@/lib/routes';
+import { OfflineBanner } from './offline-banner';
+import { LluviasTab, LotesTab, NovedadesTab, ResumenTab, SueloTab } from './tabs';
+import { useFicha } from './use-ficha';
+
+type TabId = 'resumen' | 'lluvias' | 'lotes' | 'suelo' | 'novedades';
+
+const DAY = 24 * 3600 * 1000;
+
+export function diasRestantes(expiresAt: string, now = Date.now()): number {
+  return Math.max(0, Math.ceil((new Date(expiresAt).getTime() - now) / DAY));
+}
+
+export function FichaCompleta({ campoId }: { campoId: string }) {
+  const t = useTranslations('campo.completa');
+  const { ficha, status, error, fromCache, savedAt } = useFicha(campoId);
+  const [tab, setTab] = useState<TabId>('resumen');
+  const [modal, setModal] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  if (status === 'loading') {
+    return (
+      <p className="p-6" role="status">
+        {t('cargando')}
+      </p>
+    );
+  }
+  if (status === 'error' || !ficha) {
+    const msg =
+      error?.status === 404
+        ? t('noEncontrado')
+        : error?.status === 403
+          ? t('sinAcceso')
+          : t('error');
+    return (
+      <main className="space-y-3 p-6" data-testid="ficha-completa-error">
+        <p role="alert">{msg}</p>
+        {error?.status === 403 && (
+          <Link href={paths.campo(campoId)} className="underline">
+            {t('verPublica')}
+          </Link>
+        )}
+      </main>
+    );
+  }
+
+  const { campo, role, expiresAt } = ficha;
+  const simple = !campo.modoLotes;
+  const puedeEscribir = role === 'responsable' || role === 'editor';
+  const tabs: TabId[] = [
+    'resumen',
+    'lluvias',
+    ...(simple ? [] : ['lotes' as const]),
+    'suelo',
+    'novedades',
+  ];
+  const active: TabId = tabs.includes(tab) ? tab : 'resumen';
+  const dias = expiresAt ? diasRestantes(expiresAt) : null;
+
+  return (
+    <main className="mx-auto flex max-w-3xl flex-col gap-4 p-4" data-testid="ficha-completa">
+      {fromCache && <OfflineBanner savedAt={savedAt} />}
+      <header className="space-y-1">
+        <h1 className="text-2xl font-semibold">{campo.name}</h1>
+        <p className="text-sm opacity-70">
+          <span data-testid="rol">{t(`rol.${role}`)}</span>
+          {dias !== null && <span data-testid="vencimiento"> · {t('vence', { dias })}</span>}
+          {dias === null && <span> · {t('sinVencimiento')}</span>}
+        </p>
+        {role === 'responsable' && (
+          <div className="flex gap-2 pt-1">
+            <Link href={paths.campoEditar(campoId)} className="rounded border px-3 py-1 text-sm">
+              {t('editar')}
+            </Link>
+            <Link href={paths.campoAccesos(campoId)} className="rounded border px-3 py-1 text-sm">
+              {t('accesos')}
+            </Link>
+          </div>
+        )}
+      </header>
+
+      {expiresAt && vencePronto(expiresAt) && (
+        <section className="rounded border border-amber-400 bg-amber-50 p-3 text-sm text-neutral-900">
+          <p>{t('venceAviso', { dias: dias ?? 0 })}</p>
+          <button
+            type="button"
+            onClick={() => setModal(true)}
+            className="mt-2 rounded bg-green-700 px-3 py-2 text-white"
+          >
+            {t('pedirExtension')}
+          </button>
+        </section>
+      )}
+      {notice && (
+        <p role="status" className="text-sm text-green-800">
+          {notice}
+        </p>
+      )}
+
+      <div
+        role="tablist"
+        aria-label={t('pestanas')}
+        className="flex gap-1 overflow-x-auto border-b"
+      >
+        {tabs.map((id) => (
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            id={`tab-${id}`}
+            aria-selected={active === id}
+            aria-controls={`panel-${id}`}
+            onClick={() => setTab(id)}
+            className={`px-3 py-2 text-sm ${active === id ? 'border-b-2 border-green-700 font-medium' : 'opacity-70'}`}
+          >
+            {t(`tabs.${id}`)}
+          </button>
+        ))}
+      </div>
+
+      <section role="tabpanel" id={`panel-${active}`} aria-labelledby={`tab-${active}`}>
+        {active === 'resumen' && <ResumenTab ficha={ficha} />}
+        {active === 'lluvias' && <LluviasTab ficha={ficha} puedeEscribir={puedeEscribir} />}
+        {active === 'lotes' && <LotesTab ficha={ficha} />}
+        {active === 'suelo' && <SueloTab ficha={ficha} mostrarLote={!simple} />}
+        {active === 'novedades' && <NovedadesTab ficha={ficha} mostrarLote={!simple} />}
+      </section>
+
+      {modal && (
+        <SolicitarModal
+          campoId={campoId}
+          campoName={campo.name}
+          extension
+          onClose={() => setModal(false)}
+          onCreated={() => {
+            setModal(false);
+            setNotice(t('extensionEnviada'));
+          }}
+        />
+      )}
+    </main>
+  );
+}

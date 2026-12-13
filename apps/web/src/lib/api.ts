@@ -22,6 +22,10 @@ export interface ApiOptions<T> {
   /** Esquema de `@campos/shared` para validar la respuesta. */
   schema?: ZodType<T>;
   signal?: AbortSignal;
+  /** Headers extra (p. ej. `If-None-Match`). */
+  headers?: Record<string, string>;
+  /** Recibe la respuesta cruda antes de parsearla (p. ej. para leer el `ETag`). */
+  onResponse?: (res: Response) => void;
 }
 
 function buildUrl(path: string, query?: ApiOptions<unknown>['query']): string {
@@ -34,8 +38,8 @@ function buildUrl(path: string, query?: ApiOptions<unknown>['query']): string {
 }
 
 export async function api<T = unknown>(path: string, opts: ApiOptions<T> = {}): Promise<T> {
-  const { method = 'GET', body, query, schema, signal } = opts;
-  const headers: Record<string, string> = { 'X-Requested-With': 'campos' };
+  const { method = 'GET', body, query, schema, signal, onResponse } = opts;
+  const headers: Record<string, string> = { 'X-Requested-With': 'campos', ...opts.headers };
   if (body !== undefined) headers['Content-Type'] = 'application/json';
 
   let res: Response;
@@ -52,6 +56,7 @@ export async function api<T = unknown>(path: string, opts: ApiOptions<T> = {}): 
     throw new ApiError(0, 'network_error', 'No se pudo conectar con el servidor');
   }
 
+  onResponse?.(res);
   const text = await res.text();
   let json: unknown;
   if (text) {

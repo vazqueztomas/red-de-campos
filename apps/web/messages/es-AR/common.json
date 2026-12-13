@@ -9,7 +9,8 @@
     "home": "Inicio",
     "search": "Buscar",
     "notifications": "Avisos",
-    "login": "Ingresar"
+    "login": "Ingresar",
+    "logout": "Cerrar sesión"
   },
   "errors": {
     "network_error": "No se pudo conectar con el servidor.",

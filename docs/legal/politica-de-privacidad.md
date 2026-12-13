@@ -28,11 +28,11 @@ Esta política se aplica junto con los [Términos y Condiciones](./terminos-y-co
 **Datos de actividad en el Servicio**
 - Solicitudes de acceso y sus mensajes, invitaciones, aprobaciones y rechazos, notificaciones.
 - Reportes de campos que hiciste o que recibió un campo tuyo.
-- Eventos de uso (por ejemplo: búsqueda realizada, ficha vista, acceso solicitado, lluvia cargada), asociados a tu usuario y, cuando corresponde, al campo.
-- Si usás "cerca de mí", la ubicación de tu dispositivo se usa para buscar. [COMPLETAR: confirmar con el equipo técnico si esa ubicación se guarda o solo se usa en el momento.]
+- Eventos de uso (búsqueda realizada, ficha vista, acceso solicitado o aprobado, lluvia o análisis cargado), asociados a tu usuario y, cuando corresponde, al campo. Solo se guarda el tipo de evento y la fecha: no el texto que buscaste ni tu ubicación.
+- Si usás "cerca de mí", la ubicación de tu dispositivo se usa **solo en el momento** para ordenar la búsqueda por distancia. No la guardamos en la base de datos.
 
 **Datos técnicos**
-- Dirección IP y datos del navegador, para seguridad y límites de uso. [COMPLETAR: confirmar qué se registra en logs y por cuánto tiempo.]
+- Dirección IP, para seguridad y límites de uso (por ejemplo, intentos de inicio de sesión). El servidor registra cada pedido en sus logs técnicos (fecha, ruta, IP y resultado). El navegador o dispositivo de cada sesión se guarda junto con la sesión. [COMPLETAR: definir cuánto tiempo conserva los logs el proveedor de alojamiento.]
 
 No pedimos datos sensibles en el sentido de la Ley 25.326 (origen racial, opiniones políticas, salud, etc.). Pedimos que no los cargues en campos de texto libre.
 
@@ -102,8 +102,8 @@ No vendemos tus datos personales. Los compartimos solo con:
 |---|---|
 | Cuenta y perfil | Mientras la cuenta esté activa; borrado o anonimización tras la baja (ver sección 9). |
 | Sesiones | Hasta 30 días desde el inicio, o hasta cerrar sesión. |
-| Enlaces de email (aprobación, verificación, recuperación) | Se guarda solo un hash, de un solo uso; vencen (aprobación: 7 días; invitación: 14 días; resto: [COMPLETAR]). |
-| Datos del campo, lluvias, análisis, novedades, archivos | Mientras el campo exista. Al borrarlo, deja de ser accesible de inmediato y se elimina definitivamente en [COMPLETAR: plazo]. |
+| Enlaces de email (aprobación, verificación, recuperación) | Se guarda solo un hash, de un solo uso; vencen (aprobación de acceso: 7 días; invitación: 14 días; verificación de email: 7 días; recuperación de contraseña: 1 hora). |
+| Datos del campo, lluvias, análisis, novedades, archivos | Mientras el campo exista. Al borrarlo, deja de ser accesible de inmediato. Hoy queda marcado como borrado en la base y todavía no hay un proceso que lo elimine definitivamente: [COMPLETAR: definir plazo y sumar el borrado definitivo antes del lanzamiento]. |
 | Solicitudes de acceso, invitaciones y reportes | [COMPLETAR: plazo] desde que se resuelven. |
 | Eventos de uso | [COMPLETAR: plazo, o anonimización pasado un tiempo]. |
 | Registro de consentimientos | Se conserva para poder demostrar qué aceptaste y cuándo: [COMPLETAR: plazo]. |
@@ -122,7 +122,7 @@ La Ley 25.326 te reconoce, entre otros, estos derechos:
 
 **Cómo ejercerlos:** escribinos a [COMPLETAR: email de privacidad] indicando tu nombre y el email de tu cuenta, y qué querés pedir. Podemos pedirte que acredites tu identidad. Respondemos dentro de los plazos de ley (el Decreto 1558/2001 prevé 10 días corridos para el acceso y 5 días hábiles para rectificación o supresión). [COMPLETAR: el abogado debe verificar los plazos vigentes.]
 
-**Baja de la cuenta.** Podés pedirla por el mismo medio. [COMPLETAR: confirmar si habrá un botón "Eliminar cuenta" en la app antes del lanzamiento.] Al darte de baja: eliminamos o anonimizamos tus datos de cuenta; tus sesiones se cierran; si sos el único responsable de un campo, antes debés transferirlo o borrarlo; lo que cargaste en campos de otros (por ejemplo, lluvias o novedades) puede conservarse sin tu identificación personal para no alterar el registro del campo. [COMPLETAR: validar con el abogado este tratamiento.]
+**Baja de la cuenta.** Podés pedirla por el mismo medio. [COMPLETAR: hoy la app no tiene un botón "Eliminar cuenta" y la baja se haría a mano; decidir si se agrega antes del lanzamiento.] Al darte de baja: eliminamos o anonimizamos tus datos de cuenta; tus sesiones se cierran; si sos el único responsable de un campo, antes debés transferirlo o borrarlo; lo que cargaste en campos de otros (por ejemplo, lluvias o novedades) puede conservarse sin tu identificación personal para no alterar el registro del campo. [COMPLETAR: validar con el abogado este tratamiento.]
 
 **Derecho a reclamar.** La **Agencia de Acceso a la Información Pública (AAIP)**, órgano de control de la Ley 25.326, tiene la atribución de atender denuncias y reclamos de quienes consideren vulnerados sus derechos. [COMPLETAR: texto exacto de la leyenda y datos de contacto vigentes de la AAIP, que deben figurar en la política; verificar.]
 
@@ -132,7 +132,7 @@ Aplicamos medidas técnicas y organizativas razonables: conexiones cifradas (HTT
 
 ## 11. Dispositivo y almacenamiento local
 
-Para funcionar sin señal, la aplicación guarda en tu dispositivo una copia de las fichas de campos que abriste y de las lluvias pendientes de envío. Esa copia se borra al cerrar sesión o al perder el acceso. Si compartís el dispositivo, cerrá sesión. Usamos una cookie de sesión necesaria para el funcionamiento (httpOnly, segura). [COMPLETAR: confirmar si hay cookies o analítica de terceros; si las hay, sumar el aviso y el consentimiento correspondientes.]
+Para funcionar sin señal, la aplicación guarda en tu dispositivo una copia de las fichas de campos que abriste y de las lluvias pendientes de envío. Esa copia se borra al cerrar sesión o al perder el acceso. Si compartís el dispositivo, cerrá sesión. Usamos una sola cookie, la de sesión, necesaria para el funcionamiento (httpOnly, segura, dura hasta 30 días o hasta cerrar sesión). Hoy no usamos cookies de publicidad ni analítica de terceros. [COMPLETAR: si se agregan, sumar el aviso y el consentimiento correspondientes.]
 
 ## 12. Menores de edad
 

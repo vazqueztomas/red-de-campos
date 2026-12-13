@@ -8,6 +8,7 @@ import home from '../../messages/es-AR/home.json';
 import lluvias from '../../messages/es-AR/lluvias.json';
 import notificaciones from '../../messages/es-AR/notificaciones.json';
 import novedades from '../../messages/es-AR/novedades.json';
+import outbox from '../../messages/es-AR/outbox.json';
 import search from '../../messages/es-AR/search.json';
 import suelo from '../../messages/es-AR/suelo.json';
 
@@ -28,6 +29,7 @@ export const messages = {
   novedades,
   admin,
   notificaciones,
+  outbox,
 };
 
 export const LOCALE = 'es-AR';
