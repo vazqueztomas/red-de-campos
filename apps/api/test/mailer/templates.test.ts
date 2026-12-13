@@ -9,8 +9,8 @@ describe('plantillas de email', () => {
     expect(v.links.verify).toBe(`${WEB}/verificar-email?token=tok%2F1`);
     expect(v.html).toContain('Hola Ana');
     const r = renderEmail('reset_password', { nombre: 'Ana', token: 'abc' }, `${WEB}/`);
-    expect(r.links.reset).toBe(`${WEB}/restablecer?token=abc`);
-    expect(r.text).toContain(`${WEB}/restablecer?token=abc`);
+    expect(r.links.reset).toBe(`${WEB}/resetear?token=abc`);
+    expect(r.text).toContain(`${WEB}/resetear?token=abc`);
   });
 
   it('access_requested tiene 3 botones hacia la pantalla de confirmación', () => {
@@ -61,7 +61,7 @@ describe('plantillas de email', () => {
       { campoName: 'X', role: 'editor', token: 'inv', invitadoPorNombre: 'Pedro' },
       WEB,
     );
-    expect(i.links.accept).toBe(`${WEB}/invitacion?token=inv`);
+    expect(i.links.accept).toBe(`${WEB}/invitaciones/aceptar?token=inv`);
     const e = renderEmail(
       'access_expiring',
       { campoName: 'X', expiresAt: '2027-03-01T03:00:00.000Z', campoId: 'abc' },
