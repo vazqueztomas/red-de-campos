@@ -20,6 +20,7 @@ const row: CampoRow = {
   contactoTelefono: '+54911',
   showResponsableName: false,
   hidden: false,
+  moderatedHiddenAt: null,
   modoLotes: false,
   createdBy: 'u1',
   deletedAt: null,

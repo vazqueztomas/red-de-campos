@@ -114,7 +114,7 @@ export async function updateReporte(
     } else if (accion?.tipo === 'ocultar_campo') {
       await tx
         .update(campos)
-        .set({ hidden: true, updatedAt: now })
+        .set({ hidden: true, moderatedHiddenAt: now, updatedAt: now })
         .where(eq(campos.id, rep.campoId));
     }
 

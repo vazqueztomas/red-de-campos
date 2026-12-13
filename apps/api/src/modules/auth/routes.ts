@@ -27,6 +27,7 @@ import {
   DEMO_ORIGIN_COOKIE,
   hashToken,
   requireUser,
+  SUPERADMIN_ORIGIN_COOKIE,
   sessionCookieOptions,
   setSessionCookie,
 } from './session';
@@ -75,12 +76,21 @@ const routes: FastifyPluginAsync = async (app) => {
       await app.db.delete(sessions).where(eq(sessions.id, hashToken(origin)));
       reply.clearCookie(DEMO_ORIGIN_COOKIE, sessionCookieOptions(app.config));
     }
+    // Igual con "ver como" del super admin.
+    const saOrigin = req.cookies?.[SUPERADMIN_ORIGIN_COOKIE];
+    if (saOrigin && req.impersonatedBy) {
+      await app.db.delete(sessions).where(eq(sessions.id, hashToken(saOrigin)));
+      reply.clearCookie(SUPERADMIN_ORIGIN_COOKIE, sessionCookieOptions(app.config));
+    }
     clearSessionCookie(reply, app.config);
     return reply.status(204).send();
   });
 
   // GET /v1/me
-  app.get('/me', async (req) => ({ user: await toMe(app, requireUser(req)) }));
+  // `readOnly`: sesión "ver como" del super admin (la web muestra la franja y bloquea cambios).
+  app.get('/me', async (req) => ({
+    user: { ...(await toMe(app, requireUser(req))), readOnly: req.impersonatedBy !== null },
+  }));
 
   // PATCH /v1/me
   app.patch('/me', async (req) => {

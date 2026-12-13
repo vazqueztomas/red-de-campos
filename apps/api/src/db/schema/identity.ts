@@ -1,4 +1,13 @@
-import { boolean, index, pgEnum, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import {
+  type AnyPgColumn,
+  boolean,
+  index,
+  pgEnum,
+  pgTable,
+  text,
+  timestamp,
+  uuid,
+} from 'drizzle-orm/pg-core';
 import { createdAt, pk, updatedAt } from './_common';
 
 export const actividadEnum = pgEnum('actividad', [
@@ -19,6 +28,9 @@ export const users = pgTable('users', {
   empresa: text('empresa'),
   isAdmin: boolean('is_admin').notNull().default(false),
   emailVerifiedAt: timestamp('email_verified_at', { withTimezone: true }),
+  /** Suspendida por el super admin: no puede iniciar sesión y sus sesiones se borran. */
+  suspendedAt: timestamp('suspended_at', { withTimezone: true }),
+  suspendedReason: text('suspended_reason'),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 });
@@ -33,6 +45,10 @@ export const sessions = pgTable(
       .references(() => users.id, { onDelete: 'cascade' }),
     expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
     userAgent: text('user_agent'),
+    /** "Ver como" del super admin: sesión de solo lectura abierta por este usuario. */
+    impersonatedBy: uuid('impersonated_by').references((): AnyPgColumn => users.id, {
+      onDelete: 'cascade',
+    }),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },

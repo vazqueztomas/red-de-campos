@@ -9,6 +9,7 @@ import { EmailVerificationBanner } from '@/features/auth/email-verification-bann
 import { DemoBanner } from '@/features/demo/demo-banner';
 import { NotificationBell } from '@/features/notificaciones/bell';
 import { OutboxIndicator } from '@/features/outbox/outbox-indicator';
+import { ImpersonationBanner } from '@/features/superadmin/impersonation-banner';
 import { api } from '@/lib/api';
 import { clearOfflineData } from '@/lib/offline';
 import { paths } from '@/lib/routes';
@@ -53,6 +54,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </header>
       )}
       <DemoBanner />
+      <ImpersonationBanner />
       <EmailVerificationBanner />
       <OutboxIndicator />
       <div className="flex-1">{children}</div>
