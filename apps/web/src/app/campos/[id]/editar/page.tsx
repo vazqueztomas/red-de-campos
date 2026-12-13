@@ -1,5 +1,6 @@
-import { PendingPage } from '@/components/pending-page';
+import { EditarCampo } from '@/features/campo-form/editar-campo';
 
-export default function Page() {
-  return <PendingPage route="campoEditar" />;
+export default async function Page({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  return <EditarCampo id={id} />;
 }

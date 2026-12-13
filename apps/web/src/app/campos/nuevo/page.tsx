@@ -1,5 +1,5 @@
-import { PendingPage } from '@/components/pending-page';
+import { CrearCampo } from '@/features/campo-form/crear-campo';
 
 export default function Page() {
-  return <PendingPage route="campoNuevo" />;
+  return <CrearCampo />;
 }

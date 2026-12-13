@@ -1,1 +1,97 @@
-{}
+{
+  "crear": {
+    "titulo": "Nuevo campo",
+    "editarTitulo": "Editar campo",
+    "pasos": {
+      "mapa": "Ubicación",
+      "datos": "Datos",
+      "duplicados": "Revisar",
+      "opciones": "Opciones"
+    },
+    "pasoDe": "Paso {actual} de {total}: {nombre}",
+    "atras": "Atrás",
+    "continuar": "Continuar",
+    "crear": "Crear campo",
+    "guardar": "Guardar cambios",
+    "guardando": "Guardando…",
+    "cancelar": "Cancelar",
+    "mapa": {
+      "titulo": "Marcá el punto del campo",
+      "ayuda": "Tocá el mapa donde está el campo (por ejemplo, el casco o la entrada). Tu ubicación exacta no se muestra a nadie sin acceso.",
+      "satelite": "Vista satelital",
+      "usarMiUbicacion": "Usar mi ubicación",
+      "sinUbicacion": "No se pudo obtener tu ubicación.",
+      "latitud": "Latitud",
+      "longitud": "Longitud",
+      "marcado": "Punto marcado: {lat}, {lng}"
+    },
+    "datos": {
+      "titulo": "Datos del campo",
+      "nombre": "Nombre del campo",
+      "pais": "País",
+      "provincia": "Provincia",
+      "partido": "Partido o departamento",
+      "sinPartido": "Sin partido",
+      "elegir": "Elegí una opción",
+      "localidad": "Localidad más cercana",
+      "superficie": "Superficie (ha)",
+      "superficieAyuda": "No se publica el número exacto: solo un rango.",
+      "comoLlegar": "Cómo llegar",
+      "comoLlegarAyuda": "Indicaciones para quien tenga acceso (opcional).",
+      "contactoNombre": "Contacto en el campo",
+      "contactoTelefono": "Teléfono de contacto",
+      "mostrarNombre": "Mostrar mi nombre como responsable en la ficha pública",
+      "cargandoAreas": "Cargando…",
+      "sinAreas": "Todavía no hay provincias cargadas para este país."
+    },
+    "duplicados": {
+      "titulo": "¿Es alguno de estos campos?",
+      "ayuda": "Encontramos campos parecidos cerca del punto que marcaste. Revisá antes de crear uno nuevo.",
+      "esEste": "Es este, pedir acceso",
+      "esMio": "Es mío, reportar",
+      "reportando": "Enviando…",
+      "reportado": "Reporte enviado. Un administrador lo va a revisar.",
+      "errorReporte": "No se pudo enviar el reporte. Probá de nuevo.",
+      "ninguno": "No es ninguno, crear el mío",
+      "superficie": "Superficie: {rango} ha"
+    },
+    "opciones": {
+      "titulo": "Cómo querés cargar los datos",
+      "modo": "Modo de carga",
+      "simple": "Modo simple",
+      "simpleAyuda": "El campo se maneja como una sola unidad. Ideal para empezar con lluvias.",
+      "lotes": "Modo lotes",
+      "lotesAyuda": "Dividís el campo en lotes con su propio cultivo y análisis de suelo.",
+      "ocultoTitulo": "Visibilidad",
+      "oculto": "Ocultar el campo en la búsqueda",
+      "ocultoAyuda": "Solo van a poder entrar quienes inviten o aprueben. Si lo ocultás, nadie lo encuentra buscando."
+    },
+    "errores": {
+      "nombre": "Ingresá un nombre de al menos 2 letras.",
+      "pais": "Elegí un país.",
+      "provincia": "Elegí una provincia.",
+      "localidad": "Ingresá la localidad.",
+      "superficie": "Ingresá una superficie mayor a 0.",
+      "ubicacion": "Marcá el punto del campo en el mapa.",
+      "coordenadas": "Las coordenadas no son válidas.",
+      "invalid_country": "El país elegido no es válido.",
+      "location_out_of_country": "El punto marcado está fuera del país elegido.",
+      "invalid_area": "La provincia o el partido no coinciden con el país elegido.",
+      "validation_error": "Revisá los datos: alguno no es válido.",
+      "network_error": "No se pudo conectar con el servidor.",
+      "generico": "No se pudo guardar el campo. Probá de nuevo.",
+      "cargar": "No se pudo cargar el campo."
+    },
+    "emailNoVerificado": {
+      "titulo": "Verificá tu email para crear un campo",
+      "cuerpo": "Para crear campos tenés que confirmar tu dirección de email. Revisá tu bandeja de entrada.",
+      "link": "Ir a verificar mi email"
+    },
+    "editar": {
+      "soloResponsable": "Solo el responsable del campo puede editarlo.",
+      "paisFijo": "El país no se puede cambiar.",
+      "volver": "Volver al campo",
+      "cargando": "Cargando campo…"
+    }
+  }
+}
