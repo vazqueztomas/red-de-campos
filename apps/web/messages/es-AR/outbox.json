@@ -1,0 +1,22 @@
+{
+  "reintentar": "Reintentar",
+  "indicador": {
+    "pendientes": "{n, plural, one {# lluvia pendiente de envío} other {# lluvias pendientes de envío}}",
+    "sesion": "{n, plural, one {# lluvia pendiente: volvé a iniciar sesión para enviarla} other {# lluvias pendientes: volvé a iniciar sesión para enviarlas}}"
+  },
+  "estado": {
+    "pendiente": "Pendiente de envío",
+    "conflicto": "Conflicto",
+    "error": "Error"
+  },
+  "lista": {
+    "titulo": "Lluvias pendientes de envío",
+    "sesion": "Volvé a iniciar sesión para que se envíen.",
+    "conflicto": "Ese día ya tiene cargados {mm} mm. ¿Querés reemplazarlos por {nuevo} mm?",
+    "conflictoSinDato": "Ese día ya tiene una lluvia cargada en el servidor.",
+    "motivo": "Motivo: {motivo}",
+    "reemplazar": "Reemplazar",
+    "descartar": "Descartar"
+  },
+  "guardadaOffline": "Sin conexión: la lluvia quedó pendiente de envío y se enviará sola cuando vuelva internet."
+}

@@ -4,8 +4,10 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { btnPrimary, btnSecondary, inputCls } from '@/features/campo-form/ui';
+import { OutboxLista } from '@/features/outbox/outbox-lista';
 import { api } from '@/lib/api';
 import { errorMessage } from '@/lib/error-message';
+import { enqueueLluvia } from '@/lib/offline/outbox';
 import { paths } from '@/lib/routes';
 import {
   type LluviaGuardada,
@@ -27,6 +29,7 @@ export function LluviaNueva({ campoId }: { campoId: string }) {
 
 function LluviaFormulario({ campoId }: { campoId: string }) {
   const t = useTranslations('lluvias');
+  const tOutbox = useTranslations('outbox');
   const [fecha, setFecha] = useState(hoyISO());
   const [mm, setMm] = useState('');
   const [pluviometroId, setPluviometroId] = useState('');
@@ -35,6 +38,7 @@ function LluviaFormulario({ campoId }: { campoId: string }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [guardada, setGuardada] = useState<LluviaGuardada | null>(null);
+  const [pendiente, setPendiente] = useState<SubmitLluviaInput | null>(null);
   const [duplicada, setDuplicada] = useState<{
     existente: LluviaGuardada | null;
     envio: SubmitLluviaInput;
@@ -61,6 +65,17 @@ function LluviaFormulario({ campoId }: { campoId: string }) {
       setDuplicada(null);
       setGuardada(res.lluvia);
       return;
+    }
+    if (res.kind === 'network') {
+      // Sin conexión: se encola con el mismo UUID y se muestra como pendiente de envío.
+      try {
+        await enqueueLluvia(envio);
+        setDuplicada(null);
+        setPendiente(envio);
+        return;
+      } catch {
+        // IndexedDB no disponible: se informa el error de red como antes.
+      }
     }
     if (res.kind === 'duplicada') {
       setDuplicada({ existente: res.existente, envio });
@@ -100,8 +115,29 @@ function LluviaFormulario({ campoId }: { campoId: string }) {
   function cargarOtra() {
     lluviaId.current = nuevoLluviaId();
     setGuardada(null);
+    setPendiente(null);
     setMm('');
     setNota('');
+  }
+
+  if (pendiente) {
+    return (
+      <section className="space-y-3" data-testid="lluvia-pendiente">
+        <h1 className="text-xl font-semibold">{t('nueva.titulo')}</h1>
+        <p role="status">
+          {tOutbox('guardadaOffline')} {pendiente.mm} mm · {pendiente.fecha}
+        </p>
+        <OutboxLista campoId={campoId} />
+        <div className="flex gap-3">
+          <button type="button" className={btnPrimary} onClick={cargarOtra}>
+            {t('nueva.cargarOtra')}
+          </button>
+          <Link href={paths.campo(campoId)} className={btnSecondary}>
+            {t('nueva.volver')}
+          </Link>
+        </div>
+      </section>
+    );
   }
 
   if (guardada) {
@@ -126,6 +162,7 @@ function LluviaFormulario({ campoId }: { campoId: string }) {
   return (
     <form onSubmit={onSubmit} className="space-y-4" noValidate>
       <h1 className="text-xl font-semibold">{t('nueva.titulo')}</h1>
+      <OutboxLista campoId={campoId} />
       <label className="block">
         <span>{t('nueva.fecha')}</span>
         <input

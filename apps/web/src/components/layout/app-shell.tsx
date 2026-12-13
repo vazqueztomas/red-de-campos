@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { useAuth } from '@/features/auth/auth-provider';
 import { EmailVerificationBanner } from '@/features/auth/email-verification-banner';
 import { NotificationBell } from '@/features/notificaciones/bell';
+import { OutboxIndicator } from '@/features/outbox/outbox-indicator';
 import { paths } from '@/lib/routes';
 
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -23,6 +24,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </nav>
       </header>
       <EmailVerificationBanner />
+      <OutboxIndicator />
       <div className="flex-1">{children}</div>
     </div>
   );
