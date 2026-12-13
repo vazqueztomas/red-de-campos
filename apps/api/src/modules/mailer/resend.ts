@@ -3,7 +3,7 @@ import { renderEmail } from './templates';
 
 export interface ResendMailerOptions {
   apiKey: string;
-  /** Remitente, p. ej. `Red de Campos <avisos@dominio.com>`. */
+  /** Remitente, p. ej. `Tranquera <avisos@dominio.com>`. */
   from: string;
   webOrigin: string;
   /** Inyectable para tests: nunca se envía un email real desde ahí. */

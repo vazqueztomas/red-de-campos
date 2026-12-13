@@ -124,7 +124,7 @@ function Gestion({ campoId }: { campoId: string }) {
             <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 p-3">
               <div>
                 <p className="font-medium">{p.name}</p>
-                <p className="text-sm opacity-70">
+                <p className="text-sm text-tinta-2">
                   {p.location
                     ? t('ubicacion', {
                         lat: p.location.lat.toFixed(5),
@@ -150,7 +150,7 @@ function Gestion({ campoId }: { campoId: string }) {
                 </button>
                 <button
                   type="button"
-                  className="text-red-700 underline"
+                  className="text-peligro underline"
                   disabled={busy}
                   onClick={() => borrar(p)}
                 >
@@ -166,12 +166,12 @@ function Gestion({ campoId }: { campoId: string }) {
         <section
           role="alertdialog"
           aria-label={t('mover.titulo')}
-          className="space-y-2 rounded border border-amber-500 p-3"
+          className="space-y-2 rounded border border-aviso-borde p-3"
         >
           <h2 className="font-semibold">{t('mover.titulo')}</h2>
           <p>{t('mover.cuerpo')}</p>
           <label className="block">
-            <span>{t('mover.destino')}</span>
+            <span className="text-sm font-semibold">{t('mover.destino')}</span>
             <select
               className={inputCls}
               value={moviendo.destino}
@@ -206,7 +206,7 @@ function Gestion({ campoId }: { campoId: string }) {
       <form onSubmit={guardar} className="space-y-3" noValidate>
         <h2 className="font-semibold">{draft.id ? t('editar') : t('agregar')}</h2>
         <label className="block">
-          <span>{t('nombre')}</span>
+          <span className="text-sm font-semibold">{t('nombre')}</span>
           <input
             className={inputCls}
             value={draft.name}
@@ -216,7 +216,7 @@ function Gestion({ campoId }: { campoId: string }) {
         </label>
         <div className="grid grid-cols-2 gap-3">
           <label className="block">
-            <span>{t('latitud')}</span>
+            <span className="text-sm font-semibold">{t('latitud')}</span>
             <input
               className={inputCls}
               inputMode="decimal"
@@ -225,7 +225,7 @@ function Gestion({ campoId }: { campoId: string }) {
             />
           </label>
           <label className="block">
-            <span>{t('longitud')}</span>
+            <span className="text-sm font-semibold">{t('longitud')}</span>
             <input
               className={inputCls}
               inputMode="decimal"
@@ -235,7 +235,7 @@ function Gestion({ campoId }: { campoId: string }) {
           </label>
         </div>
         {error && (
-          <p role="alert" className="text-sm text-red-700">
+          <p role="alert" className="text-sm text-peligro">
             {error}
           </p>
         )}

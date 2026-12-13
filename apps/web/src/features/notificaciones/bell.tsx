@@ -52,7 +52,7 @@ export function NotificationBell() {
       {count > 0 && (
         <span
           data-testid="notification-count"
-          className="absolute -right-2 -top-2 min-w-4 rounded-full bg-red-600 px-1 text-center text-xs text-white"
+          className="absolute -right-2 -top-2 min-w-4 rounded-full bg-peligro px-1 text-center text-xs text-white"
         >
           {count > 99 ? '99+' : count}
         </span>

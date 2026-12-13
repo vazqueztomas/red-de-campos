@@ -160,11 +160,21 @@ function LluviaFormulario({ campoId }: { campoId: string }) {
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-4" noValidate>
-      <h1 className="text-xl font-semibold">{t('nueva.titulo')}</h1>
+    <form onSubmit={onSubmit} className="mx-auto max-w-md space-y-4" noValidate>
+      <h1 className="text-2xl">{t('nueva.titulo')}</h1>
       <OutboxLista campoId={campoId} />
       <label className="block">
-        <span>{t('nueva.fecha')}</span>
+        <span className="text-sm font-semibold">{t('nueva.mm')}</span>
+        <input
+          className="mt-1 block h-18 w-full rounded border-2 border-lluvia bg-superficie px-3 text-center font-display text-4xl font-extrabold tabular-nums text-lluvia"
+          inputMode="decimal"
+          value={mm}
+          onChange={(e) => setMm(e.target.value)}
+        />
+        <span className="text-sm text-tinta-2">{t('nueva.mmAyuda')}</span>
+      </label>
+      <label className="block">
+        <span className="text-sm font-semibold">{t('nueva.fecha')}</span>
         <input
           type="date"
           className={inputCls}
@@ -174,17 +184,7 @@ function LluviaFormulario({ campoId }: { campoId: string }) {
         />
       </label>
       <label className="block">
-        <span>{t('nueva.mm')}</span>
-        <input
-          className={inputCls}
-          inputMode="decimal"
-          value={mm}
-          onChange={(e) => setMm(e.target.value)}
-        />
-        <span className="text-sm opacity-70">{t('nueva.mmAyuda')}</span>
-      </label>
-      <label className="block">
-        <span>{t('nueva.pluviometro')}</span>
+        <span className="text-sm font-semibold">{t('nueva.pluviometro')}</span>
         <select
           className={inputCls}
           value={pluviometroId}
@@ -199,7 +199,7 @@ function LluviaFormulario({ campoId }: { campoId: string }) {
         </select>
       </label>
       <label className="block">
-        <span>{t('nueva.nota')}</span>
+        <span className="text-sm font-semibold">{t('nueva.nota')}</span>
         <input
           className={inputCls}
           value={nota}
@@ -212,7 +212,7 @@ function LluviaFormulario({ campoId }: { campoId: string }) {
         <section
           role="alertdialog"
           aria-label={t('duplicada.titulo')}
-          className="space-y-2 rounded border border-amber-500 p-3"
+          className="space-y-2 rounded border-[1.5px] border-aviso-borde bg-aviso p-3 text-tinta"
         >
           <h2 className="font-semibold">{t('duplicada.titulo')}</h2>
           <p>
@@ -234,15 +234,18 @@ function LluviaFormulario({ campoId }: { campoId: string }) {
       )}
 
       {error && (
-        <p role="alert" className="text-sm text-red-700">
+        <p role="alert" className="text-sm text-peligro">
           {error}
         </p>
       )}
       <div className="flex flex-wrap items-center gap-3">
-        <button type="submit" className={btnPrimary} disabled={busy}>
+        <button type="submit" className={`${btnPrimary} w-full`} disabled={busy}>
           {busy ? t('nueva.guardando') : t('nueva.guardar')}
         </button>
-        <Link href={paths.pluviometros(campoId)} className="underline">
+        <Link
+          href={paths.pluviometros(campoId)}
+          className="inline-flex min-h-11 items-center text-cultivo underline"
+        >
           {t('nueva.gestionarPluviometros')}
         </Link>
       </div>

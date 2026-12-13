@@ -171,7 +171,7 @@ function NovedadFormulario({
     <form onSubmit={onSubmit} className="space-y-4" noValidate>
       <h1 className="text-xl font-semibold">{t('nueva.titulo')}</h1>
       <label className="block">
-        <span>{t('nueva.fecha')}</span>
+        <span className="text-sm font-semibold">{t('nueva.fecha')}</span>
         <input
           type="date"
           className={inputCls}
@@ -181,7 +181,7 @@ function NovedadFormulario({
         />
       </label>
       <label className="block">
-        <span>{t('nueva.texto')}</span>
+        <span className="text-sm font-semibold">{t('nueva.texto')}</span>
         <textarea
           className={inputCls}
           rows={5}
@@ -192,7 +192,7 @@ function NovedadFormulario({
       </label>
       {lotes.length > 1 && (
         <label className="block">
-          <span>{t('nueva.lote')}</span>
+          <span className="text-sm font-semibold">{t('nueva.lote')}</span>
           <select className={inputCls} value={loteId} onChange={(e) => setLoteId(e.target.value)}>
             <option value="">{t('nueva.sinLote')}</option>
             {lotes.map((l) => (
@@ -206,7 +206,9 @@ function NovedadFormulario({
 
       <div className="space-y-2">
         <label className="block">
-          <span>{t('nueva.fotos', { max: MAX_NOVEDAD_FOTOS })}</span>
+          <span className="text-sm font-semibold">
+            {t('nueva.fotos', { max: MAX_NOVEDAD_FOTOS })}
+          </span>
           <input
             type="file"
             accept="image/*"
@@ -226,7 +228,7 @@ function NovedadFormulario({
                 <img src={f.preview} alt="" className="aspect-square w-full rounded object-cover" />
                 <button
                   type="button"
-                  className="absolute right-1 top-1 rounded bg-white/90 px-2"
+                  className="absolute right-1 top-1 rounded bg-superficie/90 px-2"
                   aria-label={t('nueva.quitarFoto', { n: i + 1 })}
                   onClick={() => quitar(f.id)}
                 >
@@ -244,7 +246,7 @@ function NovedadFormulario({
         </p>
       )}
       {error && (
-        <p role="alert" className="text-sm text-red-700">
+        <p role="alert" className="text-sm text-peligro">
           {error}
         </p>
       )}

@@ -16,6 +16,7 @@ import {
 import { ReportarModal } from '@/features/acceso/reportar-modal';
 import { SolicitarModal } from '@/features/acceso/solicitar-modal';
 import { useErrorText } from '@/features/acceso/use-error-text';
+import { btnPrimary, btnSecondary } from '@/features/campo-form/ui';
 import { ApiError } from '@/lib/api';
 import { paths } from '@/lib/routes';
 import { UbicacionMapa } from './ubicacion-mapa';
@@ -143,22 +144,18 @@ export function FichaPublicaPage({ id }: { id: string }) {
   return (
     <main className="mx-auto flex max-w-2xl flex-col gap-4 p-4" data-testid="ficha-publica">
       <header>
-        <h1 className="text-2xl font-semibold">{ficha.name}</h1>
-        <p className="text-sm opacity-70">{[ficha.localidad, zona].filter(Boolean).join(' · ')}</p>
+        <h1 className="text-3xl leading-tight">{ficha.name}</h1>
+        <p className="mt-1 text-tinta-2">{[ficha.localidad, zona].filter(Boolean).join(' · ')}</p>
       </header>
 
       {expiresAt && (
-        <section className="rounded border border-amber-400 bg-amber-50 p-3 text-sm text-neutral-900">
+        <section className="rounded border border-aviso-borde bg-aviso p-3 text-sm text-tinta">
           <p>{ta('extension.aviso', { fecha: new Date(expiresAt).toLocaleDateString('es-AR') })}</p>
           <div className="mt-2 flex gap-2">
-            <button
-              type="button"
-              onClick={() => setModal('solicitar')}
-              className="rounded bg-green-700 px-3 py-2 text-white"
-            >
+            <button type="button" onClick={() => setModal('solicitar')} className={btnPrimary}>
               {ta('extension.pedir')}
             </button>
-            <Link href={paths.campoCompleta(id)} className="rounded border px-3 py-2">
+            <Link href={paths.campoCompleta(id)} className={btnSecondary}>
               {ta('extension.irFicha')}
             </Link>
           </div>
@@ -166,30 +163,35 @@ export function FichaPublicaPage({ id }: { id: string }) {
       )}
 
       <section>
-        <h2 className="mb-1 font-medium">{t('ubicacion')}</h2>
+        <h2 className="mb-2 text-lg">{t('ubicacion')}</h2>
         <UbicacionMapa lat={ficha.ubicacionAprox.lat} lng={ficha.ubicacionAprox.lng} />
-        <p className="mt-1 text-xs opacity-70">{t('ubicacionAviso')}</p>
+        <p className="mt-1 text-xs text-tinta-2">{t('ubicacionAviso')}</p>
       </section>
 
-      <dl className="grid grid-cols-2 gap-2 text-sm">
-        <div>
-          <dt className="opacity-70">{t('superficie')}</dt>
-          <dd>{t('superficieValor', { rango: ficha.superficieRango })}</dd>
+      <dl className="grid grid-cols-2 gap-2">
+        <div className="rounded border-[1.5px] bg-superficie p-3">
+          <dt className="text-sm text-tinta-2">{t('superficie')}</dt>
+          <dd className="font-display text-lg font-bold tabular-nums">
+            {t('superficieValor', { rango: ficha.superficieRango })}
+          </dd>
         </div>
         {ficha.responsableNombre && (
-          <div data-testid="responsable">
+          <div
+            data-testid="responsable"
+            className="rounded border-[1.5px] bg-superficie p-3 font-semibold"
+          >
             <dd>{t('responsable', { nombre: ficha.responsableNombre })}</dd>
           </div>
         )}
       </dl>
 
       {notice && (
-        <p role="status" className="text-sm text-green-800">
+        <p role="status" className="text-sm text-cultivo">
           {notice}
         </p>
       )}
       {error && (
-        <p role="alert" className="text-sm text-red-700">
+        <p role="alert" className="text-sm text-peligro">
           {error}
         </p>
       )}
@@ -200,7 +202,7 @@ export function FichaPublicaPage({ id }: { id: string }) {
           <button
             type="button"
             onClick={() => setModal('solicitar')}
-            className="self-start rounded bg-green-700 px-4 py-2 text-white"
+            className={`${btnPrimary} w-full sm:w-auto sm:self-start`}
           >
             {t('solicitar')}
           </button>
@@ -208,7 +210,10 @@ export function FichaPublicaPage({ id }: { id: string }) {
       )}
 
       {access === 'pending' && (
-        <section className="rounded border p-3 text-sm" data-testid="solicitud-pendiente">
+        <section
+          className="rounded border-[1.5px] bg-superficie p-3 text-sm"
+          data-testid="solicitud-pendiente"
+        >
           <p className="font-medium">{ta('pendiente.estado')}</p>
           <p>{ta('pendiente.detalle')}</p>
           {requestId && (
@@ -216,7 +221,7 @@ export function FichaPublicaPage({ id }: { id: string }) {
               type="button"
               disabled={busy}
               onClick={() => cancelar(requestId)}
-              className="mt-2 rounded border px-3 py-2 disabled:opacity-60"
+              className={`${btnSecondary} mt-2 disabled:opacity-60`}
             >
               {busy ? ta('pendiente.cancelando') : ta('pendiente.cancelar')}
             </button>
@@ -227,7 +232,7 @@ export function FichaPublicaPage({ id }: { id: string }) {
       <button
         type="button"
         onClick={() => setModal('reportar')}
-        className="self-start text-sm underline"
+        className="min-h-11 self-start text-sm text-tinta-2 underline"
       >
         {ta('reporte.boton')}
       </button>

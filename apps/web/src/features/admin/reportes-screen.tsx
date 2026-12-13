@@ -68,7 +68,7 @@ export function ReportesScreen() {
             role="tab"
             aria-selected={status === f}
             onClick={() => setStatus(f)}
-            className={`rounded border px-3 py-1 text-sm ${status === f ? 'bg-green-700 text-white' : ''}`}
+            className={`inline-flex min-h-12 items-center justify-center rounded border-[1.5px] px-4 py-2 text-sm font-semibold ${status === f ? 'border-cultivo bg-cultivo text-white' : 'border-linea-fuerte bg-superficie'}`}
           >
             {t(`reportes.filter.${f}`)}
           </button>
@@ -77,7 +77,7 @@ export function ReportesScreen() {
       {feedback && (
         <p
           role={feedback.kind === 'error' ? 'alert' : 'status'}
-          className={feedback.kind === 'error' ? 'text-red-700' : 'text-green-800'}
+          className={feedback.kind === 'error' ? 'text-peligro' : 'text-cultivo'}
         >
           {feedback.text}
         </p>
@@ -85,7 +85,7 @@ export function ReportesScreen() {
       {state === 'loading' && <p role="status">{t('reportes.loading')}</p>}
       {state === 'error' && <p role="alert">{t('reportes.loadError')}</p>}
       {state === 'ready' && items.length === 0 && (
-        <p className="opacity-70">{t('reportes.empty')}</p>
+        <p className="text-tinta-2">{t('reportes.empty')}</p>
       )}
       <ul className="flex flex-col gap-3">
         {items.map((r) => (
@@ -114,15 +114,15 @@ function ReporteRow({
   const open = r.status === 'abierto';
   const validUser = UUID_RE.test(userId.trim());
   return (
-    <li className="rounded border p-3" data-testid={`reporte-${r.id}`}>
+    <li className="rounded border-[1.5px] bg-superficie p-3" data-testid={`reporte-${r.id}`}>
       <p className="font-medium">
         {t(`reportes.tipo.${r.tipo}`)} ·{' '}
         <Link href={paths.campo(r.campoId)} className="underline">
           {t('reportes.campo', { name: r.campoName })}
         </Link>{' '}
-        {r.campoHidden && <span className="text-sm text-red-700">({t('reportes.hidden')})</span>}
+        {r.campoHidden && <span className="text-sm text-peligro">({t('reportes.hidden')})</span>}
       </p>
-      <p className="text-sm opacity-70">
+      <p className="text-sm text-tinta-2">
         {t('reportes.reportedBy', { nombre: r.reporterNombre })} · {formatDateTime(r.createdAt)}
       </p>
       {r.detalle && <p className="mt-1 text-sm">{r.detalle}</p>}
@@ -135,7 +135,7 @@ function ReporteRow({
               value={nota}
               onChange={(e) => setNota(e.target.value)}
               maxLength={2000}
-              className="rounded border px-2 py-1"
+              className="min-h-12 rounded border-[1.5px] border-linea-fuerte bg-superficie px-3 py-2"
             />
           </label>
           <div className="flex flex-wrap items-end gap-2">
@@ -144,12 +144,12 @@ function ReporteRow({
               <input
                 value={userId}
                 onChange={(e) => setUserId(e.target.value)}
-                className="rounded border px-2 py-1 font-mono text-xs"
+                className="min-h-12 rounded border-[1.5px] border-linea-fuerte bg-superficie px-3 py-2 font-mono text-xs"
               />
             </label>
             <button
               type="button"
-              className="rounded border px-2 py-1 text-sm"
+              className="inline-flex min-h-12 items-center justify-center rounded border-[1.5px] border-linea-fuerte bg-superficie px-4 py-2 font-semibold text-sm"
               onClick={() => setUserId(r.reporterId)}
             >
               {t('reportes.useReporter')}
@@ -157,7 +157,7 @@ function ReporteRow({
             <button
               type="button"
               disabled={!validUser}
-              className="rounded bg-green-700 px-3 py-1 text-white disabled:opacity-50"
+              className="inline-flex min-h-12 items-center justify-center rounded bg-cultivo px-4 py-2 font-semibold text-white disabled:opacity-50"
               onClick={() =>
                 onResolve(r, 'resuelto', nota, {
                   tipo: 'transferir_responsable',
@@ -171,21 +171,21 @@ function ReporteRow({
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
-              className="rounded border border-red-700 px-3 py-1 text-red-700"
+              className="inline-flex min-h-12 items-center justify-center rounded border-[1.5px] border-peligro bg-superficie px-4 py-2 font-semibold text-peligro"
               onClick={() => onResolve(r, 'resuelto', nota, { tipo: 'ocultar_campo' })}
             >
               {t('reportes.hide')}
             </button>
             <button
               type="button"
-              className="rounded border px-3 py-1"
+              className="inline-flex min-h-12 items-center justify-center rounded border-[1.5px] border-linea-fuerte bg-superficie px-4 py-2 font-semibold"
               onClick={() => onResolve(r, 'resuelto', nota)}
             >
               {t('reportes.resolve')}
             </button>
             <button
               type="button"
-              className="rounded border px-3 py-1"
+              className="inline-flex min-h-12 items-center justify-center rounded border-[1.5px] border-linea-fuerte bg-superficie px-4 py-2 font-semibold"
               onClick={() => onResolve(r, 'descartado', nota)}
             >
               {t('reportes.discard')}

@@ -24,7 +24,7 @@ export function OpcionesFields({ state, onChange }: Props) {
           />
           <span>
             <span className="block font-medium">{t('simple')}</span>
-            <span className="block text-sm opacity-70">{t('simpleAyuda')}</span>
+            <span className="block text-sm text-tinta-2">{t('simpleAyuda')}</span>
           </span>
         </label>
         <label className="flex items-start gap-2">
@@ -36,7 +36,7 @@ export function OpcionesFields({ state, onChange }: Props) {
           />
           <span>
             <span className="block font-medium">{t('lotes')}</span>
-            <span className="block text-sm opacity-70">{t('lotesAyuda')}</span>
+            <span className="block text-sm text-tinta-2">{t('lotesAyuda')}</span>
           </span>
         </label>
       </fieldset>
@@ -50,7 +50,7 @@ export function OpcionesFields({ state, onChange }: Props) {
           />
           <span>
             <span className="block">{t('oculto')}</span>
-            <span className="block text-sm opacity-70">{t('ocultoAyuda')}</span>
+            <span className="block text-sm text-tinta-2">{t('ocultoAyuda')}</span>
           </span>
         </label>
       </fieldset>

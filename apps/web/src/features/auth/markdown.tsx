@@ -18,7 +18,7 @@ function inline(text: string, keyPrefix: string): React.ReactNode[] {
       const href = LEGAL_LINKS[m[3] as string] ?? (m[3] as string);
       const safe = /^(\/|https?:|mailto:)/.test(href) ? href : '#';
       out.push(
-        <a key={`${keyPrefix}${i}`} href={safe} className="text-green-800 underline">
+        <a key={`${keyPrefix}${i}`} href={safe} className="text-cultivo underline">
           {m[2]}
         </a>,
       );

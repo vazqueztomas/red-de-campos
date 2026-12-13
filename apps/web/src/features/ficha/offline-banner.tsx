@@ -18,7 +18,7 @@ export function OfflineBanner({ savedAt }: { savedAt: string | null }) {
     <p
       role="status"
       data-testid="banner-sin-conexion"
-      className="rounded border border-amber-400 bg-amber-50 px-3 py-2 text-sm text-amber-900"
+      className="rounded border border-aviso-borde bg-aviso px-3 py-2 text-sm text-aviso-tinta"
     >
       {fecha ? t('sinConexion', { fecha }) : t('sinConexionSinFecha')}
     </p>

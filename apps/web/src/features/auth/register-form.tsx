@@ -103,7 +103,7 @@ export function RegisterForm() {
         </label>
         <select
           id={actId}
-          className="w-full rounded border px-3 py-2"
+          className="w-full min-h-12 rounded border-[1.5px] border-linea-fuerte bg-superficie px-3 py-2"
           value={actividad}
           onChange={(e) => setActividad(e.target.value)}
           aria-invalid={errors.actividad ? true : undefined}
@@ -116,7 +116,7 @@ export function RegisterForm() {
           ))}
         </select>
         {errors.actividad && (
-          <p role="alert" className="text-sm text-red-700">
+          <p role="alert" className="text-sm text-peligro">
             {errors.actividad}
           </p>
         )}
@@ -148,7 +148,7 @@ export function RegisterForm() {
           </label>
         </div>
         {errors.terms && (
-          <p role="alert" className="text-sm text-red-700">
+          <p role="alert" className="text-sm text-peligro">
             {errors.terms}
           </p>
         )}

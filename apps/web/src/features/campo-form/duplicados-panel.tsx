@@ -31,17 +31,19 @@ export function DuplicadosPanel({ duplicates }: Props) {
   return (
     <section className="space-y-4" data-testid="duplicados">
       <h2 className="text-lg font-semibold">{t('titulo')}</h2>
-      <p className="text-sm opacity-80">{t('ayuda')}</p>
+      <p className="text-sm text-tinta-2">{t('ayuda')}</p>
       <ul className="space-y-3">
         {duplicates.map((d) => {
           const state = reports[d.id] ?? 'idle';
           return (
-            <li key={d.id} className="rounded border border-neutral-300 p-3">
+            <li key={d.id} className="rounded border border-linea-fuerte p-3">
               <p className="font-medium">{d.name}</p>
-              <p className="text-sm opacity-80">
+              <p className="text-sm text-tinta-2">
                 {[d.localidad, d.area2?.name, d.area1?.name].filter(Boolean).join(', ')}
               </p>
-              <p className="text-sm opacity-80">{t('superficie', { rango: d.superficieRango })}</p>
+              <p className="text-sm text-tinta-2">
+                {t('superficie', { rango: d.superficieRango })}
+              </p>
               <div className="mt-3 flex flex-wrap gap-3">
                 <Link href={paths.campo(d.id)} className={btnSecondary}>
                   {t('esEste')}
@@ -56,12 +58,12 @@ export function DuplicadosPanel({ duplicates }: Props) {
                 </button>
               </div>
               {state === 'done' && (
-                <p role="status" className="mt-2 text-sm text-green-800">
+                <p role="status" className="mt-2 text-sm text-cultivo">
                   {t('reportado')}
                 </p>
               )}
               {state === 'error' && (
-                <p role="alert" className="mt-2 text-sm text-red-700">
+                <p role="alert" className="mt-2 text-sm text-peligro">
                   {t('errorReporte')}
                 </p>
               )}
