@@ -1,7 +1,7 @@
 import { DEMO_EMAIL_DOMAIN } from '@campos/shared/demo';
 import { like } from 'drizzle-orm';
 import type { LightMyRequestResponse } from 'fastify';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Config } from '../../src/config';
 import { loadConfig } from '../../src/config';
 import { usageEvents, users } from '../../src/db/schema';
@@ -106,11 +106,15 @@ describe('modo demo (habilitado para una cuenta)', () => {
     expect((await me(jar)).email).toBe(TOMAS);
     expect(jar).not.toContain('sid_demo_origin');
 
-    // auditoría: cada entrada y la salida quedan registradas a nombre de la cuenta real
-    const events = await app.db
-      .select({ type: usageEvents.type, userId: usageEvents.userId })
-      .from(usageEvents)
-      .where(like(usageEvents.type, 'demo_%'));
+    // auditoría: cada entrada y la salida quedan registradas a nombre de la cuenta real.
+    // `track` no bloquea la respuesta: se espera a que el último insert llegue a la base.
+    const leerEventos = () =>
+      app.db
+        .select({ type: usageEvents.type, userId: usageEvents.userId })
+        .from(usageEvents)
+        .where(like(usageEvents.type, 'demo_%'));
+    await vi.waitFor(async () => expect(await leerEventos()).toHaveLength(3));
+    const events = await leerEventos();
     expect(events.map((e) => e.type).sort()).toEqual([
       'demo_entrar_muestreador',
       'demo_entrar_responsable',
