@@ -77,6 +77,23 @@ const routes: FastifyPluginAsync = async (app) => {
         d(null, b),
       );
 
+      // El navegador sube desde la web (otro origen): sin CORS el preflight del PUT da 404 y la
+      // subida falla. Solo para orígenes permitidos; en producción el CORS lo pone el bucket.
+      local.addHook('onRequest', async (req, reply) => {
+        const origin = req.headers.origin;
+        if (origin && app.config.ALLOWED_ORIGINS.includes(origin)) {
+          reply.header('Access-Control-Allow-Origin', origin);
+          reply.header('Vary', 'Origin');
+        }
+      });
+      // OPTIONS /v1/uploads/local/* (preflight)
+      local.options('/uploads/local/*', async (_req, reply) => {
+        reply.header('Access-Control-Allow-Methods', 'GET, PUT');
+        reply.header('Access-Control-Allow-Headers', 'Content-Type');
+        reply.header('Access-Control-Max-Age', '600');
+        return reply.status(204).send();
+      });
+
       const Query = z.object({
         exp: z.coerce.number().int(),
         sig: z.string().min(1),

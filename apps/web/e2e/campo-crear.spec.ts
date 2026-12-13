@@ -22,13 +22,16 @@ test('crear un campo y verlo en "Mis campos"', async ({ loginAs }) => {
   await page.getByLabel(/^Superficie/).fill('350');
   await page.getByRole('button', { name: 'Continuar' }).click();
 
-  // Paso 3 (solo si hay parecidos): se sigue con el propio.
+  // Paso 3 (solo si hay parecidos): se sigue con el propio. La búsqueda de parecidos es async
+  // (isVisible no espera), así que se espera a la revisión o directamente al paso de opciones.
   const ninguno = page.getByRole('button', { name: 'No es ninguno, crear el mío' });
-  if (await ninguno.isVisible({ timeout: 2000 }).catch(() => false)) await ninguno.click();
+  const crear = page.getByRole('button', { name: 'Crear campo' });
+  await expect(ninguno.or(crear)).toBeVisible();
+  if (await ninguno.isVisible()) await ninguno.click();
 
-  // Paso 4: opciones y alta.
-  await page.getByRole('button', { name: 'Crear campo' }).click();
-  await expect(page).toHaveURL(/\/campos\/[0-9a-f-]{36}$/);
+  // Paso 4: opciones y alta. Tras crear, la app abre la ficha completa.
+  await crear.click();
+  await expect(page).toHaveURL(/\/campos\/[0-9a-f-]{36}(\/completa)?$/);
 
   // Aparece en "Mis campos" (inicio).
   await page.goto('/');

@@ -12,7 +12,10 @@ async function primerCampoId(page: import('@playwright/test').Page) {
 test('cargar una lluvia y reemplazarla al repetir la fecha', async ({ loginAs }) => {
   const page = await loginAs('responsable');
   const id = await primerCampoId(page);
-  const fecha = '2020-01-15';
+  // Fecha única por corrida: con una fija, la segunda corrida contra la misma base ya encontraba
+  // la lluvia (y el diálogo de reemplazo) en la primera carga.
+  const t = Date.now();
+  const fecha = `2018-${String(1 + (Math.floor(t / 28) % 12)).padStart(2, '0')}-${String(1 + (t % 28)).padStart(2, '0')}`;
 
   for (const mm of ['12', '7']) {
     await page.goto(`/campos/${id}/lluvias/nueva`);
@@ -76,8 +79,11 @@ test('crear un lote marcando un punto y agregarle un cultivo', async ({ loginAs 
   const id = await primerCampoId(page);
   await page.goto(`/campos/${id}/lotes/nuevo`);
   const activar = page.getByRole('button', { name: 'Activar modo lotes' });
-  if (await activar.isVisible({ timeout: 2000 }).catch(() => false)) await activar.click();
-  await page.getByLabel('Nombre del lote').fill(`Lote E2E ${Date.now()}`);
+  const nombre = page.getByLabel('Nombre del lote');
+  // La pantalla carga el campo async (isVisible no espera): se espera a una de las dos vistas.
+  await expect(activar.or(nombre)).toBeVisible();
+  if (await activar.isVisible()) await activar.click();
+  await nombre.fill(`Lote E2E ${Date.now()}`);
   await page.getByLabel('Marcar un punto').check();
   await page.getByTestId('mapa').click({ position: { x: 150, y: 120 } });
   await page.getByRole('button', { name: 'Crear lote' }).click();

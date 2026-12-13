@@ -141,6 +141,41 @@ describe('PUT /v1/uploads/local/*', () => {
     expect(g.body).toBe('hello');
   });
 
+  it('responde el preflight CORS del navegador solo para orígenes permitidos', async () => {
+    const { path } = await signed({ sizeBytes: 5 });
+    const origin = app.config.ALLOWED_ORIGINS[0]!;
+    const pre = await app.inject({
+      method: 'OPTIONS',
+      url: path,
+      headers: {
+        origin,
+        'access-control-request-method': 'PUT',
+        'access-control-request-headers': 'content-type',
+      },
+    });
+    expect(pre.statusCode).toBe(204);
+    expect(pre.headers['access-control-allow-origin']).toBe(origin);
+    expect(pre.headers['access-control-allow-methods']).toContain('PUT');
+    expect(String(pre.headers['access-control-allow-headers']).toLowerCase()).toContain(
+      'content-type',
+    );
+    const r = await inject(app, {
+      method: 'PUT',
+      url: path,
+      payload: Buffer.from('hello'),
+      headers: { 'content-type': 'image/jpeg', origin },
+    });
+    expect(r.statusCode).toBe(200);
+    expect(r.headers['access-control-allow-origin']).toBe(origin);
+
+    const ajeno = await app.inject({
+      method: 'OPTIONS',
+      url: path,
+      headers: { origin: 'https://evil.example', 'access-control-request-method': 'PUT' },
+    });
+    expect(ajeno.headers['access-control-allow-origin']).toBeUndefined();
+  });
+
   it('rechaza un cuerpo mayor al tamaño declarado', async () => {
     const { key, path } = await signed({ sizeBytes: 5 });
     const r = await put(path, Buffer.from('hello world'));
