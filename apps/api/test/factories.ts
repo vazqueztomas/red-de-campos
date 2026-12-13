@@ -1,6 +1,7 @@
 import argon2 from 'argon2';
 import type { FastifyInstance, InjectOptions, LightMyRequestResponse } from 'fastify';
 import { adminAreas, campoMembers, countries, users } from '../src/db/schema';
+import { createSession, SESSION_COOKIE } from '../src/modules/auth/session';
 
 type User = typeof users.$inferSelect;
 
@@ -132,4 +133,10 @@ export async function ensureGeo(app: FastifyInstance) {
     ])
     .onConflictDoNothing();
   return GEO;
+}
+
+/** Crea una sesión directo en la DB y devuelve la cookie lista para `inject({ cookie })`. */
+export async function loginAs(app: FastifyInstance, user: { id: string }): Promise<string> {
+  const { token } = await createSession(app.db, user.id, { now: app.clock.now() });
+  return `${SESSION_COOKIE}=${token}`;
 }

@@ -1,11 +1,13 @@
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import autoload from '@fastify/autoload';
+import cookie from '@fastify/cookie';
 import Fastify from 'fastify';
 import type { Clock } from './clock';
 import type { Config } from './config';
 import type { Db } from './db/client';
 import { registerErrorHandler } from './http/errors';
+import { registerResolveSession } from './modules/auth/session';
 import type { Jobs } from './modules/jobs';
 import type { Mailer } from './modules/mailer';
 import type { Storage } from './modules/storage';
@@ -32,6 +34,8 @@ export async function buildApp(deps: AppDeps) {
   registerErrorHandler(app);
   await app.register(depsPlugin, deps);
   await app.register(csrfPlugin);
+  await app.register(cookie);
+  registerResolveSession(app);
 
   // Cada módulo expone `routes.ts`; se registran solos bajo /v1 (no se edita app.ts).
   await app.register(autoload, {
