@@ -1,3 +1,7 @@
+# Stack local completo que replica producción (tarea 0.5). Uso: `pnpm stack:up`.
+# `docker compose up -d db` sigue sirviendo para desarrollo con `pnpm dev`.
+name: red-de-campos
+
 services:
   db:
     image: postgis/postgis:16-3.4
@@ -16,5 +20,102 @@ services:
       timeout: 3s
       retries: 10
 
+  # Storage S3 local: el mismo driver que R2 en prod (cambia solo el endpoint y las credenciales).
+  minio:
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    ports:
+      - "9000:9000" # API S3 (las URLs firmadas apuntan a localhost:9000)
+      - "9001:9001" # consola web
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-campos-minio}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-campos-minio-secret}
+      MINIO_API_CORS_ALLOW_ORIGIN: ${WEB_ORIGIN:-http://localhost:3000}
+    volumes:
+      - miniodata:/data
+
+  # Crea el bucket (privado) y termina. La API espera a que termine bien.
+  minio-init:
+    image: minio/mc:latest
+    depends_on:
+      - minio
+    restart: "no"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-campos-minio}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-campos-minio-secret}
+      BUCKET: ${R2_BUCKET:-campos}
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        set -e
+        until mc alias set local http://minio:9000 "$$MINIO_ROOT_USER" "$$MINIO_ROOT_PASSWORD" >/dev/null 2>&1; do
+          echo "esperando a minio..."; sleep 1
+        done
+        mc mb --ignore-existing "local/$$BUCKET"
+        mc anonymous set none "local/$$BUCKET"
+        echo "bucket $$BUCKET listo"
+
+  # Bandeja de email local (SMTP en 1025, web en 8025).
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "8025:8025"
+      - "1025:1025"
+    environment:
+      MP_MAX_MESSAGES: 500
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+      minio-init:
+        condition: service_completed_successfully
+      mailpit:
+        condition: service_started
+    ports:
+      - "3001:3001"
+    environment:
+      NODE_ENV: production
+      PORT: 3001
+      DATABASE_URL: postgres://campos:campos@db:5432/campos
+      WEB_ORIGIN: ${WEB_ORIGIN:-http://localhost:3000}
+      ALLOWED_ORIGINS: ${WEB_ORIGIN:-http://localhost:3000}
+      API_ORIGIN: ${API_ORIGIN:-http://localhost:3001}
+      TERMS_VERSION: ${TERMS_VERSION:-2026-12}
+      # Email: SMTP hacia Mailpit (en prod: MAIL_DRIVER=resend)
+      MAIL_DRIVER: smtp
+      SMTP_HOST: mailpit
+      SMTP_PORT: 1025
+      MAIL_FROM: "Red de Campos <avisos@campos.local>"
+      # Archivos: el driver R2 apuntando a MinIO (en prod: sin R2_ENDPOINT ni R2_PUBLIC_ENDPOINT)
+      STORAGE_DRIVER: r2
+      R2_ACCOUNT_ID: local
+      R2_ACCESS_KEY_ID: ${MINIO_ROOT_USER:-campos-minio}
+      R2_SECRET_ACCESS_KEY: ${MINIO_ROOT_PASSWORD:-campos-minio-secret}
+      R2_BUCKET: ${R2_BUCKET:-campos}
+      R2_ENDPOINT: http://minio:9000
+      R2_PUBLIC_ENDPOINT: ${R2_PUBLIC_ENDPOINT:-http://localhost:9000}
+      R2_FORCE_PATH_STYLE: "true"
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        API_URL: http://api:3001
+        NEXT_PUBLIC_API_BASE: /api
+        NEXT_PUBLIC_MAP_TILES_URL: ${NEXT_PUBLIC_MAP_TILES_URL:-}
+        NEXT_PUBLIC_MAP_TILES_ATTRIBUTION: ${NEXT_PUBLIC_MAP_TILES_ATTRIBUTION:-}
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "3000:3000"
+
 volumes:
   dbdata:
+  miniodata:

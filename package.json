@@ -16,7 +16,12 @@
     "db:generate": "pnpm --filter api db:generate",
     "db:migrate": "pnpm --filter api db:migrate",
     "db:seed": "pnpm --filter api db:seed",
-    "db:reset": "pnpm --filter api db:reset"
+    "db:reset": "pnpm --filter api db:reset",
+    "stack:up": "sh scripts/stack-up.sh",
+    "stack:down": "sh scripts/stack-down.sh",
+    "stack:reset": "sh scripts/stack-reset.sh",
+    "stack:logs": "sh scripts/stack-logs.sh",
+    "stack:smoke": "node scripts/stack-smoke.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.0.0",

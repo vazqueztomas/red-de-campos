@@ -23,8 +23,31 @@ Documentos de referencia: diseño `2026-12-13-red-de-campos-design.md` y plan `p
 - Arranque: `docker compose up -d db && pnpm db:migrate && pnpm db:seed && pnpm dev`
 - Puertos: API `3001`, web `3000`, DB `5432`.
 - Seed: `pnpm db:seed` crea 3 usuarios de prueba (responsable, muestreador y admin; credenciales en `apps/api/src/db/seed.ts`) y 5 campos en Buenos Aires con lluvias y análisis. (El seed llega en la tarea 7.3; hoy `db:seed` es un placeholder.)
-- Servicios sandbox: mailer en modo `console` (los emails se escriben en `apps/api/.mail-outbox/`); storage en modo `local` (`apps/api/.uploads/`).
+- Para probar de punta a punta como en prod, usar el stack completo (sección siguiente). Servicios sandbox del modo `pnpm dev`: mailer en modo `console` (los emails se escriben en `apps/api/.mail-outbox/`); storage en modo `local` (`apps/api/.uploads/`).
 - No ejecutar: envío real de emails (`MAIL_DRIVER=resend`), subidas a R2 real, comandos contra la `DATABASE_URL` de producción, `pnpm db:reset` fuera de local.
+
+## Stack local completo (`pnpm stack:up`)
+
+Levanta con un comando todo lo que corre en prod, más equivalentes locales de los servicios externos: `db` (PostGIS 16), `api` (`apps/api/Dockerfile`, migra y siembra países/áreas al arrancar, luego `pnpm db:seed`), `web` (`apps/web/Dockerfile`, build de producción con `next start`, no `next dev`), `minio` (+ `minio-init`, crea el bucket) y `mailpit`. Requiere Docker en marcha.
+
+- `pnpm stack:up` · `pnpm stack:down` · `pnpm stack:reset` (borra volúmenes; solo local) · `pnpm stack:logs [servicio]` · `pnpm stack:smoke` (health, web + rewrite, registro, email en Mailpit, verificación, campo, búsqueda, subida firmada a MinIO).
+- URLs: web `http://localhost:3000`, API `http://localhost:3001`, Mailpit `http://localhost:8025`, consola MinIO `http://localhost:9001`, S3 `http://localhost:9000`. Variables opcionales: `.env.local.example` (copiar a `.env.local`).
+- El rewrite `/api/*` de la web se resuelve en el BUILD (`API_URL`, build arg del Dockerfile web, `http://api:3001` en el compose). Cambiarlo exige `docker compose build web`.
+- Playwright apunta a `http://localhost:3000` del stack (`E2E_NO_WEBSERVER=1 pnpm --filter web test:e2e`).
+- Nota: el stack nunca se pudo ejecutar en el entorno de desarrollo remoto (sin daemon de Docker); se verifica en la máquina de Tomas o en CI.
+
+### Paridad con producción
+
+| Aspecto         | Igual a prod                                                                                     | Cambia en el stack local                                                                                                                                                                     |
+| --------------- | ------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| API             | Mismo Dockerfile (`apps/api/Dockerfile`), `NODE_ENV=production`, migra al arrancar, pg-boss real | Hostnames de la red de Docker; sin balanceador                                                                                                                                               |
+| Web             | Build de producción (`next build` + `next start`), service worker y modo offline reales          | `API_URL=http://api:3001` en vez del dominio de prod                                                                                                                                         |
+| Base de datos   | PostGIS 16-3.4, mismas migraciones, mismo esquema                                                | Credenciales `campos/campos`, volumen local, puerto 5432 expuesto                                                                                                                            |
+| Jobs            | pg-boss sobre el mismo Postgres                                                                  | -                                                                                                                                                                                            |
+| Email           | Mismas plantillas, mismos jobs `send_email` y reintentos                                         | Driver `smtp` (nodemailer) hacia Mailpit en vez de Resend; sin SPF/DKIM, nada sale a internet                                                                                                |
+| Archivos        | Mismo driver R2/S3, URLs firmadas con Content-Type/Length fijados, bucket privado                | `R2_ENDPOINT=http://minio:9000`, `R2_FORCE_PATH_STYLE=true` y `R2_PUBLIC_ENDPOINT=http://localhost:9000` (host con el que se firma para el navegador); credenciales de MinIO; sin CORS de R2 |
+| Dominio / HTTPS | Mismo `WEB_ORIGIN`/CSRF/allowlist de orígenes                                                    | `http://localhost`, sin TLS (la cookie `Secure` funciona en `localhost` en Chrome/Firefox; Safari puede rechazarla) y sin CDN                                                                |
+| Mapas           | Mismo componente `<Mapa>` y proveedor configurable por env                                       | Teselas de OpenStreetMap por defecto o `NEXT_PUBLIC_MAP_TILES_URL`; sin clave de producción                                                                                                  |
 
 ## Cómo correr los tests
 
