@@ -1,0 +1,25 @@
+{
+  "appName": "Red de Campos",
+  "loading": "Cargando…",
+  "pending": "Pantalla pendiente",
+  "pendingBody": "Esta pantalla se implementa en la tarea {task} del plan.",
+  "forbidden": "No tenés permiso para ver esta pantalla.",
+  "retry": "Reintentar",
+  "nav": {
+    "home": "Inicio",
+    "search": "Buscar",
+    "notifications": "Avisos",
+    "login": "Ingresar"
+  },
+  "errors": {
+    "network_error": "No se pudo conectar con el servidor.",
+    "unknown_error": "Algo salió mal. Probá de nuevo."
+  },
+  "map": {
+    "label": "Mapa"
+  },
+  "offline": {
+    "title": "Sin conexión",
+    "body": "No hay internet y esta pantalla no está guardada en el dispositivo. Volvé a intentar cuando tengas conexión."
+  }
+}

@@ -1,7 +1,5 @@
-export default function Home() {
-  return (
-    <main className="p-8">
-      <h1 className="text-2xl font-semibold">Red de Campos</h1>
-    </main>
-  );
+import { PendingPage } from '@/components/pending-page';
+
+export default function Page() {
+  return <PendingPage route="home" />;
 }
