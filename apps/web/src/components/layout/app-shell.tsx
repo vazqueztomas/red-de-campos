@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { LogoSimbolo } from '@/components/brand/logo';
 import { useAuth } from '@/features/auth/auth-provider';
@@ -14,6 +15,9 @@ import { paths } from '@/lib/routes';
 export function AppShell({ children }: { children: React.ReactNode }) {
   const t = useTranslations('common');
   const { status, clear } = useAuth();
+  const pathname = usePathname();
+  // En `/` sin sesión la landing trae su propio encabezado.
+  const landing = pathname === paths.home() && status !== 'authenticated';
   const logout = async () => {
     try {
       await api('/auth/logout', { method: 'POST' });
@@ -26,25 +30,27 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   };
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="flex items-center justify-between gap-3 bg-tinta px-4 py-2 text-fondo">
-        <Link
-          href={paths.home()}
-          className="flex min-h-11 items-center gap-2 font-display text-lg font-extrabold tracking-tight"
-        >
-          <LogoSimbolo className="size-7 shrink-0 text-paja" />
-          {t('appName')}
-        </Link>
-        <nav className="flex items-center gap-1 text-sm font-semibold [&>a]:flex [&>a]:min-h-11 [&>a]:items-center [&>a]:px-2 [&>button]:min-h-11 [&>button]:px-2">
-          <Link href={paths.buscar()}>{t('nav.search')}</Link>
-          <NotificationBell />
-          {status === 'authenticated' && (
-            <button type="button" onClick={() => void logout()} data-testid="logout">
-              {t('nav.logout')}
-            </button>
-          )}
-          {status === 'anonymous' && <Link href={paths.login()}>{t('nav.login')}</Link>}
-        </nav>
-      </header>
+      {!landing && (
+        <header className="flex items-center justify-between gap-3 bg-tinta px-4 py-2 text-fondo">
+          <Link
+            href={paths.home()}
+            className="flex min-h-11 items-center gap-2 font-display text-lg font-extrabold tracking-tight"
+          >
+            <LogoSimbolo className="size-7 shrink-0 text-paja" />
+            {t('appName')}
+          </Link>
+          <nav className="flex items-center gap-1 text-sm font-semibold [&>a]:flex [&>a]:min-h-11 [&>a]:items-center [&>a]:px-2 [&>button]:min-h-11 [&>button]:px-2">
+            <Link href={paths.buscar()}>{t('nav.search')}</Link>
+            <NotificationBell />
+            {status === 'authenticated' && (
+              <button type="button" onClick={() => void logout()} data-testid="logout">
+                {t('nav.logout')}
+              </button>
+            )}
+            {status === 'anonymous' && <Link href={paths.login()}>{t('nav.login')}</Link>}
+          </nav>
+        </header>
+      )}
       <EmailVerificationBanner />
       <OutboxIndicator />
       <div className="flex-1">{children}</div>

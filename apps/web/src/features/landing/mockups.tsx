@@ -1,0 +1,321 @@
+/**
+ * Pantallas de muestra de la landing: maquetas livianas en HTML/CSS con datos de ejemplo,
+ * dibujadas con los mismos tokens del estilo "Lote" que usa la app. No cargan imágenes.
+ * Cada maqueta es una imagen para lectores de pantalla (role="img" + aria-label).
+ */
+
+function Screen({
+  label,
+  title,
+  children,
+  className = '',
+}: {
+  label: string;
+  title: string;
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <div
+      role="img"
+      aria-label={label}
+      className={`mx-auto w-full max-w-[22rem] overflow-hidden rounded-[1.75rem] border-[6px] border-tinta bg-fondo shadow-[0_24px_48px_-24px_rgba(26,43,30,0.45)] ${className}`}
+    >
+      <div className="flex items-center justify-between bg-tinta px-4 py-2 text-xs font-semibold text-fondo">
+        <span className="font-display text-sm font-extrabold">{title}</span>
+        <span className="flex gap-1" aria-hidden="true">
+          <span className="size-1.5 rounded-full bg-paja" />
+          <span className="size-1.5 rounded-full bg-fondo/60" />
+          <span className="size-1.5 rounded-full bg-fondo/60" />
+        </span>
+      </div>
+      <div className="p-3 text-left text-sm">{children}</div>
+    </div>
+  );
+}
+
+const card = 'rounded-[0.625rem] border-[1.5px] border-linea bg-superficie p-3';
+
+/** Lluvias por mes de la campaña de ejemplo (mm). */
+const MESES = [
+  ['jul', 18],
+  ['ago', 32],
+  ['sep', 54],
+  ['oct', 96],
+  ['nov', 118],
+  ['dic', 74],
+] as const;
+
+export function MockFicha() {
+  const max = 120;
+  return (
+    <Screen
+      title="La Esperanza"
+      label="Ejemplo de ficha completa de un campo sin señal: banner de datos guardados, 392 milímetros acumulados en la campaña y lluvias por mes."
+    >
+      <p className="rounded-md bg-aviso px-2 py-1 text-xs font-bold text-aviso-tinta">
+        Sin conexión · datos al 12/12 18:40
+      </p>
+      <div className="mt-2 flex gap-3 border-b-[1.5px] border-linea text-xs font-semibold text-tinta-2">
+        <span className="border-b-2 border-cultivo pb-1 text-tinta">Lluvias</span>
+        <span>Lotes</span>
+        <span>Suelo</span>
+        <span>Novedades</span>
+      </div>
+      <div className={`${card} mt-3`}>
+        <p className="text-xs text-tinta-2">Campaña 2026/27 · Pluviómetro Casa</p>
+        <p className="font-display text-3xl font-extrabold text-lluvia">
+          392 <span className="text-base">mm</span>
+        </p>
+        <div className="mt-2 flex h-24 items-end gap-2 border-b border-linea-fuerte">
+          {MESES.map(([mes, mm]) => (
+            <div key={mes} className="flex flex-1 flex-col items-center justify-end gap-1">
+              <span className="text-[0.6rem] text-tinta-2">{mes === 'nov' ? mm : ''}</span>
+              <span
+                className="w-full max-w-5 rounded-t bg-lluvia"
+                style={{ height: `${(mm / max) * 72}px` }}
+              />
+            </div>
+          ))}
+        </div>
+        <div className="mt-1 flex gap-2 text-[0.6rem] text-tinta-2">
+          {MESES.map(([mes]) => (
+            <span key={mes} className="flex-1 text-center">
+              {mes}
+            </span>
+          ))}
+        </div>
+      </div>
+      <ul className="mt-3 flex flex-col gap-1.5">
+        {[
+          ['11/12', '22 mm', 'Casa'],
+          ['04/12', '8 mm', 'Bajo'],
+          ['28/11', '41 mm', 'Casa'],
+        ].map(([f, mm, p]) => (
+          <li key={f} className={`${card} flex items-center justify-between py-2`}>
+            <span className="text-tinta-2">{f}</span>
+            <span className="text-xs text-tinta-2">{p}</span>
+            <span className="font-bold text-lluvia">{mm}</span>
+          </li>
+        ))}
+      </ul>
+    </Screen>
+  );
+}
+
+export function MockBuscar() {
+  return (
+    <Screen
+      title="Buscar"
+      label="Ejemplo de búsqueda: un mapa con zonas aproximadas y resultados con distancia redondeada y superficie en rangos."
+    >
+      <div className="rounded-[0.625rem] border-[1.5px] border-linea-fuerte bg-superficie px-3 py-2 text-tinta-2">
+        Pergamino
+      </div>
+      <div className="relative mt-3 h-28 overflow-hidden rounded-[0.625rem] border-[1.5px] border-linea bg-cultivo-suave">
+        <div className="absolute inset-0 bg-[linear-gradient(115deg,transparent_46%,rgba(122,78,42,0.18)_47%,rgba(122,78,42,0.18)_49%,transparent_50%),linear-gradient(20deg,transparent_60%,rgba(29,90,158,0.18)_61%,rgba(29,90,158,0.18)_63%,transparent_64%)]" />
+        <span className="absolute top-4 left-8 size-14 rounded-full border-2 border-cultivo bg-cultivo/15" />
+        <span className="absolute top-10 left-36 size-12 rounded-full border-2 border-cultivo bg-cultivo/15" />
+        <span className="absolute top-2 right-6 size-10 rounded-full border-2 border-cultivo bg-cultivo/15" />
+      </div>
+      <ul className="mt-3 flex flex-col gap-2">
+        {[
+          ['La Esperanza', 'Pergamino, Buenos Aires', 'a ~10 km', '500–1000 ha'],
+          ['El Ombú', 'Junín, Buenos Aires', 'a ~55 km', '100–500 ha'],
+        ].map(([n, l, d, s]) => (
+          <li key={n} className={card}>
+            <span className="block font-bold">{n}</span>
+            <span className="block text-xs text-tinta-2">{l}</span>
+            <span className="mt-1 flex gap-2 text-xs">
+              <span className="rounded-md bg-fondo px-2 py-0.5">{d}</span>
+              <span className="rounded-md bg-fondo px-2 py-0.5">{s}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </Screen>
+  );
+}
+
+export function MockSolicitud() {
+  return (
+    <Screen
+      title="Accesos"
+      label="Ejemplo de la pantalla de accesos: una solicitud pendiente de un muestreador con los botones aprobar 30 días, sin vencimiento o rechazar, y la lista de miembros con su rol."
+    >
+      <p className="text-xs font-bold tracking-wide text-tinta-2 uppercase">Solicitudes</p>
+      <div className={`${card} mt-1.5`}>
+        <p className="font-bold">Martina Gómez · Muestreadora</p>
+        <p className="mt-1 text-tinta-2">
+          “Hola, mañana muestreo los lotes 3 y 4 para el análisis.”
+        </p>
+        <div className="mt-2 flex flex-wrap gap-1.5 text-xs font-semibold">
+          <span className="rounded-md bg-cultivo px-2.5 py-1.5 text-white">Aprobar 30 días</span>
+          <span className="rounded-md border-[1.5px] border-linea-fuerte px-2.5 py-1.5">
+            Sin vencimiento
+          </span>
+          <span className="rounded-md px-2.5 py-1.5 text-peligro">Rechazar</span>
+        </div>
+      </div>
+      <p className="mt-3 text-xs font-bold tracking-wide text-tinta-2 uppercase">Miembros</p>
+      <ul className="mt-1.5 flex flex-col gap-1.5">
+        {[
+          ['Vos', 'Responsable', null],
+          ['Ignacio Ruiz', 'Editor', null],
+          ['Laura Sosa', 'Lector', 'vence en 3 días'],
+        ].map(([n, r, v]) => (
+          <li key={n} className={`${card} flex items-center justify-between gap-2 py-2`}>
+            <span className="font-semibold">{n}</span>
+            <span className="flex items-center gap-1.5 text-xs">
+              {r}
+              {v && (
+                <span className="rounded-md bg-aviso px-1.5 py-0.5 font-bold text-aviso-tinta">
+                  {v}
+                </span>
+              )}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </Screen>
+  );
+}
+
+export function MockLluvia() {
+  return (
+    <Screen
+      title="Cargar lluvia"
+      label="Ejemplo del formulario de lluvia: fecha de hoy, 22 milímetros, pluviómetro Casa y el aviso de que se envía al volver la señal."
+    >
+      <div className="flex flex-col gap-2">
+        <div className="text-xs font-semibold text-tinta-2">
+          Fecha
+          <span className={`${card} mt-1 block py-2 text-sm text-tinta`}>Hoy, 13/12</span>
+        </div>
+        <div className="text-xs font-semibold text-tinta-2">
+          Milímetros
+          <span
+            className={`${card} mt-1 block py-2 font-display text-3xl font-extrabold text-lluvia`}
+          >
+            22
+          </span>
+        </div>
+        <div className="text-xs font-semibold text-tinta-2">
+          Pluviómetro
+          <span className={`${card} mt-1 block py-2 text-sm text-tinta`}>Casa</span>
+        </div>
+        <span className="mt-1 rounded-[0.625rem] bg-cultivo py-2.5 text-center font-bold text-white">
+          Guardar
+        </span>
+        <p className="rounded-md bg-aviso px-2 py-1.5 text-xs font-bold text-aviso-tinta">
+          Sin señal: 2 lluvias esperando. Se envían solas cuando vuelva la conexión.
+        </p>
+      </div>
+    </Screen>
+  );
+}
+
+export function MockLotes() {
+  return (
+    <div
+      role="img"
+      aria-label="Ejemplo de lotes dibujados sobre el mapa con su cultivo de la campaña."
+      className={`${card} w-full`}
+    >
+      <svg viewBox="0 0 200 90" className="h-24 w-full" aria-hidden="true">
+        <rect width="200" height="90" rx="8" fill="var(--color-cultivo-suave)" />
+        <path
+          d="M12 12 L92 8 L98 52 L16 60 Z"
+          fill="var(--color-cultivo)"
+          fillOpacity=".2"
+          stroke="var(--color-cultivo)"
+          strokeWidth="2"
+        />
+        <path
+          d="M104 10 L186 14 L182 78 L108 70 Z"
+          fill="var(--color-paja)"
+          fillOpacity=".45"
+          stroke="var(--color-tierra)"
+          strokeWidth="2"
+        />
+        <path
+          d="M18 66 L98 58 L102 82 L20 84 Z"
+          fill="var(--color-cultivo)"
+          fillOpacity=".35"
+          stroke="var(--color-cultivo)"
+          strokeWidth="2"
+        />
+      </svg>
+      <ul className="mt-2 flex flex-col gap-1 text-xs">
+        <li className="flex justify-between">
+          <span className="font-semibold">Lote 1 · 82 ha</span>
+          <span className="text-tinta-2">Soja 1ª</span>
+        </li>
+        <li className="flex justify-between">
+          <span className="font-semibold">Lote 2 · 120 ha</span>
+          <span className="text-tinta-2">Maíz tardío</span>
+        </li>
+      </ul>
+    </div>
+  );
+}
+
+export function MockSuelo() {
+  return (
+    <div
+      role="img"
+      aria-label="Ejemplo de análisis de suelo de 0 a 20 centímetros con pH, materia orgánica, fósforo y nitratos, y el PDF del laboratorio."
+      className={`${card} w-full`}
+    >
+      <p className="text-xs text-tinta-2">Lote 1 · 0–20 cm · 03/09</p>
+      <dl className="mt-2 grid grid-cols-4 gap-1 text-center">
+        {[
+          ['pH', '6,1'],
+          ['MO', '3,2 %'],
+          ['P', '14 ppm'],
+          ['N-NO₃', '18 ppm'],
+        ].map(([k, v]) => (
+          <div key={k} className="rounded-md bg-fondo px-1 py-1.5">
+            <dt className="text-[0.65rem] text-tinta-2">{k}</dt>
+            <dd className="text-xs font-bold">{v}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="mt-2 inline-flex rounded-md border-[1.5px] border-linea-fuerte px-2 py-1 text-xs font-semibold">
+        PDF del laboratorio
+      </p>
+    </div>
+  );
+}
+
+export function MockAviso() {
+  return (
+    <div
+      role="img"
+      aria-label="Ejemplo de aviso: tu acceso a El Ombú vence en 3 días."
+      className={`${card} w-full`}
+    >
+      <p className="text-xs font-bold text-aviso-tinta">Aviso</p>
+      <p className="mt-1 font-semibold">Tu acceso a El Ombú vence en 3 días.</p>
+      <p className="mt-1 text-xs font-semibold text-cultivo underline">Pedí una extensión</p>
+    </div>
+  );
+}
+
+export function MockNovedad() {
+  return (
+    <div
+      role="img"
+      aria-label="Ejemplo de novedad con foto: el camino del fondo está cortado por agua."
+      className={`${card} w-full`}
+    >
+      <div className="flex gap-2">
+        <span className="h-14 w-16 shrink-0 rounded-md bg-[linear-gradient(160deg,var(--color-cultivo-suave),var(--color-paja))]" />
+        <div>
+          <p className="text-xs text-tinta-2">Martina · Lote 3 · hoy</p>
+          <p className="mt-0.5 text-sm font-semibold">El camino del fondo está cortado por agua.</p>
+        </div>
+      </div>
+    </div>
+  );
+}
