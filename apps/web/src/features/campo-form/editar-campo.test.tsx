@@ -75,7 +75,7 @@ describe('<EditarCampo>', () => {
     fireEvent.change(nombre, { target: { value: 'La Esperanza II' } });
     fireEvent.click(screen.getByLabelText(/Ocultar el campo en la búsqueda/));
     fireEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }));
-    await waitFor(() => expect(push).toHaveBeenCalledWith('/campos/c1'));
+    await waitFor(() => expect(push).toHaveBeenCalledWith('/campos/c1/completa'));
     const call = apiMock.mock.calls.find((c) => c[1]?.method === 'PATCH')!;
     expect(call[1].body).toEqual({ name: 'La Esperanza II', hidden: true });
   });

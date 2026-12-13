@@ -72,7 +72,7 @@ export function EditarCampo({ id }: { id: string }) {
     return (
       <main className="space-y-3 p-6" data-testid="editar-prohibido">
         <p role="alert">{t('editar.soloResponsable')}</p>
-        <Link href={paths.campo(id)} className="underline">
+        <Link href={paths.campoCompleta(id)} className="underline">
           {t('editar.volver')}
         </Link>
       </main>
@@ -95,14 +95,14 @@ export function EditarCampo({ id }: { id: string }) {
     if (Object.keys(e).length > 0) return;
     const body = buildUpdateInput(original, state);
     if (Object.keys(body).length === 0) {
-      router.push(paths.campo(id));
+      router.push(paths.campoCompleta(id));
       return;
     }
     setBusy(true);
     setSubmitError(null);
     try {
       await api<FullCampo>(`/campos/${id}`, { method: 'PATCH', body });
-      router.push(paths.campo(id));
+      router.push(paths.campoCompleta(id));
     } catch (err) {
       setSubmitError(
         err instanceof ApiError && err.status === 403 ? 'soloResponsable' : errorKey(err),
@@ -131,7 +131,7 @@ export function EditarCampo({ id }: { id: string }) {
         </p>
       )}
       <div className="flex justify-between gap-3">
-        <Link href={paths.campo(id)} className={btnSecondary}>
+        <Link href={paths.campoCompleta(id)} className={btnSecondary}>
           {t('cancelar')}
         </Link>
         <button type="button" className={btnPrimary} onClick={() => void submit()} disabled={busy}>

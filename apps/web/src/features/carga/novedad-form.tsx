@@ -159,7 +159,7 @@ function NovedadFormulario({
           <button type="button" className={btnPrimary} onClick={reset}>
             {t('nueva.cargarOtra')}
           </button>
-          <Link href={paths.campo(campoId)} className={btnSecondary}>
+          <Link href={paths.campoCompleta(campoId)} className={btnSecondary}>
             {tc('volver')}
           </Link>
         </div>

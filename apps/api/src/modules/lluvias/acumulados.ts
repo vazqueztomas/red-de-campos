@@ -201,7 +201,9 @@ export async function getAcumuladosCampanaPorPluviometro(
   const sm = await getCampaignStartMonth(db, campoId);
   const meses = mesesDeCampana(parseCampana(campana, sm), sm);
   const rows = await leerFilas(db, campoId, campana, meses);
-  const ids = new Set<string | null>([null, ...rows.map((r) => r.pluviometroId)]);
+  // La serie "sin pluviómetro" solo aparece si tiene filas (o si es la única serie).
+  const ids = new Set<string | null>(rows.map((r) => r.pluviometroId));
+  if (ids.size === 0) ids.add(null);
   return [...ids].map((id) => armar(rows, campana, id, meses));
 }
 

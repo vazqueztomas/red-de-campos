@@ -81,7 +81,7 @@ export function CargaGate({
     return (
       <main className="space-y-3 p-6" data-testid={`${testId}-prohibido`}>
         <p role="alert">{t('soloEscritura')}</p>
-        <Link href={paths.campo(campoId)} className="underline">
+        <Link href={paths.campoCompleta(campoId)} className="underline">
           {t('volver')}
         </Link>
       </main>

@@ -164,6 +164,7 @@
       "actual": "Actual ({campana})",
       "anterior": "Anterior ({campana})",
       "cargar": "Cargar lluvia",
+      "pluviometro": "Pluviómetro",
       "serieCampo": "Campo (sin pluviómetro)",
       "seriePluviometro": "Pluviómetro {n}",
       "totalSerie": "{serie}: {mm} mm",

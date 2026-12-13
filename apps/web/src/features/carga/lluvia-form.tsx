@@ -132,7 +132,7 @@ function LluviaFormulario({ campoId }: { campoId: string }) {
           <button type="button" className={btnPrimary} onClick={cargarOtra}>
             {t('nueva.cargarOtra')}
           </button>
-          <Link href={paths.campo(campoId)} className={btnSecondary}>
+          <Link href={paths.campoCompleta(campoId)} className={btnSecondary}>
             {t('nueva.volver')}
           </Link>
         </div>
@@ -151,7 +151,7 @@ function LluviaFormulario({ campoId }: { campoId: string }) {
           <button type="button" className={btnPrimary} onClick={cargarOtra}>
             {t('nueva.cargarOtra')}
           </button>
-          <Link href={paths.campo(campoId)} className={btnSecondary}>
+          <Link href={paths.campoCompleta(campoId)} className={btnSecondary}>
             {t('nueva.volver')}
           </Link>
         </div>
