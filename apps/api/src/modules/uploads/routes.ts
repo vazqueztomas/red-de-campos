@@ -49,17 +49,22 @@ const routes: FastifyPluginAsync = async (app) => {
 
     const ext = UPLOAD_CONTENT_TYPES[input.contentType as keyof typeof UPLOAD_CONTENT_TYPES];
     const key = `campos/${input.campoId}/${input.kind}/${randomUUID()}.${ext}`;
-    const uploadUrl = await app.storage.getSignedUrl(key, {
-      method: 'PUT',
+    const signOpts = {
       expiresInSec: UPLOAD_TTL_SEC,
       contentType: input.contentType,
       sizeBytes: input.sizeBytes,
-    });
+    };
+    const signed = app.storage.signUpload
+      ? await app.storage.signUpload(key, signOpts)
+      : {
+          url: await app.storage.getSignedUrl(key, { method: 'PUT', ...signOpts }),
+          headers: { 'Content-Type': input.contentType },
+        };
     return {
       key,
-      uploadUrl,
+      uploadUrl: signed.url,
       method: 'PUT' as const,
-      headers: { 'Content-Type': input.contentType },
+      headers: signed.headers,
       expiresAt: new Date(app.clock.now().getTime() + UPLOAD_TTL_SEC * 1000).toISOString(),
     };
   });

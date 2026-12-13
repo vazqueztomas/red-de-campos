@@ -29,22 +29,24 @@ describe('loadConfig en producción', () => {
     R2_SECRET_ACCESS_KEY: 'c',
     R2_BUCKET: 'd',
   };
+  const blob = { STORAGE_DRIVER: 'blob', BLOB_STORE_ID: 'store_x' };
   const prod = { DATABASE_URL: 'postgres://u:p@h/d', NODE_ENV: 'production' };
   const resend = { MAIL_DRIVER: 'resend', RESEND_API_KEY: 're_x', MAIL_FROM: 'a@b.com' };
 
-  it('exige STORAGE_DRIVER=r2 (el default local no vale)', () => {
-    expect(() => loadConfig({ ...prod, ...resend })).toThrow(/STORAGE_DRIVER debe ser r2/);
-    expect(() => loadConfig({ ...prod, ...resend, STORAGE_DRIVER: 'local' })).toThrow(/r2/);
+  it('exige STORAGE_DRIVER=blob (el default local no vale, R2 real tampoco)', () => {
+    expect(() => loadConfig({ ...prod, ...resend })).toThrow(/STORAGE_DRIVER debe ser blob/);
+    expect(() => loadConfig({ ...prod, ...resend, STORAGE_DRIVER: 'local' })).toThrow(/blob/);
+    expect(() => loadConfig({ ...prod, ...resend, ...r2 })).toThrow(/blob/);
   });
 
   it('rechaza MAIL_DRIVER=console (también por default)', () => {
-    expect(() => loadConfig({ ...prod, ...r2 })).toThrow(/MAIL_DRIVER no puede ser console/);
-    expect(() => loadConfig({ ...prod, ...r2, MAIL_DRIVER: 'console' })).toThrow(/console/);
+    expect(() => loadConfig({ ...prod, ...blob })).toThrow(/MAIL_DRIVER no puede ser console/);
+    expect(() => loadConfig({ ...prod, ...blob, MAIL_DRIVER: 'console' })).toThrow(/console/);
   });
 
-  it('acepta la config de Vercel (resend + R2)', () => {
-    const c = loadConfig({ ...prod, ...r2, ...resend });
-    expect(c.STORAGE_DRIVER).toBe('r2');
+  it('acepta la config de Vercel (resend + Blob)', () => {
+    const c = loadConfig({ ...prod, ...blob, ...resend });
+    expect(c.STORAGE_DRIVER).toBe('blob');
     expect(c.MAIL_DRIVER).toBe('resend');
   });
 
@@ -64,7 +66,7 @@ describe('loadConfig en producción', () => {
   });
 
   it('con MAIL_DRIVER=resend exige RESEND_API_KEY y MAIL_FROM', () => {
-    expect(() => loadConfig({ ...prod, ...r2, MAIL_DRIVER: 'resend' })).toThrow(
+    expect(() => loadConfig({ ...prod, ...blob, MAIL_DRIVER: 'resend' })).toThrow(
       /RESEND_API_KEY, MAIL_FROM/,
     );
   });

@@ -10,10 +10,24 @@ export interface SignedUrlOptions {
   sizeBytes?: number;
 }
 
+/** URL de subida directa más los headers que el cliente tiene que mandar en el `PUT`. */
+export interface SignedUpload {
+  url: string;
+  headers: Record<string, string>;
+}
+
 export interface Storage {
   putObject(key: string, body: Buffer, contentType: string): Promise<void>;
   getSignedUrl(key: string, opts: SignedUrlOptions): Promise<string>;
   deleteObject(key: string): Promise<void>;
+  /**
+   * Opcional: drivers cuyo `PUT` necesita headers propios (Vercel Blob). Sin esto, la subida es
+   * `getSignedUrl({ method: 'PUT' })` con solo `Content-Type`.
+   */
+  signUpload?(
+    key: string,
+    opts: { contentType: string; sizeBytes: number; expiresInSec?: number },
+  ): Promise<SignedUpload>;
 }
 
 /** Las claves son `campos/<campoId>/<kind>/<uuid>.<ext>`. */

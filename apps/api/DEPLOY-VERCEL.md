@@ -68,27 +68,52 @@ renombrar ni borrar en el mismo deploy).
 
 ### Variables de entorno (Production; Preview si corresponde)
 
-| Variable                                                                 | Valor                                                                                             |
-| ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------- |
-| `NODE_ENV`                                                               | `production` (en producción exige `STORAGE_DRIVER=r2` y rechaza `MAIL_DRIVER=console`)            |
-| `DATABASE_URL`                                                           | URL **pooled** de Neon (host `...-pooler...`, `sslmode=require`)                                  |
-| `DATABASE_URL_UNPOOLED`                                                  | URL **directa** de Neon, solo para migraciones                                                    |
-| `WEB_ORIGIN`                                                             | `https://<dominio de la web>` (links de los emails, CSRF)                                         |
-| `ALLOWED_ORIGINS`                                                        | `https://<dominio de la web>` (separar con comas si hay más)                                      |
-| `API_ORIGIN`                                                             | `https://<dominio de la API>`                                                                     |
-| `MAIL_DRIVER`                                                            | `resend`                                                                                          |
-| `RESEND_API_KEY`                                                         | la clave de Resend                                                                                |
-| `MAIL_FROM`                                                              | p. ej. `Red de Campos <avisos@<dominio>>` (dominio verificado en Resend)                          |
-| `STORAGE_DRIVER`                                                         | `r2`                                                                                              |
-| `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET` | credenciales y bucket de R2 (no definir `R2_ENDPOINT`/`R2_PUBLIC_ENDPOINT`/`R2_FORCE_PATH_STYLE`) |
-| `CRON_SECRET`                                                            | secreto aleatorio de 16+ caracteres; Vercel Cron lo manda como `Authorization: Bearer ...`        |
-| `TERMS_VERSION`                                                          | opcional (default `2026-12`)                                                                      |
-| `MIGRATE_PREVIEW`                                                        | solo en Preview y solo si las previews tienen base propia: `1`                                    |
+| Variable                                    | Valor                                                                                      |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `NODE_ENV`                                  | `production` (en producción exige `STORAGE_DRIVER=blob` y rechaza `MAIL_DRIVER=console`)   |
+| `DATABASE_URL`                              | URL **pooled** de Neon (host `...-pooler...`, `sslmode=require`)                           |
+| `DATABASE_URL_UNPOOLED`                     | URL **directa** de Neon, solo para migraciones                                             |
+| `WEB_ORIGIN`                                | `https://<dominio de la web>` (links de los emails, CSRF)                                  |
+| `ALLOWED_ORIGINS`                           | `https://<dominio de la web>` (separar con comas si hay más)                               |
+| `API_ORIGIN`                                | `https://<dominio de la API>`                                                              |
+| `MAIL_DRIVER`                               | `resend`                                                                                   |
+| `RESEND_API_KEY`                            | la clave de Resend                                                                         |
+| `MAIL_FROM`                                 | p. ej. `Red de Campos <avisos@<dominio>>` (dominio verificado en Resend)                   |
+| `STORAGE_DRIVER`                            | `blob`                                                                                     |
+| `BLOB_STORE_ID` (o `BLOB_READ_WRITE_TOKEN`) | los crea Vercel al conectar el store de Blob al proyecto (ver abajo); no cargarlos a mano  |
+| `CRON_SECRET`                               | secreto aleatorio de 16+ caracteres; Vercel Cron lo manda como `Authorization: Bearer ...` |
+| `TERMS_VERSION`                             | opcional (default `2026-12`)                                                               |
+| `MIGRATE_PREVIEW`                           | solo en Preview y solo si las previews tienen base propia: `1`                             |
 
 Con la integración de Neon para Vercel, `DATABASE_URL` y `DATABASE_URL_UNPOOLED` se crean solas.
 
-En R2 hay que configurar CORS del bucket para el origen de la web (`PUT` y `GET`, headers
-`content-type`), porque el navegador sube directo con la URL firmada.
+## Archivos: Vercel Blob
+
+Fotos de campos y novedades y PDFs de análisis de suelo van a un store de **Vercel Blob privado**
+(`STORAGE_DRIVER=blob`, `src/modules/storage/blob.ts`). Nada es legible sin una URL firmada.
+
+- **Store:** Storage → Create → Blob, acceso **Private**, región la misma de la función (`gru1`) o
+  la más cercana que ofrezca. Conectarlo al proyecto `red-de-campos-api` (Production y Preview).
+  La conexión puede ser OIDC (crea `BLOB_STORE_ID`; la función recibe `VERCEL_OIDC_TOKEN` sola) o
+  con token fijo (`BLOB_READ_WRITE_TOKEN`). La config exige uno de los dos. **Si hay
+  `BLOB_READ_WRITE_TOKEN`, el driver lo pasa explícito y gana sobre OIDC** (sin eso, el SDK prueba
+  OIDC primero cuando existe `BLOB_STORE_ID`). Hoy el store (`store_re0pMyot8zvaQ7oT`, privado, gru1) está conectado con token. No hace falta CORS ni nada en la web.
+- **Subida:** `POST /v1/uploads/sign` chequea permisos (`authorize`), tipo y tamaño, y devuelve
+  una URL **prefirmada** de Blob (`presignUrl` con un token de `issueSignedToken`) más los headers
+  del `PUT`. El navegador sube directo a Blob: los bytes no pasan por la función, así que no
+  aplica el límite de 4,5 MB del cuerpo. La URL fija el pathname (`campos/<campoId>/<kind>/<uuid>.<ext>`),
+  el Content-Type declarado, un tamaño máximo igual al declarado, no pisa archivos y vence a los
+  10 minutos. (A diferencia de R2, Blob no exige el tamaño exacto: solo el máximo.)
+- **Lectura:** URLs `GET` prefirmadas que vencen (10 minutos), igual que antes. Se firman sin red
+  (HMAC); solo pedir el token de delegación llama a la API de Blob, y se cachea 2 horas por
+  instancia.
+- **Borrado:** `del()` del SDK desde la API.
+- **Hobby:** Blob está en todos los planes; el free tier tiene cupo de almacenamiento,
+  operaciones y transferencia mensual (ver _Usage_ del store). Las lecturas por URL firmada pasan
+  por el CDN de Blob.
+- **Local:** Blob no tiene emulador. `pnpm dev` y los tests usan el driver `local` (disco); el
+  stack de Docker usa el driver S3 (`r2`) contra MinIO, que en producción solo se acepta con
+  `R2_ENDPOINT` definido.
 
 ## Neon
 
