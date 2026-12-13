@@ -4,6 +4,7 @@ import auth from '../../messages/es-AR/auth.json';
 import campo from '../../messages/es-AR/campo.json';
 import carga from '../../messages/es-AR/carga.json';
 import common from '../../messages/es-AR/common.json';
+import demo from '../../messages/es-AR/demo.json';
 import home from '../../messages/es-AR/home.json';
 import lluvias from '../../messages/es-AR/lluvias.json';
 import notificaciones from '../../messages/es-AR/notificaciones.json';
@@ -30,6 +31,7 @@ export const messages = {
   admin,
   notificaciones,
   outbox,
+  demo,
 };
 
 export const LOCALE = 'es-AR';

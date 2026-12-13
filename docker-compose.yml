@@ -100,6 +100,9 @@ services:
       R2_ENDPOINT: http://minio:9000
       R2_PUBLIC_ENDPOINT: ${R2_PUBLIC_ENDPOINT:-http://localhost:9000}
       R2_FORCE_PATH_STYLE: "true"
+      # Modo demo (docs/modo-demo.md): en el stack local, habilitado para el admin del seed.
+      DEMO_MODE: ${DEMO_MODE:-on}
+      DEMO_ALLOWED_EMAILS: ${DEMO_ALLOWED_EMAILS:-admin@campos.test}
 
   web:
     build:

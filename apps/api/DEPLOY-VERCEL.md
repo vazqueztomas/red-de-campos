@@ -82,6 +82,8 @@ renombrar ni borrar en el mismo deploy).
 | `STORAGE_DRIVER`                                                         | `r2`                                                                                              |
 | `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET` | credenciales y bucket de R2 (no definir `R2_ENDPOINT`/`R2_PUBLIC_ENDPOINT`/`R2_FORCE_PATH_STYLE`) |
 | `CRON_SECRET`                                                            | secreto aleatorio de 16+ caracteres; Vercel Cron lo manda como `Authorization: Bearer ...`        |
+| `DEMO_MODE`                                                              | opcional: `on` habilita el modo demo (`docs/modo-demo.md`); default `off`                        |
+| `DEMO_ALLOWED_EMAILS`                                                    | con `DEMO_MODE=on`: emails (separados por coma) que pueden usarlo; vacío = nadie                  |
 | `TERMS_VERSION`                                                          | opcional (default `2026-12`)                                                                      |
 | `MIGRATE_PREVIEW`                                                        | solo en Preview y solo si las previews tienen base propia: `1`                                    |
 

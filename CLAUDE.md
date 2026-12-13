@@ -114,6 +114,14 @@ En el entorno de la Ola 0 el daemon de Docker no corría (`docker info` falla), 
 
 Todos comparten el mismo Postgres local. Cada agente exporta un `TEST_DB_NS` propio (ej. `export TEST_DB_NS=a3`) antes de correr tests; así no pisa `campos_template` ni `campos_test_*` de otro. Cada agente trabaja en su propio git worktree y rama `task/<id>`, no genera migraciones y no edita `app.ts`.
 
+## Modo demo ("ver como")
+
+- Guía: `docs/modo-demo.md`. Pantalla `/demo`, API `GET /v1/demo`, `POST /v1/demo/{enter,exit,reset}` (`modules/demo`).
+- Gate: `DEMO_MODE=on` **y** email verificado en `DEMO_ALLOWED_EMAILS`. Para cualquier otro, 404. Default `off`.
+- Cuentas demo: `responsable@demo.tranquera.invalid` y `muestreador@demo.tranquera.invalid` (sin login por contraseña, dominio reservado para registro). Se crean solas en la primera entrada.
+- Sandbox (`modules/demo/scope.ts`): un campo es demo si lo creó una cuenta demo. Usuarios reales no ven campos demo (búsqueda, duplicados, ficha, solicitudes) y viceversa; invitaciones no cruzan; `track` no registra nada demo; los emails a `*.invalid` se descartan. Rutas nuevas que muestren campos a no-miembros deben usar `sameSandboxSql`/`assertSameSandbox`.
+- Cookie `sid_demo_origin` guarda la sesión real mientras se navega como demo; sesiones demo de 12 h. Cada entrada/salida/reinicio queda en `usage_events` (`demo_*`) a nombre de la cuenta real y en el log (`demo.*`).
+
 ## Deploy en Vercel (API)
 
 - La API corre como Vercel Function (`apps/api/api/index.mjs` → bundle de `src/vercel.ts` armado por `scripts/build-vercel.mjs`). Detalles y variables: `apps/api/DEPLOY-VERCEL.md`.
