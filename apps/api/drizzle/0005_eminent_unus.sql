@@ -1,0 +1,2 @@
+ALTER TABLE "campos" ADD COLUMN "contacto_visibilidad" text DEFAULT 'miembros' NOT NULL;--> statement-breakpoint
+ALTER TABLE "campos" ADD CONSTRAINT "campos_contacto_visibilidad_check" CHECK ("campos"."contacto_visibilidad" IN ('nadie', 'miembros', 'cuentas'));

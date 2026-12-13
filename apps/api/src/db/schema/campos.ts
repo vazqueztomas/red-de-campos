@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm';
 import {
   boolean,
+  check,
   index,
   numeric,
   pgEnum,
@@ -44,6 +45,12 @@ export const campos = pgTable(
     comoLlegar: text('como_llegar'),
     contactoNombre: text('contacto_nombre'),
     contactoTelefono: text('contacto_telefono'),
+    /**
+     * Quién ve el contacto (nombre y teléfono): 'nadie' (solo el responsable), 'miembros'
+     * (default: quienes tienen acceso) o 'cuentas' (cualquier usuario registrado, pidiéndolo
+     * con `GET /campos/:id/contacto`; nunca en la búsqueda ni en la ficha pública).
+     */
+    contactoVisibilidad: text('contacto_visibilidad').notNull().default('miembros'),
     showResponsableName: boolean('show_responsable_name').notNull().default(false),
     hidden: boolean('hidden').notNull().default(false),
     modoLotes: boolean('modo_lotes').notNull().default(false),
@@ -60,6 +67,10 @@ export const campos = pgTable(
     index('campos_created_by_idx').on(t.createdBy),
     index('campos_location_public_gix').using('gist', t.locationPublic),
     index('campos_location_gix').using('gist', t.location),
+    check(
+      'campos_contacto_visibilidad_check',
+      sql`${t.contactoVisibilidad} IN ('nadie', 'miembros', 'cuentas')`,
+    ),
     // búsqueda sin tildes: "La Union" encuentra "La Unión"
     index('campos_name_trgm').using('gin', sql`immutable_unaccent(${t.name}) gin_trgm_ops`),
     index('campos_localidad_trgm').using(

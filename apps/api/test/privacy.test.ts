@@ -194,6 +194,13 @@ describe('privacidad: endpoints accesibles sin acceso al campo', () => {
     );
     expect(JSON.stringify(notifs.json())).toContain('access_decided');
 
+    // Contacto con la visibilidad por defecto ('miembros'): sin acceso no se entrega.
+    await call(
+      'GET /campos/:id/contacto',
+      { method: 'GET', url: `/v1/campos/${campo.id}/contacto`, cookie },
+      403,
+    );
+
     // Sin acceso: la ficha sigue siendo la pública.
     await call(
       'GET /campos/:id (rechazado)',

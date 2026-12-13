@@ -1,4 +1,5 @@
 import {
+  type ContactoVisibilidad,
   type FullCampo,
   type LatLng,
   type PublicCampo,
@@ -41,8 +42,22 @@ export function toPublicCampo(
   return pub;
 }
 
-/** Ficha COMPLETA: solo después de `authorize(..., 'campo.read_full')`. */
-export function toFullCampo(row: CampoRow): FullCampo {
+export type MiembroRol = 'responsable' | 'editor' | 'lector';
+
+/** ¿Quien tiene este rol (o ninguno) puede ver el contacto del campo? */
+export function puedeVerContacto(visibilidad: string, role: MiembroRol | null): boolean {
+  if (role === 'responsable') return true;
+  const v = visibilidad as ContactoVisibilidad;
+  if (role) return v === 'miembros' || v === 'cuentas';
+  return v === 'cuentas';
+}
+
+/**
+ * Ficha COMPLETA: solo después de `authorize(..., 'campo.read_full')`. El rol de quien mira
+ * decide si ve el contacto (el responsable puede reservarlo para sí: `nadie`).
+ */
+export function toFullCampo(row: CampoRow, role: MiembroRol): FullCampo {
+  const contacto = puedeVerContacto(row.contactoVisibilidad, role);
   return {
     id: row.id,
     name: row.name,
@@ -55,8 +70,9 @@ export function toFullCampo(row: CampoRow): FullCampo {
     superficieRango: superficieRango(row.superficieHa),
     fotoKey: row.fotoKey,
     comoLlegar: row.comoLlegar,
-    contactoNombre: row.contactoNombre,
-    contactoTelefono: row.contactoTelefono,
+    contactoNombre: contacto ? row.contactoNombre : null,
+    contactoTelefono: contacto ? row.contactoTelefono : null,
+    contactoVisibilidad: row.contactoVisibilidad as ContactoVisibilidad,
     showResponsableName: row.showResponsableName,
     hidden: row.hidden,
     modoLotes: row.modoLotes,

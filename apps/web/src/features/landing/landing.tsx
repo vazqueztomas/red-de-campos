@@ -70,6 +70,10 @@ const FAQ = [
     a: 'En la búsqueda y en la ficha pública solo se ve una zona aproximada (el punto se corre entre 1 y 3 km, siempre igual) y la superficie en rangos. La ubicación exacta (marcada con un pin en el mapa de la ficha, junto a los lotes), el cómo llegar y los contactos los ve solo quien tiene acceso. Además podés ocultar el campo de la búsqueda.',
   },
   {
+    q: '¿Cómo me contacto con el responsable de un campo?',
+    a: 'Si tenés acceso, en la ficha están los botones para escribirle por WhatsApp (con un mensaje que ya nombra el campo) o llamarlo. El responsable elige quién ve su teléfono: solo él, quienes tienen acceso (lo normal) o cualquier persona con cuenta, que lo pide con “Ver contacto” desde la ficha pública. El número nunca aparece en la búsqueda.',
+  },
+  {
     q: '¿Qué diferencia hay entre lector y editor?',
     a: 'El lector consulta todo y puede dejar novedades (por ejemplo, “el camino está cortado”). El editor además carga y corrige lluvias, lotes y análisis. Solo el responsable aprueba accesos y edita los datos del campo.',
   },
@@ -383,6 +387,7 @@ export function Landing() {
                 'Aprobar por 30 días, sin vencimiento, o rechazar.',
                 'Roles por campo: lector o editor.',
                 'Cambiás el rol o sacás un acceso cuando quieras.',
+                'Con acceso, botones para escribir por WhatsApp o llamar al responsable.',
               ]}
               visual={<MockSolicitud />}
             />

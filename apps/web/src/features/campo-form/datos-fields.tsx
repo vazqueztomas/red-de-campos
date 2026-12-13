@@ -100,8 +100,28 @@ export function DatosFields({ state, errors, lockCountry, onChange }: Props) {
             maxLength={40}
             onChange={(e) => onChange({ contactoTelefono: e.target.value })}
           />
+          <span className="block text-sm text-tinta-2">{t('datos.contactoTelefonoAyuda')}</span>
         </label>
       </div>
+
+      <fieldset className="space-y-2" data-testid="contacto-visibilidad">
+        <legend className="text-sm font-semibold">{t('datos.contactoVisibilidad')}</legend>
+        <p className="text-sm text-tinta-2">{t('datos.contactoVisibilidadAyuda')}</p>
+        {(['nadie', 'miembros', 'cuentas'] as const).map((v) => (
+          <label key={v} className="flex items-start gap-2">
+            <input
+              type="radio"
+              name="contactoVisibilidad"
+              checked={state.contactoVisibilidad === v}
+              onChange={() => onChange({ contactoVisibilidad: v })}
+            />
+            <span>
+              <span className="block">{t(`datos.contactoVis.${v}`)}</span>
+              <span className="block text-sm text-tinta-2">{t(`datos.contactoVis.${v}Ayuda`)}</span>
+            </span>
+          </label>
+        ))}
+      </fieldset>
 
       <label className="flex items-start gap-2">
         <input

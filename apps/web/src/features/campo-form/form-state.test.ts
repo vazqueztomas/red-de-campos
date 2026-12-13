@@ -103,3 +103,14 @@ describe('buildUpdateInput', () => {
     });
   });
 });
+
+describe('visibilidad del contacto', () => {
+  it('default "miembros" en el alta y solo se manda en el PATCH si cambia', () => {
+    expect(EMPTY_FORM.contactoVisibilidad).toBe('miembros');
+    const base = { ...EMPTY_FORM, location: { lat: -33, lng: -60 } };
+    expect(buildUpdateInput(base, base)).toEqual({});
+    expect(buildUpdateInput(base, { ...base, contactoVisibilidad: 'cuentas' })).toEqual({
+      contactoVisibilidad: 'cuentas',
+    });
+  });
+});
