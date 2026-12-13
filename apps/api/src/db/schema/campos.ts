@@ -1,0 +1,145 @@
+import { sql } from 'drizzle-orm';
+import {
+  boolean,
+  index,
+  numeric,
+  pgEnum,
+  pgTable,
+  primaryKey,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+} from 'drizzle-orm/pg-core';
+import { geographyPoint } from '../types/geography';
+import { createdAt, pk, updatedAt } from './_common';
+import { adminAreas, countries } from './geo';
+import { users } from './identity';
+
+export const roleEnum = pgEnum('campo_role', ['responsable', 'editor', 'lector']);
+export const accessRequestStatusEnum = pgEnum('access_request_status', [
+  'pending',
+  'approved',
+  'rejected',
+  'cancelled',
+]);
+
+export const campos = pgTable(
+  'campos',
+  {
+    id: pk(),
+    name: text('name').notNull(),
+    countryCode: text('country_code')
+      .notNull()
+      .references(() => countries.code),
+    area1Id: uuid('area1_id').references(() => adminAreas.id),
+    area2Id: uuid('area2_id').references(() => adminAreas.id),
+    localidad: text('localidad').notNull(),
+    /** PRIVADA: solo sale en la ficha completa. */
+    location: geographyPoint('location').notNull(),
+    /** PÚBLICA: el punto real desplazado 1-3 km, fijo desde la creación. */
+    locationPublic: geographyPoint('location_public').notNull(),
+    superficieHa: numeric('superficie_ha', { precision: 12, scale: 2, mode: 'number' }).notNull(),
+    fotoKey: text('foto_key'),
+    comoLlegar: text('como_llegar'),
+    contactoNombre: text('contacto_nombre'),
+    contactoTelefono: text('contacto_telefono'),
+    showResponsableName: boolean('show_responsable_name').notNull().default(false),
+    hidden: boolean('hidden').notNull().default(false),
+    modoLotes: boolean('modo_lotes').notNull().default(false),
+    createdBy: uuid('created_by')
+      .notNull()
+      .references(() => users.id),
+    deletedAt: timestamp('deleted_at', { withTimezone: true }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    index('campos_area1_idx').on(t.area1Id),
+    index('campos_area2_idx').on(t.area2Id),
+    index('campos_created_by_idx').on(t.createdBy),
+    index('campos_location_public_gix').using('gist', t.locationPublic),
+    index('campos_location_gix').using('gist', t.location),
+    // búsqueda sin tildes: "La Union" encuentra "La Unión"
+    index('campos_name_trgm').using('gin', sql`immutable_unaccent(${t.name}) gin_trgm_ops`),
+  ],
+);
+
+export const campoMembers = pgTable(
+  'campo_members',
+  {
+    campoId: uuid('campo_id')
+      .notNull()
+      .references(() => campos.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    role: roleEnum('role').notNull(),
+    /** null = sin vencimiento. Vigente si `expires_at IS NULL OR expires_at > now()`. */
+    expiresAt: timestamp('expires_at', { withTimezone: true }),
+    grantedBy: uuid('granted_by').references(() => users.id),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.campoId, t.userId] }),
+    index('campo_members_user_idx').on(t.userId),
+  ],
+);
+
+export const accessRequests = pgTable(
+  'access_requests',
+  {
+    id: pk(),
+    campoId: uuid('campo_id')
+      .notNull()
+      .references(() => campos.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    message: text('message'),
+    status: accessRequestStatusEnum('status').notNull().default('pending'),
+    decidedBy: uuid('decided_by').references(() => users.id),
+    decidedAt: timestamp('decided_at', { withTimezone: true }),
+    /** SHA-256 del token del email; un solo uso. */
+    decisionTokenHash: text('decision_token_hash'),
+    /** El token vence a los 7 días de creada la solicitud. */
+    decisionTokenExpiresAt: timestamp('decision_token_expires_at', { withTimezone: true }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    index('access_requests_campo_status_idx').on(t.campoId, t.status),
+    index('access_requests_user_idx').on(t.userId),
+    uniqueIndex('access_requests_token_unq')
+      .on(t.decisionTokenHash)
+      .where(sql`${t.decisionTokenHash} IS NOT NULL`),
+    uniqueIndex('access_requests_one_pending')
+      .on(t.campoId, t.userId)
+      .where(sql`${t.status} = 'pending'`),
+  ],
+);
+
+export const invitations = pgTable(
+  'invitations',
+  {
+    id: pk(),
+    campoId: uuid('campo_id')
+      .notNull()
+      .references(() => campos.id, { onDelete: 'cascade' }),
+    email: text('email').notNull(), // minúsculas
+    role: roleEnum('role').notNull(),
+    /** Duración del acceso que se otorga (no del token). null = sin vencimiento. */
+    expiresAtAccess: timestamp('expires_at_access', { withTimezone: true }),
+    tokenHash: text('token_hash').notNull().unique(),
+    /** El token vence a los 14 días. */
+    tokenExpiresAt: timestamp('token_expires_at', { withTimezone: true }).notNull(),
+    acceptedAt: timestamp('accepted_at', { withTimezone: true }),
+    invitedBy: uuid('invited_by')
+      .notNull()
+      .references(() => users.id),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index('invitations_email_idx').on(t.email), index('invitations_campo_idx').on(t.campoId)],
+);

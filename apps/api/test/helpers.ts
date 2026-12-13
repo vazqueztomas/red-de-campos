@@ -1,8 +1,9 @@
+import { sql } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import pg from 'pg';
 import { buildApp } from '../src/app';
 import type { Config } from '../src/config';
-import { createDb } from '../src/db/client';
+import { createDb, type Db } from '../src/db/client';
 import { TEMPLATE_DB, urlFor, workerDbName } from './db-names';
 
 const closers: Array<() => Promise<void>> = [];
@@ -71,4 +72,14 @@ export async function buildTestApp(
   });
   await app.ready();
   return app;
+}
+
+/** TRUNCATE … CASCADE de todas las tablas de la app (se llama en beforeEach). */
+export async function resetDb(db: Db) {
+  const { rows } = await db.execute<{ tablename: string }>(
+    sql`SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND tablename <> 'spatial_ref_sys'`,
+  );
+  if (rows.length === 0) return;
+  const list = rows.map((r) => `"${r.tablename}"`).join(', ');
+  await db.execute(sql.raw(`TRUNCATE ${list} RESTART IDENTITY CASCADE`));
 }
