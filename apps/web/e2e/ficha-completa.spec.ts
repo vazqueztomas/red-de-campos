@@ -8,8 +8,11 @@ test('el responsable recorre las pestañas y ve los botones de gestión', async 
   const page = await loginAs('responsable');
   await page.goto('/buscar');
   await page.goto('/');
-  const link = page.getByRole('link').filter({ hasText: /./ }).first();
-  await link.click();
+  // El primer link de la página es el logo del header: se elige un campo sembrado del responsable.
+  await page
+    .getByRole('link', { name: /La Esperanza/ })
+    .first()
+    .click();
   await page.waitForURL(/\/campos\/[^/]+\/completa/);
   await expect(page.getByTestId('rol')).toHaveText('Responsable');
   await expect(page.getByRole('link', { name: 'Editar campo' })).toBeVisible();
@@ -30,7 +33,12 @@ test('el muestreador ve el vencimiento y puede pedir extensión, sin gestión', 
     .getByRole('link', { name: /El Ombú/ })
     .first()
     .click();
-  await page.waitForURL(/\/campos\/[^/]+(\/completa)?$/);
+  // Desde el inicio se abre la ficha pública (con el aviso y "Pedir extensión"); el vencimiento
+  // con días está en la ficha completa.
+  await page.waitForURL(/\/campos\/[^/]+$/);
+  await expect(page.getByRole('button', { name: 'Pedir extensión' })).toBeVisible();
+  await page.getByRole('link', { name: 'Ir a la ficha completa' }).click();
+  await page.waitForURL(/\/campos\/[^/]+\/completa$/);
   await expect(page.getByTestId('vencimiento')).toContainText('vence en');
   await expect(page.getByRole('link', { name: 'Editar campo' })).toHaveCount(0);
 });

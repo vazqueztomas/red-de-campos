@@ -10,7 +10,11 @@ test('una ficha abierta se ve sin conexión, con el banner de datos guardados', 
 }) => {
   const page = await loginAs('responsable');
   await page.goto('/');
-  await page.getByRole('link').filter({ hasText: /./ }).first().click();
+  // El primer link de la página es el logo del header: se elige un campo sembrado del responsable.
+  await page
+    .getByRole('link', { name: /La Esperanza/ })
+    .first()
+    .click();
   await page.waitForURL(/\/campos\/[^/]+\/completa/);
   await expect(page.getByTestId('ficha-completa')).toBeVisible();
   const url = page.url();
@@ -31,7 +35,11 @@ test('una ficha abierta se ve sin conexión, con el banner de datos guardados', 
 test('cerrar sesión borra la caché de fichas', async ({ loginAs }) => {
   const page = await loginAs('responsable');
   await page.goto('/');
-  await page.getByRole('link').filter({ hasText: /./ }).first().click();
+  // El primer link de la página es el logo del header: se elige un campo sembrado del responsable.
+  await page
+    .getByRole('link', { name: /La Esperanza/ })
+    .first()
+    .click();
   await page.waitForURL(/\/campos\/[^/]+\/completa/);
   await expect(page.getByTestId('ficha-completa')).toBeVisible();
   await page.waitForTimeout(1000);

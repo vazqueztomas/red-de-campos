@@ -1,0 +1,549 @@
+import Link from 'next/link';
+import { LogoSimbolo } from '@/components/brand/logo';
+import { paths } from '@/lib/routes';
+import {
+  MockAviso,
+  MockBuscar,
+  MockFicha,
+  MockLluvia,
+  MockLotes,
+  MockNovedad,
+  MockSolicitud,
+  MockSuelo,
+} from './mockups';
+
+/**
+ * Landing pública de Tranquera (ruta `/` sin sesión). Componente de servidor: todo el contenido
+ * llega en el HTML (SEO y conexiones lentas); la única interacción son enlaces y <details>.
+ * Solo describe funciones que existen en el MVP; lo planificado va marcado como "Próximamente".
+ */
+
+const REGISTRO = '/registro';
+const LOGIN = paths.login();
+
+const btnPrimario =
+  'inline-flex min-h-12 items-center justify-center rounded-[0.625rem] bg-cultivo px-5 font-bold text-white hover:bg-cultivo-oscuro';
+const btnSecundario =
+  'inline-flex min-h-12 items-center justify-center rounded-[0.625rem] border-[1.5px] border-linea-fuerte bg-superficie px-5 font-bold text-tinta hover:border-tinta';
+
+const PASOS_RESPONSABLE = [
+  {
+    t: 'Creá el perfil del campo',
+    d: 'Marcá el punto en el mapa y cargá nombre y localidad. La ficha pública muestra solo una zona aproximada, nunca el punto exacto.',
+  },
+  {
+    t: 'Cargá lo que pasa en el campo',
+    d: 'Lluvias por pluviómetro, lotes, cultivos por campaña, análisis de suelo y novedades con foto.',
+  },
+  {
+    t: 'Decidí quién entra',
+    d: 'Aprobás cada solicitud como lector o editor, con vencimiento o sin él. Podés sacar un acceso cuando quieras.',
+  },
+];
+
+const PASOS_PROFESIONAL = [
+  {
+    t: 'Buscá el campo',
+    d: 'Por nombre, por provincia y partido, o cerca de donde estás.',
+  },
+  {
+    t: 'Pedí acceso',
+    d: 'Escribí un mensaje corto al responsable. Te avisamos en la app cuando lo apruebe.',
+  },
+  {
+    t: 'Consultá todo en el lote',
+    d: 'Lluvias, lotes, suelo y novedades, también sin señal: la ficha queda guardada en tu celular.',
+  },
+];
+
+const FAQ = [
+  {
+    q: '¿Cuánto cuesta?',
+    a: 'Nada. Tranquera es gratis en esta etapa, para responsables y para profesionales.',
+  },
+  {
+    q: '¿Tengo que instalar algo?',
+    a: 'No hace falta. Se abre desde el navegador del celular o la computadora, y si querés la agregás a la pantalla de inicio para usarla como una app.',
+  },
+  {
+    q: '¿Quién ve la ubicación de mi campo?',
+    a: 'En la búsqueda y en la ficha pública solo se ve una zona aproximada (el punto se corre entre 1 y 3 km, siempre igual) y la superficie en rangos. La ubicación exacta, el cómo llegar y los contactos los ve solo quien tiene acceso. Además podés ocultar el campo de la búsqueda.',
+  },
+  {
+    q: '¿Qué diferencia hay entre lector y editor?',
+    a: 'El lector consulta todo y puede dejar novedades (por ejemplo, “el camino está cortado”). El editor además carga y corrige lluvias, lotes y análisis. Solo el responsable aprueba accesos y edita los datos del campo.',
+  },
+  {
+    q: '¿Qué pasa si no hay señal en el campo?',
+    a: 'Las fichas que abriste quedan guardadas en el celular y se ven sin conexión, con la fecha de la última actualización. Las lluvias que cargás sin señal quedan en espera y se envían solas cuando vuelve la conexión.',
+  },
+  {
+    q: '¿Los accesos vencen?',
+    a: 'Si vos querés. Por defecto el acceso de lector vence a los 30 días y el de editor no vence. Tres días antes, la persona recibe un aviso para pedir una extensión.',
+  },
+  {
+    q: '¿En qué países funciona?',
+    a: 'Por ahora en Argentina.',
+  },
+];
+
+function Seccion({
+  id,
+  eyebrow,
+  title,
+  intro,
+  children,
+  className = '',
+}: {
+  id?: string;
+  eyebrow?: string;
+  title: string;
+  intro?: string;
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <section id={id} aria-labelledby={id ? `${id}-titulo` : undefined} className={className}>
+      <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
+        <div className="max-w-2xl">
+          {eyebrow && (
+            <p className="text-sm font-bold tracking-wide text-tierra uppercase">{eyebrow}</p>
+          )}
+          <h2 id={id ? `${id}-titulo` : undefined} className="mt-2 text-3xl sm:text-4xl">
+            {title}
+          </h2>
+          {intro && <p className="mt-4 text-lg text-tinta-2">{intro}</p>}
+        </div>
+        {children}
+      </div>
+    </section>
+  );
+}
+
+function Pasos({
+  titulo,
+  pasos,
+  acento,
+}: {
+  titulo: string;
+  pasos: { t: string; d: string }[];
+  acento: string;
+}) {
+  return (
+    <div className="rounded-[1rem] border-[1.5px] border-linea bg-superficie p-6">
+      <h3 className="text-xl">{titulo}</h3>
+      <ol className="mt-5 flex flex-col gap-5">
+        {pasos.map((p, i) => (
+          <li key={p.t} className="flex gap-4">
+            <span
+              className={`flex size-9 shrink-0 items-center justify-center rounded-full font-display font-extrabold text-white ${acento}`}
+              aria-hidden="true"
+            >
+              {i + 1}
+            </span>
+            <div>
+              <p className="font-bold">
+                <span className="sr-only">Paso {i + 1}: </span>
+                {p.t}
+              </p>
+              <p className="mt-1 text-tinta-2">{p.d}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
+function Funcion({
+  eyebrow,
+  title,
+  text,
+  bullets,
+  visual,
+  invertida = false,
+}: {
+  eyebrow: string;
+  title: string;
+  text: string;
+  bullets: string[];
+  visual: React.ReactNode;
+  invertida?: boolean;
+}) {
+  return (
+    <article className="grid items-center gap-10 md:grid-cols-2 md:gap-16">
+      <div className={invertida ? 'md:order-2' : ''}>
+        <p className="text-sm font-bold tracking-wide text-tierra uppercase">{eyebrow}</p>
+        <h3 className="mt-2 text-2xl sm:text-3xl">{title}</h3>
+        <p className="mt-3 text-lg text-tinta-2">{text}</p>
+        <ul className="mt-5 flex flex-col gap-2">
+          {bullets.map((b) => (
+            <li key={b} className="flex gap-3">
+              <Check />
+              <span>{b}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div className={invertida ? 'md:order-1' : ''}>{visual}</div>
+    </article>
+  );
+}
+
+function Check() {
+  return (
+    <svg viewBox="0 0 20 20" className="mt-1 size-5 shrink-0 text-cultivo" aria-hidden="true">
+      <path
+        d="M4 10.5l4 4 8-9"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function Tarjeta({
+  title,
+  text,
+  visual,
+  badge,
+}: {
+  title: string;
+  text: string;
+  visual?: React.ReactNode;
+  badge?: string;
+}) {
+  return (
+    <article className="flex flex-col gap-4 rounded-[1rem] border-[1.5px] border-linea bg-superficie p-5">
+      {visual && <div className="rounded-[0.75rem] bg-fondo p-3">{visual}</div>}
+      <div>
+        <h3 className="flex flex-wrap items-center gap-2 text-lg">
+          {title}
+          {badge && (
+            <span className="rounded-md bg-aviso px-2 py-0.5 font-sans text-xs font-bold text-aviso-tinta">
+              {badge}
+            </span>
+          )}
+        </h3>
+        <p className="mt-1 text-tinta-2">{text}</p>
+      </div>
+    </article>
+  );
+}
+
+export function Landing() {
+  return (
+    <div className="bg-fondo text-tinta" data-testid="landing">
+      <a
+        href="#contenido"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-superficie focus:px-3 focus:py-2"
+      >
+        Saltar al contenido
+      </a>
+      <header className="sticky top-0 z-40 border-b border-tinta/10 bg-fondo/90 backdrop-blur">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2 sm:px-6">
+          <Link
+            href={paths.home()}
+            className="flex min-h-11 items-center gap-2 font-display text-xl font-extrabold tracking-tight"
+          >
+            <LogoSimbolo className="size-8 shrink-0 text-tierra" />
+            Tranquera
+          </Link>
+          <nav aria-label="Principal" className="flex items-center gap-1 text-sm font-semibold">
+            <a href="#como-funciona" className="hidden min-h-11 items-center px-3 md:flex">
+              Cómo funciona
+            </a>
+            <a href="#funciones" className="hidden min-h-11 items-center px-3 md:flex">
+              Funciones
+            </a>
+            <a href="#preguntas" className="hidden min-h-11 items-center px-3 md:flex">
+              Preguntas
+            </a>
+            <Link
+              href={LOGIN}
+              className="flex min-h-11 items-center whitespace-nowrap px-2 sm:px-3"
+            >
+              Ingresar
+            </Link>
+            <Link
+              href={REGISTRO}
+              className="flex min-h-11 items-center whitespace-nowrap rounded-[0.625rem] bg-cultivo px-3 text-white hover:bg-cultivo-oscuro sm:px-4"
+            >
+              Crear cuenta
+            </Link>
+          </nav>
+        </div>
+      </header>
+
+      <main id="contenido">
+        {/* Hero: una promesa, un llamado a la acción. */}
+        <section aria-labelledby="hero-titulo" className="overflow-hidden">
+          <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 pt-12 pb-16 sm:px-6 md:grid-cols-[1.1fr_1fr] md:pt-20 md:pb-24">
+            <div>
+              <p className="inline-flex rounded-full bg-cultivo-suave px-3 py-1 text-sm font-bold text-cultivo-oscuro">
+                Para responsables de campo y los profesionales que trabajan con ellos
+              </p>
+              <h1 id="hero-titulo" className="mt-5 text-4xl leading-[1.05] sm:text-5xl lg:text-6xl">
+                Los datos de tu campo, a mano de quien trabaja en él.
+              </h1>
+              <p className="mt-5 max-w-xl text-lg text-tinta-2 sm:text-xl">
+                Cargá lluvias, lotes, cultivos y análisis de suelo en un solo lugar. Vos decidís
+                quién los ve, y el muestreador o el agrónomo los consulta en el lote, aunque no haya
+                señal.
+              </p>
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+                <Link href={REGISTRO} className={btnPrimario}>
+                  Crear cuenta gratis
+                </Link>
+                <a href="#como-funciona" className={btnSecundario}>
+                  Ver cómo funciona
+                </a>
+              </div>
+              <p className="mt-4 text-sm text-tinta-2">
+                Gratis en esta etapa · Funciona en el celular, sin instalar nada · ¿Ya tenés cuenta?{' '}
+                <Link href={LOGIN} className="font-semibold text-cultivo underline">
+                  Ingresá
+                </Link>
+              </p>
+            </div>
+            <div className="relative">
+              <div
+                aria-hidden="true"
+                className="absolute -inset-x-10 top-10 bottom-0 -z-10 rounded-[3rem] bg-[radial-gradient(circle_at_30%_30%,var(--color-paja),transparent_60%),radial-gradient(circle_at_80%_70%,var(--color-cultivo-suave),transparent_55%)] opacity-70"
+              />
+              <MockFicha />
+            </div>
+          </div>
+        </section>
+
+        {/* Franja de garantías (en lugar de logos o números que no tenemos). */}
+        <section aria-label="Lo esencial" className="border-y border-tinta/10 bg-tinta text-fondo">
+          <ul className="mx-auto grid max-w-6xl gap-6 px-4 py-8 sm:grid-cols-3 sm:px-6">
+            {[
+              ['Vos aprobás cada acceso', 'Nadie ve los datos del campo sin tu permiso.'],
+              ['La ubicación exacta es privada', 'En público solo se muestra una zona aproximada.'],
+              ['Funciona sin señal', 'Las fichas se guardan y las lluvias esperan a la conexión.'],
+            ].map(([t, d]) => (
+              <li key={t}>
+                <p className="font-display text-lg font-extrabold text-paja">{t}</p>
+                <p className="mt-1 text-sm text-fondo/80">{d}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <Seccion
+          id="como-funciona"
+          eyebrow="Cómo funciona"
+          title="Tres pasos de cada lado de la tranquera"
+          intro="El responsable abre la información de su campo; el profesional la encuentra y la usa en el lote."
+        >
+          <div className="mt-10 grid gap-6 md:grid-cols-2">
+            <Pasos
+              titulo="Si sos responsable del campo"
+              pasos={PASOS_RESPONSABLE}
+              acento="bg-tierra"
+            />
+            <Pasos
+              titulo="Si sos muestreador, agrónomo o contratista"
+              pasos={PASOS_PROFESIONAL}
+              acento="bg-cultivo"
+            />
+          </div>
+        </Seccion>
+
+        <Seccion
+          id="funciones"
+          eyebrow="Funciones"
+          title="Todo lo que hace falta saber antes de entrar al lote"
+          className="border-t border-tinta/10 bg-superficie/60"
+        >
+          <div className="mt-14 flex flex-col gap-20 sm:gap-28">
+            <Funcion
+              eyebrow="Buscar"
+              title="Encontrá el campo sin que nadie exponga su ubicación"
+              text="Buscá por nombre, filtrá por provincia y partido, o mirá qué campos hay cerca. Los resultados se ven en lista y en el mapa."
+              bullets={[
+                'Distancias redondeadas y superficie en rangos.',
+                'Zonas aproximadas en el mapa, nunca el punto exacto.',
+                'El responsable puede ocultar su campo de la búsqueda.',
+              ]}
+              visual={<MockBuscar />}
+            />
+            <Funcion
+              invertida
+              eyebrow="Accesos"
+              title="Pedís acceso, el responsable lo aprueba con un toque"
+              text="Desde la ficha pública mandás una solicitud con un mensaje. El responsable la ve en sus avisos y decide."
+              bullets={[
+                'Aprobar por 30 días, sin vencimiento, o rechazar.',
+                'Roles por campo: lector o editor.',
+                'Cambiás el rol o sacás un acceso cuando quieras.',
+              ]}
+              visual={<MockSolicitud />}
+            />
+            <Funcion
+              eyebrow="Lluvias"
+              title="Cada lluvia, por pluviómetro, con el acumulado de la campaña"
+              text="La carga es de un solo paso: la fecha ya viene en hoy, ponés los milímetros y elegís el pluviómetro. Los acumulados del mes, la campaña y el año se calculan solos."
+              bullets={[
+                'Varios pluviómetros por campo, cada uno con sus totales.',
+                'Historial de lluvias en la ficha del campo.',
+                'Si cargás sin señal, se envía sola al volver la conexión.',
+              ]}
+              visual={<MockLluvia />}
+            />
+          </div>
+
+          <div className="mt-24 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <Tarjeta
+              title="Lotes y cultivos"
+              text="Dibujá el contorno de cada lote o marcá un punto, y registrá qué se sembró en cada campaña. Si tu campo es chico, usalo en modo simple, sin lotes."
+              visual={<MockLotes />}
+            />
+            <Tarjeta
+              title="Análisis de suelo"
+              text="Cargá pH, materia orgánica, fósforo, nitratos y otros valores por lote y profundidad, con el PDF del laboratorio adjunto."
+              visual={<MockSuelo />}
+            />
+            <Tarjeta
+              title="Novedades con foto"
+              text="Responsable, editores y lectores dejan lo que ven en el campo: un camino cortado, una tranquera rota, el estado de un lote."
+              visual={<MockNovedad />}
+            />
+            <Tarjeta
+              title="Avisos de vencimiento"
+              text="Tres días antes de que venza un acceso, la persona recibe un aviso para pedir una extensión. Las solicitudes y aprobaciones también llegan como aviso."
+              visual={<MockAviso />}
+            />
+            <Tarjeta
+              title="Hecho para señal débil"
+              text="Las fichas que abriste se ven sin conexión, con la hora de la última actualización. Pantallas livianas, letra grande y alto contraste para leer a pleno sol."
+            />
+            <Tarjeta
+              title="Como una app, sin tienda"
+              text="Agregala a la pantalla de inicio del celular y abrila como cualquier app. Se actualiza sola."
+            />
+          </div>
+        </Seccion>
+
+        <Seccion
+          id="privacidad"
+          eyebrow="Tus datos, tus reglas"
+          title="La información es del campo, y la abre quien lo maneja"
+        >
+          <ul className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              [
+                'Ubicación protegida',
+                'El punto público se corre entre 1 y 3 km y queda fijo, para que no se pueda adivinar con búsquedas repetidas.',
+              ],
+              [
+                'Permisos claros',
+                'Responsable, editor o lector: cada rol puede lo justo. Siempre queda al menos un responsable.',
+              ],
+              [
+                'Accesos que vencen solos',
+                'Al lector se le corta el acceso a los 30 días si no lo extendés. Sin trámites.',
+              ],
+              [
+                'Archivos privados',
+                'Los PDF y las fotos se guardan en almacenamiento privado y se abren con enlaces que vencen.',
+              ],
+            ].map(([t, d]) => (
+              <li key={t} className="border-t-[3px] border-tierra pt-4">
+                <p className="font-display text-lg font-extrabold">{t}</p>
+                <p className="mt-1 text-tinta-2">{d}</p>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-12 rounded-[1rem] border-[1.5px] border-dashed border-linea-fuerte p-5">
+            <p className="text-sm font-bold text-tinta-2">
+              <span className="mr-2 rounded-md bg-aviso px-2 py-0.5 text-xs text-aviso-tinta">
+                Próximamente
+              </span>
+              Historial de condiciones del campo y datos de suelo por zona, a partir de la
+              información que los usuarios acepten compartir de forma anónima.
+            </p>
+          </div>
+        </Seccion>
+
+        <Seccion
+          id="preguntas"
+          eyebrow="Preguntas frecuentes"
+          title="Lo que suelen preguntar"
+          className="border-t border-tinta/10 bg-superficie/60"
+        >
+          <div className="mt-10 flex max-w-3xl flex-col gap-3">
+            {FAQ.map((f) => (
+              <details
+                key={f.q}
+                className="group rounded-[0.75rem] border-[1.5px] border-linea bg-superficie px-5 py-1 open:pb-4"
+              >
+                <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 font-bold [&::-webkit-details-marker]:hidden">
+                  {f.q}
+                  <span
+                    aria-hidden="true"
+                    className="font-display text-2xl text-tierra transition-transform group-open:rotate-45"
+                  >
+                    +
+                  </span>
+                </summary>
+                <p className="text-tinta-2">{f.a}</p>
+              </details>
+            ))}
+          </div>
+        </Seccion>
+
+        <section aria-labelledby="cta-titulo" className="bg-tierra text-crema">
+          <div className="mx-auto flex max-w-6xl flex-col items-start gap-6 px-4 py-16 sm:px-6 md:flex-row md:items-center md:justify-between">
+            <div className="max-w-2xl">
+              <h2 id="cta-titulo" className="text-3xl text-white sm:text-4xl">
+                Abrí la información de tu campo.
+              </h2>
+              <p className="mt-3 text-lg text-crema">
+                Creá tu cuenta en un minuto y cargá tu primer campo hoy. Si sos profesional, buscá
+                el campo donde trabajás y pedí acceso.
+              </p>
+            </div>
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <Link
+                href={REGISTRO}
+                className="inline-flex min-h-12 items-center justify-center rounded-[0.625rem] bg-crema px-5 font-bold text-tinta hover:bg-white"
+              >
+                Crear cuenta gratis
+              </Link>
+              <Link
+                href={LOGIN}
+                className="inline-flex min-h-12 items-center justify-center rounded-[0.625rem] border-[1.5px] border-crema/70 px-5 font-bold text-white hover:border-white"
+              >
+                Ya tengo cuenta
+              </Link>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer className="bg-tinta text-fondo">
+        <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 text-sm sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <p className="flex items-center gap-2 font-display text-lg font-extrabold">
+            <LogoSimbolo className="size-7 text-paja" />
+            Tranquera
+          </p>
+          <nav aria-label="Legales" className="flex gap-4">
+            <Link href="/terminos" className="underline">
+              Términos y condiciones
+            </Link>
+            <Link href="/privacidad" className="underline">
+              Privacidad
+            </Link>
+          </nav>
+          <p className="text-fondo/80">© 2026 Tranquera</p>
+        </div>
+      </footer>
+    </div>
+  );
+}

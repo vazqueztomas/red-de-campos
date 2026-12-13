@@ -39,7 +39,9 @@ test('offline → cargar 12 mm → online → una sola vez en la API aunque se f
   const reintentar = page
     .getByTestId('outbox-indicator')
     .getByRole('button', { name: 'Reintentar' });
-  await reintentar.click({ noWaitAfter: true }).catch(() => {});
+  // Si el flush por `online` ya terminó, el botón no existe: los clics no esperan (sin timeout,
+  // el primero se quedaba los 30 s del test esperándolo).
+  await reintentar.click({ noWaitAfter: true, timeout: 500 }).catch(() => {});
   await reintentar.click({ noWaitAfter: true, timeout: 500 }).catch(() => {});
 
   await expect(page.getByTestId('outbox-indicator')).toBeHidden();

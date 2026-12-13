@@ -2,7 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { ApiError, api } from '@/lib/api';
-import { clearOfflineData } from '@/lib/offline';
+import { clearCachedMe, clearOfflineData, readCachedMe, writeCachedMe } from '@/lib/offline';
 
 /** Forma mínima de `GET /me` que usa la base; las pantallas de 8.2 pueden ampliarla. */
 export interface MeUser {
@@ -37,6 +37,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     try {
       const raw = await api<{ user?: MeUser } & Partial<MeUser>>('/me');
       const user = (raw.user ?? raw) as MeUser;
+      writeCachedMe(user);
       setState({ status: 'authenticated', user });
     } catch (e) {
       // 401 = sin sesión. Un error de red offline no debe tirar al usuario al login.
@@ -44,7 +45,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         // Sesión vencida: no se deja nada local del usuario anterior (fichas ni outbox).
         void clearOfflineData().catch(() => undefined);
         setState({ status: 'anonymous', user: null });
-      } else setState((s) => (s.status === 'loading' ? { status: 'anonymous', user: null } : s));
+      } else {
+        // Arranque sin conexión: se sigue con el último usuario conocido (si hubo sesión).
+        const cached = readCachedMe<MeUser>();
+        setState((s) =>
+          s.status !== 'loading'
+            ? s
+            : cached
+              ? { status: 'authenticated', user: cached }
+              : { status: 'anonymous', user: null },
+        );
+      }
     }
   }, []);
 
@@ -56,7 +67,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     () => ({
       ...state,
       refresh,
-      clear: () => setState({ status: 'anonymous', user: null }),
+      clear: () => {
+        clearCachedMe();
+        setState({ status: 'anonymous', user: null });
+      },
     }),
     [state, refresh],
   );
