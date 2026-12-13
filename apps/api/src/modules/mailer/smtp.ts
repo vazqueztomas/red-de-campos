@@ -5,7 +5,7 @@ import { renderEmail } from './templates';
 export interface SmtpMailerOptions {
   host: string;
   port: number;
-  /** Remitente, p. ej. `Red de Campos <avisos@campos.local>`. */
+  /** Remitente, p. ej. `Tranquera <avisos@campos.local>`. */
   from: string;
   webOrigin: string;
   user?: string;

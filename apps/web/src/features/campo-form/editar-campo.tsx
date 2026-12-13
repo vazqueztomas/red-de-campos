@@ -56,7 +56,7 @@ export function EditarCampo({ id }: { id: string }) {
 
   if (loadError) {
     return (
-      <p role="alert" className="p-6 text-red-700">
+      <p role="alert" className="p-6 text-peligro">
         {t(`errores.${loadError}`)}
       </p>
     );
@@ -123,7 +123,7 @@ export function EditarCampo({ id }: { id: string }) {
       <OpcionesFields state={state} onChange={patch} />
 
       {submitError && (
-        <p role="alert" className="text-red-700">
+        <p role="alert" className="text-peligro">
           {submitError === 'soloResponsable'
             ? t('editar.soloResponsable')
             : t(`errores.${submitError}`)}

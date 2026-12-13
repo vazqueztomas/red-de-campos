@@ -33,7 +33,7 @@ export function OutboxLista({ campoId }: { campoId: string }) {
         {items.map((i) => (
           <li
             key={i.id}
-            className="rounded border p-3"
+            className="rounded border-[1.5px] bg-superficie p-3"
             data-testid="outbox-item"
             data-status={i.status}
           >
@@ -48,7 +48,7 @@ export function OutboxLista({ campoId }: { campoId: string }) {
               </p>
             )}
             {i.status === 'error' && (
-              <p className="text-sm text-red-700">
+              <p className="text-sm text-peligro">
                 {t('lista.motivo', { motivo: i.errorMessage ?? i.errorCode ?? '' })}
               </p>
             )}

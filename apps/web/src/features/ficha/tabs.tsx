@@ -48,7 +48,7 @@ export function ResumenTab({ ficha }: { ficha: Ficha }) {
 function Dato({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <dt className="opacity-70">{label}</dt>
+      <dt className="text-tinta-2">{label}</dt>
       <dd>{value}</dd>
     </div>
   );
@@ -68,7 +68,7 @@ export function LluviasTab({ ficha, puedeEscribir }: { ficha: Ficha; puedeEscrib
           <select
             value={cual}
             onChange={(e) => setCual(e.target.value as 'actual' | 'anterior')}
-            className="rounded border px-2 py-1"
+            className="min-h-12 rounded border-[1.5px] border-linea-fuerte bg-superficie px-3 py-2"
           >
             <option value="actual">{t('actual', { campana: acumulados.campanaActual })}</option>
             <option value="anterior">
@@ -79,7 +79,7 @@ export function LluviasTab({ ficha, puedeEscribir }: { ficha: Ficha; puedeEscrib
         {puedeEscribir && (
           <Link
             href={paths.lluviaNueva(ficha.campo.id)}
-            className="rounded bg-green-700 px-3 py-2 text-sm text-white"
+            className="inline-flex min-h-12 items-center justify-center rounded bg-cultivo px-4 py-2 font-semibold text-white"
           >
             {t('cargar')}
           </Link>
@@ -88,7 +88,7 @@ export function LluviasTab({ ficha, puedeEscribir }: { ficha: Ficha; puedeEscrib
       <LluviaChart series={series} campana={campana} />
       <h3 className="font-medium">{t('ultimas')}</h3>
       {ficha.ultimasLluvias.length === 0 ? (
-        <p className="text-sm opacity-70">{t('vacio')}</p>
+        <p className="text-sm text-tinta-2">{t('vacio')}</p>
       ) : (
         <table className="w-full text-sm">
           <thead>
@@ -120,14 +120,14 @@ export function LotesTab({ ficha }: { ficha: Ficha }) {
     <div className="space-y-3" data-testid="tab-lotes">
       <LotesMapaLazy lotes={lotes} center={[campo.location.lng, campo.location.lat]} />
       {lotes.length === 0 ? (
-        <p className="text-sm opacity-70">{t('vacio')}</p>
+        <p className="text-sm text-tinta-2">{t('vacio')}</p>
       ) : (
         <ul className="space-y-1 text-sm">
           {lotes.map((l) => (
-            <li key={l.id} className="rounded border p-2">
+            <li key={l.id} className="rounded border-[1.5px] bg-superficie p-2">
               <span className="font-medium">{l.name}</span>
               {l.superficieHa != null && <span> · {l.superficieHa} ha</span>}
-              <span className="block opacity-80">
+              <span className="block text-tinta-2">
                 {l.cultivosActuales.length > 0
                   ? t('cultivoActual', {
                       cultivo: l.cultivosActuales.map((c) => c.cultivo).join(' / '),
@@ -148,7 +148,7 @@ export function SueloTab({ ficha, mostrarLote }: { ficha: Ficha; mostrarLote: bo
   const rows = ficha.ultimoAnalisisPorLote;
   if (rows.length === 0) {
     return (
-      <p className="text-sm opacity-70" data-testid="tab-suelo">
+      <p className="text-sm text-tinta-2" data-testid="tab-suelo">
         {t('vacio')}
       </p>
     );
@@ -245,17 +245,21 @@ export function NovedadesTab({ ficha, mostrarLote }: { ficha: Ficha; mostrarLote
     <div className="space-y-3" data-testid="tab-novedades">
       <Link
         href={paths.novedadNueva(campoId)}
-        className="inline-block rounded bg-green-700 px-3 py-2 text-sm text-white"
+        className="inline-block inline-flex min-h-12 items-center justify-center rounded bg-cultivo px-4 py-2 font-semibold text-white"
       >
         {t('nueva')}
       </Link>
       {items.length === 0 ? (
-        <p className="text-sm opacity-70">{t('vacio')}</p>
+        <p className="text-sm text-tinta-2">{t('vacio')}</p>
       ) : (
         <ul className="space-y-3">
           {items.map((n) => (
-            <li key={n.id} className="rounded border p-3 text-sm" data-testid="novedad">
-              <p className="text-xs opacity-70">
+            <li
+              key={n.id}
+              className="rounded border-[1.5px] bg-superficie p-3 text-sm"
+              data-testid="novedad"
+            >
+              <p className="text-xs text-tinta-2">
                 {fmtFecha(n.fecha)} · {n.authorNombre}
                 {mostrarLote && n.loteId && nombres.get(n.loteId)
                   ? ` · ${nombres.get(n.loteId)}`
@@ -279,7 +283,7 @@ export function NovedadesTab({ ficha, mostrarLote }: { ficha: Ficha; mostrarLote
         </ul>
       )}
       {error && (
-        <p role="alert" className="text-sm text-red-700">
+        <p role="alert" className="text-sm text-peligro">
           {t('errorMas')}
         </p>
       )}
@@ -288,7 +292,7 @@ export function NovedadesTab({ ficha, mostrarLote }: { ficha: Ficha; mostrarLote
           type="button"
           onClick={cargarMas}
           disabled={busy}
-          className="rounded border px-3 py-2 text-sm disabled:opacity-60"
+          className="inline-flex min-h-12 items-center justify-center rounded border-[1.5px] border-linea-fuerte bg-superficie px-4 py-2 font-semibold text-sm disabled:opacity-60"
         >
           {busy ? t('cargando') : t('verMas')}
         </button>
@@ -309,7 +313,7 @@ function FotoNovedad({ url, alt, fallback }: { url: string; alt: string; fallbac
         role="img"
         aria-label={fallback}
         data-testid="foto-no-disponible"
-        className="flex h-24 w-24 items-center justify-center rounded bg-black/5 p-1 text-center text-xs opacity-70"
+        className="flex h-24 w-24 items-center justify-center rounded bg-black/5 p-1 text-center text-xs text-tinta-2"
       >
         {fallback}
       </span>

@@ -11,7 +11,7 @@ export function EmailNoVerificado() {
     <div
       role="alert"
       data-testid="email-no-verificado"
-      className="rounded border border-amber-500 bg-amber-50 p-4 text-amber-950"
+      className="rounded border border-aviso-borde bg-aviso p-4 text-aviso-tinta"
     >
       <p className="font-semibold">{t('titulo')}</p>
       <p className="mt-1 text-sm">{t('cuerpo')}</p>

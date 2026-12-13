@@ -32,7 +32,7 @@ function Message({ feedback }: { feedback: Feedback }) {
   return (
     <p
       role={feedback.kind === 'error' ? 'alert' : 'status'}
-      className={feedback.kind === 'error' ? 'text-sm text-red-700' : 'text-sm text-green-800'}
+      className={feedback.kind === 'error' ? 'text-sm text-peligro' : 'text-sm text-cultivo'}
     >
       {feedback.text}
     </p>
@@ -177,7 +177,9 @@ function RequestsSection({
       <h2 id="sec-requests" className="font-semibold">
         {t('gestion.requests.title')}
       </h2>
-      {requests.length === 0 && <p className="text-sm opacity-70">{t('gestion.requests.empty')}</p>}
+      {requests.length === 0 && (
+        <p className="text-sm text-tinta-2">{t('gestion.requests.empty')}</p>
+      )}
       <ul className="flex flex-col gap-3">
         {requests.map((r) => (
           <RequestRow key={r.id} request={r} onDecide={onDecide} />
@@ -208,7 +210,7 @@ function RequestRow({
     }
   };
   return (
-    <li className="rounded border p-3" data-testid={`request-${request.id}`}>
+    <li className="rounded border-[1.5px] bg-superficie p-3" data-testid={`request-${request.id}`}>
       <p className="font-medium">{t('gestion.requests.from', { nombre: s.nombre })}</p>
       {s.actividad && (
         <p className="text-sm">{t('gestion.requests.activity', { actividad: s.actividad })}</p>
@@ -225,7 +227,7 @@ function RequestRow({
           <select
             value={role}
             onChange={(e) => setRole(e.target.value as 'lector' | 'editor')}
-            className="rounded border px-2 py-1"
+            className="min-h-12 rounded border-[1.5px] border-linea-fuerte bg-superficie px-3 py-2"
           >
             <option value="lector">{t('gestion.roles.lector')}</option>
             <option value="editor">{t('gestion.roles.editor')}</option>
@@ -236,7 +238,7 @@ function RequestRow({
           <select
             value={expiry}
             onChange={(e) => setExpiry(e.target.value as ExpiryChoice)}
-            className="rounded border px-2 py-1"
+            className="min-h-12 rounded border-[1.5px] border-linea-fuerte bg-superficie px-3 py-2"
           >
             {EXPIRY_CHOICES.map((c) => (
               <option key={c} value={c}>
@@ -248,7 +250,7 @@ function RequestRow({
         <button
           type="button"
           disabled={busy}
-          className="rounded bg-green-700 px-3 py-1 text-white disabled:opacity-50"
+          className="inline-flex min-h-12 items-center justify-center rounded bg-cultivo px-4 py-2 font-semibold text-white disabled:opacity-50"
           onClick={() =>
             run(() =>
               onDecide(
@@ -264,7 +266,7 @@ function RequestRow({
         <button
           type="button"
           disabled={busy}
-          className="rounded border px-3 py-1 disabled:opacity-50"
+          className="inline-flex min-h-12 items-center justify-center rounded border-[1.5px] border-linea-fuerte bg-superficie px-4 py-2 font-semibold disabled:opacity-50"
           onClick={() =>
             run(() => onDecide(request, { decision: 'reject' }, t('gestion.requests.rejected')))
           }
@@ -293,7 +295,7 @@ function MembersSection({
       <h2 id="sec-members" className="font-semibold">
         {t('gestion.members.title')}
       </h2>
-      {members.length === 0 && <p className="text-sm opacity-70">{t('gestion.members.empty')}</p>}
+      {members.length === 0 && <p className="text-sm text-tinta-2">{t('gestion.members.empty')}</p>}
       <ul className="flex flex-col gap-3">
         {members.map((m) => (
           <MemberRow
@@ -326,12 +328,15 @@ function MemberRow({
   const [confirming, setConfirming] = useState(false);
   const dirty = role !== member.role || date !== isoToDateInput(member.expiresAt);
   return (
-    <li className="rounded border p-3" data-testid={`member-${member.userId}`}>
+    <li
+      className="rounded border-[1.5px] bg-superficie p-3"
+      data-testid={`member-${member.userId}`}
+    >
       <p className="font-medium">
         {member.nombre}{' '}
-        {isSelf && <span className="text-sm opacity-70">{t('gestion.members.you')}</span>}
+        {isSelf && <span className="text-sm text-tinta-2">{t('gestion.members.you')}</span>}
       </p>
-      <p className="text-sm opacity-70">{member.email}</p>
+      <p className="text-sm text-tinta-2">{member.email}</p>
       <p className="text-sm">
         {member.expired ? (
           <strong>{t('gestion.expired')}</strong>
@@ -347,7 +352,7 @@ function MemberRow({
           <select
             value={role}
             onChange={(e) => setRole(e.target.value as MemberRole)}
-            className="rounded border px-2 py-1"
+            className="min-h-12 rounded border-[1.5px] border-linea-fuerte bg-superficie px-3 py-2"
           >
             {ROLES.map((r) => (
               <option key={r} value={r}>
@@ -363,13 +368,13 @@ function MemberRow({
             value={date}
             min={tomorrowInput()}
             onChange={(e) => setDate(e.target.value)}
-            className="rounded border px-2 py-1"
+            className="min-h-12 rounded border-[1.5px] border-linea-fuerte bg-superficie px-3 py-2"
           />
         </label>
         <button
           type="button"
           disabled={!dirty}
-          className="rounded bg-green-700 px-3 py-1 text-white disabled:opacity-50"
+          className="inline-flex min-h-12 items-center justify-center rounded bg-cultivo px-4 py-2 font-semibold text-white disabled:opacity-50"
           onClick={() => {
             const body: { role?: MemberRole; expiresAt?: string | null } = {};
             if (role !== member.role) body.role = role;
@@ -384,7 +389,7 @@ function MemberRow({
             {t('gestion.members.revokeConfirm', { nombre: member.nombre })}
             <button
               type="button"
-              className="rounded bg-red-700 px-3 py-1 text-white"
+              className="inline-flex min-h-12 items-center justify-center rounded bg-peligro px-4 py-2 font-semibold text-white"
               onClick={() => {
                 setConfirming(false);
                 void onRevoke(member);
@@ -394,7 +399,7 @@ function MemberRow({
             </button>
             <button
               type="button"
-              className="rounded border px-3 py-1"
+              className="inline-flex min-h-12 items-center justify-center rounded border-[1.5px] border-linea-fuerte bg-superficie px-4 py-2 font-semibold"
               onClick={() => setConfirming(false)}
             >
               {t('gestion.members.revokeNo')}
@@ -403,7 +408,7 @@ function MemberRow({
         ) : (
           <button
             type="button"
-            className="rounded border border-red-700 px-3 py-1 text-red-700"
+            className="inline-flex min-h-12 items-center justify-center rounded border-[1.5px] border-peligro bg-superficie px-4 py-2 font-semibold text-peligro"
             onClick={() => setConfirming(true)}
           >
             {t('gestion.members.revoke')}
@@ -453,7 +458,7 @@ function InviteSection({
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="rounded border px-2 py-1"
+            className="min-h-12 rounded border-[1.5px] border-linea-fuerte bg-superficie px-3 py-2"
           />
         </label>
         <label className="flex flex-col text-sm">
@@ -461,7 +466,7 @@ function InviteSection({
           <select
             value={role}
             onChange={(e) => setRole(e.target.value as MemberRole)}
-            className="rounded border px-2 py-1"
+            className="min-h-12 rounded border-[1.5px] border-linea-fuerte bg-superficie px-3 py-2"
           >
             {ROLES.map((r) => (
               <option key={r} value={r}>
@@ -477,13 +482,13 @@ function InviteSection({
             value={date}
             min={tomorrowInput()}
             onChange={(e) => setDate(e.target.value)}
-            className="rounded border px-2 py-1"
+            className="min-h-12 rounded border-[1.5px] border-linea-fuerte bg-superficie px-3 py-2"
           />
         </label>
         <button
           type="submit"
           disabled={busy}
-          className="rounded bg-green-700 px-3 py-1 text-white disabled:opacity-50"
+          className="inline-flex min-h-12 items-center justify-center rounded bg-cultivo px-4 py-2 font-semibold text-white disabled:opacity-50"
         >
           {t('gestion.invite.submit')}
         </button>
@@ -500,11 +505,15 @@ function InvitationsSection({ invitations }: { invitations: PendingInvitation[] 
         {t('gestion.invitations.title')}
       </h2>
       {invitations.length === 0 && (
-        <p className="text-sm opacity-70">{t('gestion.invitations.empty')}</p>
+        <p className="text-sm text-tinta-2">{t('gestion.invitations.empty')}</p>
       )}
       <ul className="flex flex-col gap-2">
         {invitations.map((i) => (
-          <li key={i.id} className="rounded border p-3 text-sm" data-testid={`invitation-${i.id}`}>
+          <li
+            key={i.id}
+            className="rounded border-[1.5px] bg-superficie p-3 text-sm"
+            data-testid={`invitation-${i.id}`}
+          >
             <p className="font-medium">{i.email}</p>
             <p>
               {t(`gestion.roles.${i.role}`)} ·{' '}
@@ -512,7 +521,7 @@ function InvitationsSection({ invitations }: { invitations: PendingInvitation[] 
                 ? t('gestion.expiresOn', { date: formatDate(i.expiresAtAccess) })
                 : t('gestion.noExpiry')}
             </p>
-            <p className="opacity-70">
+            <p className="text-tinta-2">
               {t('gestion.invitations.tokenExpires', { date: formatDate(i.tokenExpiresAt) })}
             </p>
           </li>

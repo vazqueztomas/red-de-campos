@@ -115,7 +115,7 @@ export function CrearCampo() {
     <main className="mx-auto max-w-2xl space-y-5 p-4" data-testid="crear-campo">
       <h1 className="text-xl font-semibold">{t('titulo')}</h1>
       {unverified && <EmailNoVerificado />}
-      <p className="text-sm opacity-70" aria-live="polite">
+      <p className="text-sm text-tinta-2" aria-live="polite">
         {t('pasoDe', { actual: idx + 1, total: steps.length, nombre: t(`pasos.${step}`) })}
       </p>
 
@@ -131,7 +131,7 @@ export function CrearCampo() {
       {step === 'opciones' && <OpcionesFields state={state} onChange={patch} />}
 
       {submitError && (
-        <p role="alert" className="text-red-700">
+        <p role="alert" className="text-peligro">
           {t(`errores.${submitError}`)}
         </p>
       )}

@@ -132,7 +132,7 @@ export function UbicacionPicker({ value, onChange, error }: Props) {
   return (
     <section className="space-y-3">
       <h2 className="text-lg font-semibold">{t('titulo')}</h2>
-      <p className="text-sm opacity-80">{t('ayuda')}</p>
+      <p className="text-sm text-tinta-2">{t('ayuda')}</p>
       <Mapa
         className="h-80 w-full rounded"
         center={hasPoint ? [value.lng, value.lat] : undefined}
@@ -154,13 +154,13 @@ export function UbicacionPicker({ value, onChange, error }: Props) {
         </button>
       </div>
       {geoError && (
-        <p role="alert" className="text-sm text-red-700">
+        <p role="alert" className="text-sm text-peligro">
           {t('sinUbicacion')}
         </p>
       )}
       <div className="grid grid-cols-2 gap-3">
         <label className="block">
-          <span>{t('latitud')}</span>
+          <span className="text-sm font-semibold">{t('latitud')}</span>
           <input
             className={inputCls}
             inputMode="decimal"
@@ -169,7 +169,7 @@ export function UbicacionPicker({ value, onChange, error }: Props) {
           />
         </label>
         <label className="block">
-          <span>{t('longitud')}</span>
+          <span className="text-sm font-semibold">{t('longitud')}</span>
           <input
             className={inputCls}
             inputMode="decimal"
@@ -179,7 +179,7 @@ export function UbicacionPicker({ value, onChange, error }: Props) {
         </label>
       </div>
       {error && (
-        <p role="alert" className="text-sm text-red-700">
+        <p role="alert" className="text-sm text-peligro">
           {error}
         </p>
       )}

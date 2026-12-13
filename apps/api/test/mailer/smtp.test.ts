@@ -6,7 +6,7 @@ function mailer(sendMail: ReturnType<typeof vi.fn>) {
   return createSmtpMailer({
     host: 'mailpit',
     port: 1025,
-    from: 'Red de Campos <avisos@campos.local>',
+    from: 'Tranquera <avisos@campos.local>',
     webOrigin: 'http://localhost:3000',
     transporter: { sendMail } as never,
   });
@@ -18,7 +18,7 @@ describe('driver SMTP (transporter mockeado)', () => {
     await mailer(sendMail).send('verify_email', 'ana@test.com', { nombre: 'Ana', token: 'abc' });
     expect(sendMail).toHaveBeenCalledTimes(1);
     const msg = sendMail.mock.calls[0]![0];
-    expect(msg.from).toBe('Red de Campos <avisos@campos.local>');
+    expect(msg.from).toBe('Tranquera <avisos@campos.local>');
     expect(msg.to).toBe('ana@test.com');
     expect(msg.subject).toContain('Confirmá tu email');
     expect(msg.html).toContain('http://localhost:3000/verificar-email?token=abc');

@@ -134,7 +134,7 @@ function LoteFormulario({ campo, esResponsable }: { campo: CampoCarga; esRespons
           <p role="alert">{t('modoSimple.soloResponsable')}</p>
         )}
         {error && (
-          <p role="alert" className="text-sm text-red-700">
+          <p role="alert" className="text-sm text-peligro">
             {error}
           </p>
         )}
@@ -146,7 +146,7 @@ function LoteFormulario({ campo, esResponsable }: { campo: CampoCarga; esRespons
     <form onSubmit={onSubmit} className="space-y-4" noValidate>
       <h1 className="text-xl font-semibold">{t('titulo')}</h1>
       <label className="block">
-        <span>{t('nombre')}</span>
+        <span className="text-sm font-semibold">{t('nombre')}</span>
         <input
           className={inputCls}
           value={name}
@@ -167,7 +167,7 @@ function LoteFormulario({ campo, esResponsable }: { campo: CampoCarga; esRespons
         </div>
         {modo !== 'ninguno' && (
           <>
-            <p className="text-sm opacity-80">
+            <p className="text-sm text-tinta-2">
               {modo === 'poligono' ? t('ayudaPoligono') : t('ayudaPunto')}
             </p>
             <LoteMapaLazy
@@ -207,7 +207,7 @@ function LoteFormulario({ campo, esResponsable }: { campo: CampoCarga; esRespons
       </fieldset>
 
       <label className="block">
-        <span>{t('superficie')}</span>
+        <span className="text-sm font-semibold">{t('superficie')}</span>
         <input
           className={inputCls}
           inputMode="decimal"
@@ -216,7 +216,7 @@ function LoteFormulario({ campo, esResponsable }: { campo: CampoCarga; esRespons
         />
       </label>
       <label className="block">
-        <span>{t('tipoSuelo')}</span>
+        <span className="text-sm font-semibold">{t('tipoSuelo')}</span>
         <input
           className={inputCls}
           value={tipoSuelo}
@@ -224,7 +224,7 @@ function LoteFormulario({ campo, esResponsable }: { campo: CampoCarga; esRespons
         />
       </label>
       <label className="block">
-        <span>{t('serieSuelo')}</span>
+        <span className="text-sm font-semibold">{t('serieSuelo')}</span>
         <input
           className={inputCls}
           value={serieSuelo}
@@ -232,7 +232,7 @@ function LoteFormulario({ campo, esResponsable }: { campo: CampoCarga; esRespons
         />
       </label>
       <label className="block">
-        <span>{t('aptitud')}</span>
+        <span className="text-sm font-semibold">{t('aptitud')}</span>
         <select className={inputCls} value={aptitud} onChange={(e) => setAptitud(e.target.value)}>
           {(['', 'agricola', 'ganadero', 'mixto'] as const).map((a) => (
             <option key={a} value={a}>
@@ -243,7 +243,7 @@ function LoteFormulario({ campo, esResponsable }: { campo: CampoCarga; esRespons
       </label>
 
       {error && (
-        <p role="alert" className="text-sm text-red-700">
+        <p role="alert" className="text-sm text-peligro">
           {error}
         </p>
       )}
