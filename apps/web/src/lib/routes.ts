@@ -46,6 +46,14 @@ export const ROUTES = {
   offline: { pattern: '/~offline', access: 'public', task: '9.1' },
   // Modo demo: la API devuelve 404 a quien no esté habilitado (DEMO_MODE + DEMO_ALLOWED_EMAILS).
   demo: { pattern: '/demo', access: 'auth', task: 'demo' },
+  // Modo super admin: la API devuelve 404 a quien no esté en SUPERADMIN_EMAILS (docs/super-admin.md).
+  superadmin: { pattern: '/admin', access: 'auth', task: 'superadmin' },
+  superadminUsuarios: { pattern: '/admin/usuarios', access: 'auth', task: 'superadmin' },
+  superadminUsuario: { pattern: '/admin/usuarios/[id]', access: 'auth', task: 'superadmin' },
+  superadminCampos: { pattern: '/admin/campos', access: 'auth', task: 'superadmin' },
+  superadminModeracion: { pattern: '/admin/moderacion', access: 'auth', task: 'superadmin' },
+  superadminAuditoria: { pattern: '/admin/auditoria', access: 'auth', task: 'superadmin' },
+  superadminSistema: { pattern: '/admin/sistema', access: 'auth', task: 'superadmin' },
 } as const satisfies Record<string, RouteDef>;
 
 export type RouteName = keyof typeof ROUTES;
@@ -67,6 +75,13 @@ export const paths = {
   sueloNuevo: (id: string) => `/campos/${id}/suelo/nuevo`,
   novedadNueva: (id: string) => `/campos/${id}/novedades/nueva`,
   demo: () => '/demo',
+  superadmin: () => '/admin',
+  superadminUsuarios: () => '/admin/usuarios',
+  superadminUsuario: (id: string) => `/admin/usuarios/${id}`,
+  superadminCampos: () => '/admin/campos',
+  superadminModeracion: () => '/admin/moderacion',
+  superadminAuditoria: () => '/admin/auditoria',
+  superadminSistema: () => '/admin/sistema',
 } as const;
 
 function patternToRegExp(pattern: string): RegExp {

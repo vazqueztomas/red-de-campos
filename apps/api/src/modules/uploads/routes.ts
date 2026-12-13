@@ -47,6 +47,7 @@ const routes: FastifyPluginAsync = async (app) => {
       );
     }
 
+    app.track(user.id, input.campoId, 'archivo_subido');
     const ext = UPLOAD_CONTENT_TYPES[input.contentType as keyof typeof UPLOAD_CONTENT_TYPES];
     const key = `campos/${input.campoId}/${input.kind}/${randomUUID()}.${ext}`;
     const signOpts = {

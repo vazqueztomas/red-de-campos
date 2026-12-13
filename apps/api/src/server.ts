@@ -4,6 +4,7 @@ import { createDb } from './db/client';
 import { createDeps } from './deps';
 import { loadDotEnv } from './env';
 import { registerClima } from './modules/clima/cron';
+import { recordCronRun } from './modules/cron/record';
 import { registerWorkers } from './modules/jobs/workers';
 import { registerExpiryCron } from './modules/vencimientos';
 
@@ -37,7 +38,9 @@ async function tick(daily: boolean) {
     const today = now.toISOString().slice(0, 10);
     if (daily && now.getUTCHours() >= DAILY_HOUR_UTC && lastDaily !== today) {
       lastDaily = today;
-      app.log.info({ daily: await jobs.runDaily() }, 'trabajo diario');
+      const daily = await jobs.runDaily();
+      await recordCronRun(db, 'daily', daily.scheduledFailed === 0, { ...daily }, new Date());
+      app.log.info({ daily }, 'trabajo diario');
     } else if (!daily) {
       await jobs.processDue();
     }

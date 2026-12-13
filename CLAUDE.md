@@ -122,6 +122,15 @@ Todos comparten el mismo Postgres local. Cada agente exporta un `TEST_DB_NS` pro
 - Sandbox (`modules/demo/scope.ts`): un campo es demo si lo creó una cuenta demo. Usuarios reales no ven campos demo (búsqueda, duplicados, ficha, solicitudes) y viceversa; invitaciones no cruzan; `track` no registra nada demo; los emails a `*.invalid` se descartan. Rutas nuevas que muestren campos a no-miembros deben usar `sameSandboxSql`/`assertSameSandbox`.
 - Cookie `sid_demo_origin` guarda la sesión real mientras se navega como demo; sesiones demo de 12 h. Cada entrada/salida/reinicio queda en `usage_events` (`demo_*`) a nombre de la cuenta real y en el log (`demo.*`).
 
+## Modo super admin
+
+- Guía: `docs/super-admin.md`. Web `/admin/*` (tablero, usuarios, campos, moderación, auditoría, sistema); API `/v1/superadmin/*` (`modules/superadmin`). `/admin/reportes` sigue siendo de los moderadores (`is_admin`).
+- Gate (`modules/superadmin/gate.ts`): `SUPERADMIN_MODE=on` **y** email en `SUPERADMIN_EMAILS` **y** cookie `sa_unlock` = HMAC(`SUPERADMIN_ACCESS_KEY`, userId) de `POST /v1/superadmin/unlock` (30 días); sin clave, email verificado, y en producción sin clave el modo está apagado. Fuera de la lista: 404; en la lista sin clave: 403 `superadmin_locked`. `requireSuperAdmin(req)`; `requireAdmin` también acepta al super admin.
+- Toda acción sensible pasa por `audit(app, req, actorId, {...})` (tabla `admin_audit`). Teléfonos enmascarados con `maskPhone`; revelar es un POST auditado.
+- "Ver como": sesión con `sessions.impersonated_by` (1 h), cookie `sid_sa_origin` con la sesión real. El hook de sesión rechaza toda escritura (403 `read_only`) salvo `/v1/superadmin/impersonate/exit` y logout; `/v1/me` devuelve `readOnly`. Las rutas GET que llaman a `app.track` deben saltearlo si `req.impersonatedBy`.
+- Suspensión: `users.suspended_at` (sin sesión válida, login 403 `account_suspended`). Ocultar por moderación: `campos.moderated_hidden_at` + `hidden` (el responsable no puede mostrarlo).
+- Interruptores en `feature_flags` (`modules/superadmin/flags.ts`: `registro_abierto`, `solicitudes_abiertas`). Errores 5xx en `app_errors` (desde `http/errors.ts`). Última corrida del cron diario en `cron_runs` (`modules/cron/record.ts`). Visitas anónimas de la landing: `POST /v1/usage/visita` (evento `visita`).
+
 ## Deploy en Vercel (API)
 
 - La API corre como Vercel Function (`apps/api/api/index.mjs` → bundle de `src/vercel.ts` armado por `scripts/build-vercel.mjs`). Detalles y variables: `apps/api/DEPLOY-VERCEL.md`.
