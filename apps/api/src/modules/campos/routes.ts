@@ -1,5 +1,6 @@
 import {
   type CampoAccess,
+  type CampoContacto,
   CheckDuplicatesInput,
   CreateCampoInput,
   UpdateCampoInput,
@@ -11,6 +12,7 @@ import { z } from 'zod';
 import { accessRequests, campoMembers, campos } from '../../db/schema';
 import { AppError } from '../../http/errors';
 import { authorize, getActiveRole } from '../access/authorize';
+import { createRateLimiter } from '../auth/rate-limit';
 import { requireUser } from '../auth/session';
 import { ensureCelda, requestSync } from '../clima/service';
 import { assertSameSandbox } from '../demo/scope';
@@ -18,10 +20,12 @@ import { emailEnabled } from '../mailer';
 import { findDuplicates } from './duplicates';
 import { fichaRoutes } from './ficha';
 import { getCampoRow, selectCampos } from './queries';
-import { toFullCampo, toPublicCampo } from './serializers';
+import { puedeVerContacto, toFullCampo, toPublicCampo } from './serializers';
 import { createCampo, deleteCampo, updateCampo } from './service';
 
 const IdParams = z.object({ id: UuidSchema });
+/** Contactos distintos que alguien sin acceso puede pedir por hora. */
+export const CONTACTO_MAX_POR_HORA = 20;
 
 const routes: FastifyPluginAsync = async (app) => {
   await app.register(fichaRoutes);
@@ -57,7 +61,7 @@ const routes: FastifyPluginAsync = async (app) => {
       requireVerifiedEmail: emailEnabled(app.config),
     });
     await prefetchClima(campo);
-    return reply.status(201).send(toFullCampo(campo));
+    return reply.status(201).send(toFullCampo(campo, 'responsable'));
   });
 
   // GET /v1/campos/:id: completa con acceso vigente; si no, pública + access none|pending.
@@ -70,7 +74,7 @@ const routes: FastifyPluginAsync = async (app) => {
     const role = await getActiveRole(app.db, user.id, id, app.clock.now());
     if (role) {
       await authorize(app.db, user.id, id, 'campo.read_full', app.clock.now());
-      return { ...toFullCampo(row), access: role satisfies CampoAccess };
+      return { ...toFullCampo(row, role), access: role satisfies CampoAccess };
     }
     // Oculto y sin acceso: no existe (al oculto solo se entra por invitación).
     if (row.hidden) throw new AppError('not_found', 404, 'Campo no encontrado');
@@ -90,9 +94,37 @@ const routes: FastifyPluginAsync = async (app) => {
     const access: CampoAccess = pending ? 'pending' : 'none';
     return {
       ...toPublicCampo(row),
+      contactoDisponible: puedeVerContacto(row.contactoVisibilidad, null) && !!row.contactoTelefono,
       access,
       ...(pending ? { pendingRequestId: pending.id } : {}),
     };
+  });
+
+  // GET /v1/campos/:id/contacto: nombre y teléfono, si el responsable lo permite para quien
+  // pregunta (ver `contacto_visibilidad`). Con límite por usuario para que no se junten números.
+  const contactoLimiter = createRateLimiter(app, {
+    name: 'contacto',
+    max: CONTACTO_MAX_POR_HORA,
+    windowMs: 60 * 60 * 1000,
+    message: 'Pediste muchos contactos seguidos, probá más tarde',
+  });
+  app.get('/campos/:id/contacto', async (req): Promise<CampoContacto> => {
+    const user = requireUser(req);
+    const { id } = IdParams.parse(req.params);
+    const row = await getCampoRow(app.db, id);
+    if (!row) throw new AppError('not_found', 404, 'Campo no encontrado');
+    const role = await getActiveRole(app.db, user.id, id, app.clock.now());
+    if (!role) {
+      if (row.hidden) throw new AppError('not_found', 404, 'Campo no encontrado');
+      await assertSameSandbox(app.db, user, id);
+    }
+    if (!puedeVerContacto(row.contactoVisibilidad, role) || !row.contactoTelefono) {
+      throw new AppError('contacto_no_disponible', 403, 'El responsable no comparte el contacto');
+    }
+    // Solo cuenta para quien no es miembro: los miembros ya lo tienen en la ficha.
+    if (!role) await contactoLimiter.hit(user.id);
+    app.track(user.id, id, 'contacto_visto');
+    return { nombre: row.contactoNombre, telefono: row.contactoTelefono };
   });
 
   // PATCH /v1/campos/:id (solo responsable)
@@ -103,7 +135,7 @@ const routes: FastifyPluginAsync = async (app) => {
     const patch = UpdateCampoInput.parse(req.body);
     const campo = await updateCampo(app.db, id, patch);
     if (patch.location !== undefined) await prefetchClima(campo);
-    return toFullCampo(campo);
+    return toFullCampo(campo, 'responsable');
   });
 
   // DELETE /v1/campos/:id (solo responsable, soft delete)
@@ -148,7 +180,11 @@ const routes: FastifyPluginAsync = async (app) => {
     return {
       items: rows.map((r) => {
         const m = byId.get(r.id)!;
-        return { ...toFullCampo(r), role: m.role, expiresAt: m.expiresAt?.toISOString() ?? null };
+        return {
+          ...toFullCampo(r, m.role),
+          role: m.role,
+          expiresAt: m.expiresAt?.toISOString() ?? null,
+        };
       }),
     };
   });

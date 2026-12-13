@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { rateLimits } from '../../src/db/schema';
 import { createRateLimiter } from '../../src/modules/auth/rate-limit';
 import { inject } from '../factories';
@@ -51,6 +51,9 @@ describe('rate limit en la DB', () => {
   });
 
   it('createRateLimiter: ventana fija con el reloj inyectado y claves con prefijo', async () => {
+    // `hit` limpia filas vencidas con probabilidad 1%: sin fijar el azar, a veces borra
+    // 'otro:k' (vencida tras avanzar el reloj) y falla el chequeo final.
+    const random = vi.spyOn(Math, 'random').mockReturnValue(0.5);
     const opts = { name: 'prueba', max: 2, windowMs: 1000 };
     const l1 = createRateLimiter(appA, opts);
     const l2 = createRateLimiter(appB, opts);
@@ -70,5 +73,6 @@ describe('rate limit en la DB', () => {
     expect(row.count).toBe(3);
     expect(row.resetAt.toISOString()).toBe('2026-12-13T12:00:02.000Z');
     expect(rows.map((r) => r.key).sort()).toEqual(['otro:k', 'prueba:k']);
+    random.mockRestore();
   });
 });

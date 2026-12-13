@@ -75,6 +75,7 @@ export async function createCampo(
         comoLlegar: input.comoLlegar ?? null,
         contactoNombre: input.contacto?.nombre ?? null,
         contactoTelefono: input.contacto?.telefono ?? null,
+        contactoVisibilidad: input.contactoVisibilidad,
         showResponsableName: input.showResponsableName,
         hidden: input.hidden,
         modoLotes: input.modoLotes,
@@ -144,6 +145,7 @@ export async function updateCampo(
   if (patch.comoLlegar !== undefined) set.comoLlegar = patch.comoLlegar;
   if (patch.contacto?.nombre !== undefined) set.contactoNombre = patch.contacto.nombre;
   if (patch.contacto?.telefono !== undefined) set.contactoTelefono = patch.contacto.telefono;
+  if (patch.contactoVisibilidad !== undefined) set.contactoVisibilidad = patch.contactoVisibilidad;
   if (patch.showResponsableName !== undefined) set.showResponsableName = patch.showResponsableName;
   if (patch.hidden !== undefined) set.hidden = patch.hidden;
   if (patch.modoLotes !== undefined) set.modoLotes = patch.modoLotes;

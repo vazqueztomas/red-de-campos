@@ -1,4 +1,10 @@
-import type { CreateCampoInput, FullCampo, LatLng, UpdateCampoInput } from '@campos/shared/campos';
+import type {
+  ContactoVisibilidad,
+  CreateCampoInput,
+  FullCampo,
+  LatLng,
+  UpdateCampoInput,
+} from '@campos/shared/campos';
 
 /** Estado del formulario (los campos de texto viven como string). */
 export interface CampoFormState {
@@ -11,6 +17,7 @@ export interface CampoFormState {
   comoLlegar: string;
   contactoNombre: string;
   contactoTelefono: string;
+  contactoVisibilidad: ContactoVisibilidad;
   showResponsableName: boolean;
   hidden: boolean;
   modoLotes: boolean;
@@ -27,6 +34,7 @@ export const EMPTY_FORM: CampoFormState = {
   comoLlegar: '',
   contactoNombre: '',
   contactoTelefono: '',
+  contactoVisibilidad: 'miembros',
   showResponsableName: false,
   hidden: false,
   modoLotes: false,
@@ -91,6 +99,7 @@ export function buildCreateInput(s: CampoFormState): CreateCampoInput {
     superficieHa: parseSuperficie(s.superficieHa) as number,
     comoLlegar: opt(s.comoLlegar),
     contacto: nombre || telefono ? { nombre, telefono } : undefined,
+    contactoVisibilidad: s.contactoVisibilidad,
     showResponsableName: s.showResponsableName,
     hidden: s.hidden,
     modoLotes: s.modoLotes,
@@ -108,6 +117,7 @@ export function formFromCampo(c: FullCampo): CampoFormState {
     comoLlegar: c.comoLlegar ?? '',
     contactoNombre: c.contactoNombre ?? '',
     contactoTelefono: c.contactoTelefono ?? '',
+    contactoVisibilidad: c.contactoVisibilidad ?? 'miembros',
     showResponsableName: c.showResponsableName,
     hidden: c.hidden,
     modoLotes: c.modoLotes,
@@ -138,6 +148,9 @@ export function buildUpdateInput(original: CampoFormState, next: CampoFormState)
     contacto.telefono = opt(next.contactoTelefono) ?? null;
   }
   if (Object.keys(contacto).length > 0) patch.contacto = contacto;
+  if (next.contactoVisibilidad !== original.contactoVisibilidad) {
+    patch.contactoVisibilidad = next.contactoVisibilidad;
+  }
   if (next.showResponsableName !== original.showResponsableName) {
     patch.showResponsableName = next.showResponsableName;
   }

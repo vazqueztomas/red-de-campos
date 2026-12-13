@@ -1,6 +1,11 @@
 import { superficieRango } from '@campos/shared/campos';
 import { describe, expect, it } from 'vitest';
-import { type CampoRow, toFullCampo, toPublicCampo } from '../../src/modules/campos/serializers';
+import {
+  type CampoRow,
+  puedeVerContacto,
+  toFullCampo,
+  toPublicCampo,
+} from '../../src/modules/campos/serializers';
 
 const row: CampoRow = {
   id: 'c1',
@@ -18,6 +23,7 @@ const row: CampoRow = {
   comoLlegar: 'Ruta 8 km 200, tranquera azul',
   contactoNombre: 'Juan',
   contactoTelefono: '+54911',
+  contactoVisibilidad: 'miembros',
   showResponsableName: false,
   hidden: false,
   moderatedHiddenAt: null,
@@ -103,12 +109,35 @@ describe('toPublicCampo', () => {
 
 describe('toFullCampo', () => {
   it('incluye la ubicación real y los datos privados', () => {
-    const full = toFullCampo(row);
+    const full = toFullCampo(row, 'lector');
     expect(full.location).toEqual({ lat: -33.9, lng: -60.5 });
     expect(full.superficieHa).toBe(250);
     expect(full.comoLlegar).toBe('Ruta 8 km 200, tranquera azul');
     expect(full.contactoNombre).toBe('Juan');
     expect(full.ubicacionAprox).toEqual({ lat: -33.92, lng: -60.52 });
     expect(full.createdAt).toBe('2026-12-13T00:00:00.000Z');
+  });
+});
+
+describe('contacto según contacto_visibilidad', () => {
+  it('nadie: solo el responsable lo ve en la ficha completa', () => {
+    const r = { ...row, contactoVisibilidad: 'nadie' };
+    expect(toFullCampo(r, 'responsable').contactoTelefono).toBe('+54911');
+    expect(toFullCampo(r, 'editor').contactoTelefono).toBeNull();
+    expect(toFullCampo(r, 'lector').contactoNombre).toBeNull();
+  });
+
+  it('matriz de quién puede verlo', () => {
+    expect(puedeVerContacto('nadie', null)).toBe(false);
+    expect(puedeVerContacto('miembros', null)).toBe(false);
+    expect(puedeVerContacto('cuentas', null)).toBe(true);
+    expect(puedeVerContacto('miembros', 'lector')).toBe(true);
+    expect(puedeVerContacto('nadie', 'responsable')).toBe(true);
+  });
+
+  it('la ficha pública nunca lleva el contacto, aunque sea para cualquier cuenta', () => {
+    const pub = toPublicCampo({ ...row, contactoVisibilidad: 'cuentas' });
+    expect(JSON.stringify(pub)).not.toContain('54911');
+    expect(pub).not.toHaveProperty('contactoTelefono');
   });
 });

@@ -224,6 +224,7 @@ export async function ensureDemoData(
       superficieHa: cfg.superficieHa,
       comoLlegar: `Datos de demostración. Desde ${cfg.localidad}, camino rural 8 km.`,
       contacto: { nombre: u.responsable.nombre, telefono: '+54 9 11 0000-0000' },
+      contactoVisibilidad: idx === 0 ? 'cuentas' : 'miembros',
       showResponsableName: true,
       hidden: false,
       modoLotes: cfg.modoLotes,

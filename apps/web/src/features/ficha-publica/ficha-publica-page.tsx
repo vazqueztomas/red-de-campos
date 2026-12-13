@@ -18,6 +18,7 @@ import { SolicitarModal } from '@/features/acceso/solicitar-modal';
 import { useErrorText } from '@/features/acceso/use-error-text';
 import { btnPrimary, btnSecondary } from '@/features/campo-form/ui';
 import { CondicionesPrevias } from '@/features/clima/condiciones-previas';
+import { VerContacto } from '@/features/contacto/ver-contacto';
 import { CompartirCampo } from '@/features/invitar/compartir-campo';
 import { SueloReferenciaBloque } from '@/features/suelo-referencia/suelo-referencia';
 import { ApiError } from '@/lib/api';
@@ -174,6 +175,10 @@ export function FichaPublicaPage({ id }: { id: string }) {
         />
         <p className="mt-1 text-xs text-tinta-2">{t('ubicacionAviso')}</p>
       </section>
+
+      {ficha.contactoDisponible && (
+        <VerContacto campoId={id} campoNombre={ficha.name} countryCode={ficha.countryCode} />
+      )}
 
       <dl className="grid grid-cols-2 gap-2">
         <div className="rounded border-[1.5px] bg-superficie p-3">

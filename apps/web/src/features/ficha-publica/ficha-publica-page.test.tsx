@@ -63,6 +63,17 @@ describe('ficha pública', () => {
     expect(screen.getByRole('button', { name: 'Solicitar acceso' })).toBeTruthy();
   });
 
+  it('"Ver contacto" solo si el responsable lo comparte con cualquier cuenta', async () => {
+    apiMock.mockResolvedValueOnce({ ...PUB, access: 'none', contactoDisponible: true });
+    renderIntl(<FichaPublicaPage id="c1" />);
+    expect(await screen.findByRole('button', { name: 'Ver contacto' })).toBeTruthy();
+    cleanup();
+    apiMock.mockResolvedValueOnce({ ...PUB, access: 'none' });
+    renderIntl(<FichaPublicaPage id="c1" />);
+    await screen.findByRole('heading', { name: 'La Unión' });
+    expect(screen.queryByRole('button', { name: 'Ver contacto' })).toBeNull();
+  });
+
   it('muestra el nombre del responsable solo si la API lo manda', async () => {
     apiMock.mockResolvedValueOnce({ ...PUB, access: 'none', responsableNombre: 'Juan Pérez' });
     renderIntl(<FichaPublicaPage id="c1" />);

@@ -1,5 +1,5 @@
 {
-  "id": "fb549a92-b994-4acd-98fe-648d2927a9a7",
+  "id": "fa9b759f-4b84-474f-952d-a30b3fe0de6c",
   "prevId": "c75483d9-444b-4609-836e-99864221d920",
   "version": "7",
   "dialect": "postgresql",
@@ -1118,6 +1118,13 @@
           "primaryKey": false,
           "notNull": false
         },
+        "contacto_visibilidad": {
+          "name": "contacto_visibilidad",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'miembros'"
+        },
         "show_responsable_name": {
           "name": "show_responsable_name",
           "type": "boolean",
@@ -1336,7 +1343,12 @@
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {},
+      "checkConstraints": {
+        "campos_contacto_visibilidad_check": {
+          "name": "campos_contacto_visibilidad_check",
+          "value": "\"campos\".\"contacto_visibilidad\" IN ('nadie', 'miembros', 'cuentas')"
+        }
+      },
       "isRLSEnabled": false
     },
     "public.invitations": {
@@ -3569,124 +3581,6 @@
           "onUpdate": "no action"
         }
       },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.suelo_unidades": {
-      "name": "suelo_unidades",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "fuente": {
-          "name": "fuente",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "fuente_id": {
-          "name": "fuente_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "simbolo": {
-          "name": "simbolo",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "nombre": {
-          "name": "nombre",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "tipo": {
-          "name": "tipo",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "capacidad_uso": {
-          "name": "capacidad_uso",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "paisaje": {
-          "name": "paisaje",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "componentes": {
-          "name": "componentes",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "geom": {
-          "name": "geom",
-          "type": "geometry(MultiPolygon,4326)",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {
-        "suelo_unidades_fuente_unq": {
-          "name": "suelo_unidades_fuente_unq",
-          "columns": [
-            {
-              "expression": "fuente",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "fuente_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "suelo_unidades_geom_gix": {
-          "name": "suelo_unidades_geom_gix",
-          "columns": [
-            {
-              "expression": "geom",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "gist",
-          "with": {}
-        }
-      },
-      "foreignKeys": {},
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},

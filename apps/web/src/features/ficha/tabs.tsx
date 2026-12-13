@@ -5,6 +5,7 @@ import type { Novedad, NovedadesPage } from '@campos/shared/novedades';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
+import { ContactoBotones } from '@/features/contacto/contacto-botones';
 import { api } from '@/lib/api';
 import { paths } from '@/lib/routes';
 import { CampoMapaLazy } from './campo-mapa-lazy';
@@ -43,15 +44,23 @@ export function ResumenTab({
         lotes={ficha.lotes}
         className="h-56 w-full rounded"
       />
+      {campo.contactoTelefono && (
+        <section className="space-y-1">
+          <h2 className="text-sm text-tinta-2">{t('contacto')}</h2>
+          <ContactoBotones
+            nombre={campo.contactoNombre}
+            telefono={campo.contactoTelefono}
+            countryCode={campo.countryCode}
+            campoNombre={campo.name}
+          />
+        </section>
+      )}
       <dl className="grid grid-cols-2 gap-3 text-sm">
         <Dato label={t('ubicacion')} value={[campo.localidad, zona].filter(Boolean).join(' · ')} />
         <Dato label={t('superficie')} value={`${campo.superficieHa} ha`} />
         {campo.comoLlegar && <Dato label={t('comoLlegar')} value={campo.comoLlegar} />}
-        {(campo.contactoNombre || campo.contactoTelefono) && (
-          <Dato
-            label={t('contacto')}
-            value={[campo.contactoNombre, campo.contactoTelefono].filter(Boolean).join(' · ')}
-          />
+        {campo.contactoNombre && !campo.contactoTelefono && (
+          <Dato label={t('contacto')} value={campo.contactoNombre} />
         )}
         <Dato
           label={t('lluviaCampana', { campana: acumulados.campanaActual })}
