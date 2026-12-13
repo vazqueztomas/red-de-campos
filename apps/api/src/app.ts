@@ -29,6 +29,9 @@ const here = dirname(fileURLToPath(import.meta.url));
 export async function buildApp(deps: AppDeps) {
   const app = Fastify({
     logger: deps.config.NODE_ENV === 'test' ? false : { level: 'info' },
+    // En Vercel `req.ip` tiene que salir de X-Forwarded-For (Vercel lo pisa con la IP real del
+    // cliente); si no, todos los pedidos comparten la IP del proxy y el rate limit es global.
+    trustProxy: deps.config.TRUST_PROXY ?? false,
   });
 
   registerErrorHandler(app);
