@@ -8,6 +8,7 @@ import { buildApp } from './app';
 import { loadConfig } from './config';
 import { createDb } from './db/client';
 import { createDeps } from './deps';
+import { registerClima } from './modules/clima/cron';
 import { registerWorkers } from './modules/jobs/workers';
 import { registerExpiryCron } from './modules/vencimientos';
 
@@ -28,6 +29,7 @@ async function init(): Promise<FastifyInstance> {
   await registerWorkers(deps);
   const app = await buildApp(deps);
   await registerExpiryCron(app);
+  await registerClima(app);
   await app.ready();
   return app;
 }
