@@ -8,6 +8,7 @@ import type { Config } from './config';
 import type { Db } from './db/client';
 import { registerErrorHandler } from './http/errors';
 import { registerResolveSession } from './modules/auth/session';
+import type { ClimaProvider } from './modules/clima/provider';
 import type { Jobs } from './modules/jobs';
 import type { Mailer } from './modules/mailer';
 import type { Storage } from './modules/storage';
@@ -21,6 +22,8 @@ export interface AppDeps {
   mailer: Mailer;
   storage: Storage;
   jobs: Jobs;
+  /** Clima diario por celda (default: NASA POWER). Los tests lo reemplazan por un fake. */
+  clima?: ClimaProvider;
 }
 
 const here = dirname(fileURLToPath(import.meta.url));

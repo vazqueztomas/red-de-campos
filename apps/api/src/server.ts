@@ -3,6 +3,7 @@ import { loadConfig } from './config';
 import { createDb } from './db/client';
 import { createDeps } from './deps';
 import { loadDotEnv } from './env';
+import { registerClima } from './modules/clima/cron';
 import { registerWorkers } from './modules/jobs/workers';
 import { registerExpiryCron } from './modules/vencimientos';
 
@@ -22,6 +23,7 @@ const { jobs } = deps;
 await registerWorkers(deps);
 const app = await buildApp(deps);
 await registerExpiryCron(app);
+await registerClima(app);
 
 // Sin Vercel Cron: un intervalo procesa la cola y otro dispara `runDaily` una vez por día UTC,
 // a partir de las 11:00 (si el proceso arranca más tarde, corre ese mismo día).
