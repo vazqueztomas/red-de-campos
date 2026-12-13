@@ -12,7 +12,8 @@
       "!**/.next",
       "!**/drizzle/meta",
       "!**/next-env.d.ts",
-      "!pnpm-lock.yaml"
+      "!pnpm-lock.yaml",
+      "!docs"
     ]
   },
   "formatter": {

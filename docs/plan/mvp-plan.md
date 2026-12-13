@@ -751,3 +751,35 @@ Nota: A3 y A4 tocan dos archivos de `modules/campos` y `modules/access` respecti
 **Ola 6 — deploy (con la persona, no automático).** 10.1 y 10.2 necesitan cuentas y credenciales reales (Neon/Railway, Fly, Vercel, R2, Resend), así que no se lanzan como subagentes sin supervisión.
 
 **Camino crítico:** Ola 0 → A9 → B1/B2 → C1 → D5 → E1. Con la Ola 0 bien hecha, son 6 pasos en serie en lugar de ~45 tareas.
+
+---
+
+## Adenda (2026-12-13, pedido de Tomas): entorno local espejo de producción
+
+**Requisito:** todo el stack se levanta en local con un solo comando y se comporta como producción, para poder probar de punta a punta sin cuentas externas. Las suites de las olas siguientes (API y Playwright) corren contra ese entorno.
+
+### Tarea 0.5: `pnpm stack:up` — stack local completo
+
+- `docker-compose.yml` con tres perfiles de servicios: `db` (PostGIS 16, igual que prod), `api` (Dockerfile multi-stage, el mismo que va a usar el deploy 10.1, con migraciones al arrancar) y `web` (build de producción de Next.js, no `next dev`, para probar el service worker y el modo offline de verdad).
+- Equivalentes locales de los servicios externos, con la **misma interfaz** que en prod:
+  - Email: driver `console` + una bandeja web local (Mailpit en el compose, SMTP) para abrir los links de aprobación y verificación. El driver `smtp` solo se usa en local; en prod es Resend.
+  - Archivos: MinIO en el compose, con la API S3 y URLs firmadas, ejercitando el **mismo driver R2/S3** de prod (cambia solo el endpoint y las credenciales). El driver `local` en disco queda para tests unitarios.
+  - Mapas: proveedor de teselas configurable por env; en local, un servidor de teselas raster simple o el proveedor definitivo con una clave de desarrollo.
+  - Jobs: pg-boss real sobre el mismo Postgres.
+- Comandos: `pnpm stack:up` (levanta todo, migra y siembra), `pnpm stack:down`, `pnpm stack:reset` (borra volúmenes, solo local), `pnpm stack:logs`.
+- `.env.local.example` con todas las variables y un test de humo `pnpm stack:smoke` (health, registro, búsqueda, subida firmada a MinIO, email en la bandeja).
+- **Paridad documentada:** una tabla en `CLAUDE.md` con "qué es igual a prod" y "qué cambia" (email, storage, dominio/HTTPS, mapas).
+- Playwright (8.x, 9.x) apunta a `http://localhost:3000` del stack, no a un servidor ad hoc.
+- Nota de entorno: Docker no corre en el entorno de desarrollo remoto de los agentes (el daemon está caído), así que esta tarea se escribe y se revisa ahí, pero **se verifica corriéndola en la máquina de Tomas** (o en CI).
+
+Commit: `chore(stack): add full local stack mirroring production`
+
+## Estado después de la Ola 1
+
+Hechas y mergeadas: 0.x, 1.x, 2.x, 3.x, 4.1, 5.1–5.6, 6.1, 6.2, 7.1, 7.2 (solo resumen), 8.1, 9.1, 10.3 (borrador). Quedan: 0.5, 4.2, 5.7, 5.8, 5.9, 6.3, 7.3, el cableado de integración (abajo) y las pantallas 8.2–8.9, 9.2, 9.3.
+
+**Cableado de integración pendiente (de los reportes de la Ola 1):**
+1. `claimPendingInvitations` (A5) se llama desde `verify-email` y el registro (A1).
+2. Los emails `access_decided` y `access_expiring` tienen que llevar `campoId` (A4, A5, 6.3).
+3. Eventos de uso: `ficha_vista` (5.9), `analisis_cargado` (5.7).
+4. El acceso directo a una cuenta existente (A5) hoy no manda email.

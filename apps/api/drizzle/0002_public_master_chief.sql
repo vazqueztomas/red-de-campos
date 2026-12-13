@@ -1,0 +1,1 @@
+CREATE INDEX "campos_localidad_trgm" ON "campos" USING gin (immutable_unaccent("localidad") gin_trgm_ops);
