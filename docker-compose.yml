@@ -22,7 +22,7 @@ services:
 
   # Storage S3 local: el mismo driver que R2 en prod (cambia solo el endpoint y las credenciales).
   minio:
-    image: minio/minio:latest
+    image: cgr.dev/chainguard/minio:latest
     command: server /data --console-address ":9001"
     ports:
       - "9000:9000" # API S3 (las URLs firmadas apuntan a localhost:9000)
@@ -36,7 +36,7 @@ services:
 
   # Crea el bucket (privado) y termina. La API espera a que termine bien.
   minio-init:
-    image: minio/mc:latest
+    image: cgr.dev/chainguard/minio-client:latest-dev
     depends_on:
       - minio
     restart: "no"
