@@ -17,7 +17,9 @@
     "unknown_error": "Algo salió mal. Probá de nuevo."
   },
   "map": {
-    "label": "Mapa"
+    "label": "Mapa",
+    "satelite": "Satélite",
+    "mapa": "Mapa"
   },
   "offline": {
     "title": "Sin conexión",
