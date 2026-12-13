@@ -1,7 +1,7 @@
 import { DEMO_EMAIL_DOMAIN } from '@campos/shared/demo';
 import { like } from 'drizzle-orm';
 import type { LightMyRequestResponse } from 'fastify';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Config } from '../../src/config';
 import { loadConfig } from '../../src/config';
 import { usageEvents, users } from '../../src/db/schema';
