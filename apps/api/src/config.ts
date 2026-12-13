@@ -18,6 +18,10 @@ const EnvSchema = z.object({
   TERMS_VERSION: z.string().default('2026-12'),
   MAIL_OUTBOX_DIR: z.string().default('.mail-outbox'),
   UPLOADS_DIR: z.string().default('.uploads'),
+  // URL pública de la API (se usa para armar URLs firmadas del storage local).
+  API_ORIGIN: z.string().url().default('http://localhost:3001'),
+  // Secreto para firmar URLs del driver de storage local (solo desarrollo/test).
+  STORAGE_SIGNING_SECRET: z.string().default('dev-only-secret-change-me'),
 });
 
 export type Config = Omit<z.infer<typeof EnvSchema>, 'ALLOWED_ORIGINS'> & {

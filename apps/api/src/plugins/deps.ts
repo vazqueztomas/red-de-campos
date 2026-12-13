@@ -4,12 +4,21 @@ import type { AppDeps } from '../app';
 import type { Clock } from '../clock';
 import type { Config } from '../config';
 import type { Db } from '../db/client';
+import type { Jobs } from '../modules/jobs';
+import type { Mailer } from '../modules/mailer';
+import type { Storage } from '../modules/storage';
+import { createTrack, type Track } from '../modules/usage/track';
 
 declare module 'fastify' {
   interface FastifyInstance {
     config: Config;
     db: Db;
     clock: Clock;
+    mailer: Mailer;
+    storage: Storage;
+    jobs: Jobs;
+    /** Métrica de uso, no bloqueante: `app.track(userId, campoId, 'ficha_vista')`. */
+    track: Track;
   }
 }
 
@@ -18,4 +27,8 @@ export default fp(async (app: FastifyInstance, deps: AppDeps) => {
   app.decorate('config', deps.config);
   app.decorate('db', deps.db);
   app.decorate('clock', deps.clock);
+  app.decorate('mailer', deps.mailer);
+  app.decorate('storage', deps.storage);
+  app.decorate('jobs', deps.jobs);
+  app.decorate('track', createTrack(deps.db, app.log));
 });

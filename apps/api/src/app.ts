@@ -6,6 +6,9 @@ import type { Clock } from './clock';
 import type { Config } from './config';
 import type { Db } from './db/client';
 import { registerErrorHandler } from './http/errors';
+import type { Jobs } from './modules/jobs';
+import type { Mailer } from './modules/mailer';
+import type { Storage } from './modules/storage';
 import csrfPlugin from './plugins/csrf';
 import depsPlugin from './plugins/deps';
 
@@ -13,6 +16,9 @@ export interface AppDeps {
   config: Config;
   db: Db;
   clock: Clock;
+  mailer: Mailer;
+  storage: Storage;
+  jobs: Jobs;
 }
 
 const here = dirname(fileURLToPath(import.meta.url));

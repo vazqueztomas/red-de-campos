@@ -1,13 +1,13 @@
 import { buildApp } from './app';
-import { systemClock } from './clock';
 import { loadConfig } from './config';
 import { createDb } from './db/client';
+import { createDeps } from './deps';
 import { loadDotEnv } from './env';
 
 loadDotEnv();
 const config = loadConfig();
 const { db, pool } = createDb(config.DATABASE_URL);
-const app = await buildApp({ config, db, clock: systemClock });
+const app = await buildApp(createDeps(config, db));
 
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {
   process.on(signal, async () => {
