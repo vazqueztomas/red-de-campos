@@ -32,7 +32,6 @@
     "mapa": {
       "titulo": "Marcá el punto del campo",
       "ayuda": "Tocá el mapa donde está el campo (por ejemplo, el casco o la entrada). Tu ubicación exacta no se muestra a nadie sin acceso.",
-      "satelite": "Vista satelital",
       "usarMiUbicacion": "Usar mi ubicación",
       "sinUbicacion": "No se pudo obtener tu ubicación.",
       "latitud": "Latitud",

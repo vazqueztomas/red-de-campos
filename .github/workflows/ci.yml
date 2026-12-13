@@ -60,6 +60,8 @@ jobs:
       MAIL_DRIVER: console
       STORAGE_DRIVER: local
       E2E_NO_WEBSERVER: "1"
+      # Las e2e loguean decenas de veces desde 127.0.0.1; el límite de producción es 10 por minuto.
+      AUTH_LOGIN_MAX_PER_MINUTE: "1000"
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4

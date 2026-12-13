@@ -21,6 +21,10 @@
   --color-aviso-tinta: #7a4e00;
   --color-peligro: #a3261b;
   --color-peligro-suave: #fbe3df;
+  /* Marca (logo Tranquera) */
+  --color-tierra: #7a4e2a;
+  --color-paja: #e3b98a;
+  --color-crema: #f1e6d2;
 
   --radius-sm: 0.625rem;
   --radius-md: 0.625rem;

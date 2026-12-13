@@ -16,7 +16,8 @@ ENV_FILE=""
 docker compose $ENV_FILE up -d --build --wait
 
 echo "Sembrando datos de desarrollo (pnpm db:seed dentro de la API)..."
-if ! docker compose $ENV_FILE exec -T api pnpm db:seed; then
+# La API corre con NODE_ENV=production y el seed se niega a correr así; esta DB es siempre la local del compose.
+if ! docker compose $ENV_FILE exec -T -e NODE_ENV=development api pnpm db:seed; then
   echo "aviso: el seed falló o no está implementado todavía; el stack igual está arriba." >&2
 fi
 

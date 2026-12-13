@@ -24,6 +24,7 @@ Documentos de referencia: diseño `2026-12-13-red-de-campos-design.md` y plan `p
 - Puertos: API `3001`, web `3000`, DB `5432`.
 - Seed: `pnpm db:seed` (idempotente) siembra geografía y datos de desarrollo: 5 campos (Pergamino, Junín, Tandil; 2 en modo lotes con polígonos), 2 años de lluvias con acumulados, cultivos por campaña, 2 análisis de suelo, 1 solicitud de acceso pendiente (muestreador → Los Tres Ceibos) y 1 acceso del muestreador a El Ombú que vence en 3 días y medio (para probar el aviso). No envía emails.
 - Credenciales de seed (emails ya verificados, contraseña `campos-dev-2026`): `responsable@campos.test` (dueño de los 5 campos), `muestreador@campos.test`, `admin@campos.test` (admin). Definidas en `apps/api/src/db/seed.ts`; las usa e2e vía `apps/web/e2e/seed-users.ts` y un test verifica que coincidan.
+- Mapas: proveedor de prod = ArcGIS Location Platform (Esri), `NEXT_PUBLIC_ARCGIS_API_KEY` (mapa base raster `arcgis/outdoor` + satélite World Imagery, botón "Satélite" en `<Mapa>`). Lógica en `apps/web/src/components/map/providers.ts`. Sin clave se usan OSM/Esri públicos, que no admiten tráfico de producción.
 - `pnpm db:reset`: borra los esquemas `public` y `drizzle`, migra y siembra. Aborta con `NODE_ENV=production` o si `DATABASE_URL` no apunta a localhost.
 
 - Para probar de punta a punta como en prod, usar el stack completo (sección siguiente). Servicios sandbox del modo `pnpm dev`: mailer en modo `console` (los emails se escriben en `apps/api/.mail-outbox/`); storage en modo `local` (`apps/api/.uploads/`).
@@ -37,7 +38,10 @@ Levanta con un comando todo lo que corre en prod, más equivalentes locales de l
 - URLs: web `http://localhost:3000`, API `http://localhost:3001`, Mailpit `http://localhost:8025`, consola MinIO `http://localhost:9001`, S3 `http://localhost:9000`. Variables opcionales: `.env.local.example` (copiar a `.env.local`).
 - El rewrite `/api/*` de la web se resuelve en el BUILD (`API_URL`, build arg del Dockerfile web, `http://api:3001` en el compose). Cambiarlo exige `docker compose build web`.
 - Playwright apunta a `http://localhost:3000` del stack (`E2E_NO_WEBSERVER=1 pnpm --filter web test:e2e`).
-- Nota: el stack nunca se pudo ejecutar en el entorno de desarrollo remoto (sin daemon de Docker); se verifica en la máquina de Tomas o en CI.
+- Verificado en la máquina de Tomas (Windows 11 + Docker Desktop, 2026-12-13): `stack:up` + `stack:smoke` OK.
+- MinIO usa imágenes de Chainguard (`cgr.dev/chainguard/minio`, `cgr.dev/chainguard/minio-client:latest-dev`): `minio/minio` y `minio/mc` ya no existen en Docker Hub.
+- `.gitattributes` fuerza LF en `*.sh`: con CRLF (checkout en Windows) el initdb de Postgres falla con exit 126.
+- El seed del stack corre con `NODE_ENV=development` porque la API del compose corre en `production` y el seed se niega.
 
 ### Paridad con producción
 
@@ -50,7 +54,7 @@ Levanta con un comando todo lo que corre en prod, más equivalentes locales de l
 | Email           | Mismas plantillas, mismos jobs `send_email` y reintentos                                               | Driver `smtp` (nodemailer) hacia Mailpit en vez de Resend; sin SPF/DKIM, nada sale a internet                                                                                                                                                                              |
 | Archivos        | Mismo puerto `Storage`, URLs firmadas que vencen, bucket/store privado, subida directa del navegador   | Prod usa Vercel Blob (`blob`); el stack usa el driver S3 (`r2`) contra MinIO: `R2_ENDPOINT=http://minio:9000`, `R2_FORCE_PATH_STYLE=true` y `R2_PUBLIC_ENDPOINT=http://localhost:9000` (host con el que se firma para el navegador); credenciales de MinIO; sin CORS de R2 |
 | Dominio / HTTPS | Mismo `WEB_ORIGIN`/CSRF/allowlist de orígenes                                                          | `http://localhost`, sin TLS (la cookie `Secure` funciona en `localhost` en Chrome/Firefox; Safari puede rechazarla) y sin CDN                                                                                                                                              |
-| Mapas           | Mismo componente `<Mapa>` y proveedor configurable por env                                             | Teselas de OpenStreetMap por defecto o `NEXT_PUBLIC_MAP_TILES_URL`; sin clave de producción                                                                                                                                                                                |
+| Mapas           | Mismo componente `<Mapa>` y proveedor configurable por env                                             | Sin `NEXT_PUBLIC_ARCGIS_API_KEY`: OSM y World Imagery públicos (solo dev); con ella, igual que prod                                                                                                                                                                        |
 
 ## Cómo correr los tests
 

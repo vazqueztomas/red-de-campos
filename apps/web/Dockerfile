@@ -23,6 +23,8 @@ ARG API_URL=http://api:3001
 ARG NEXT_PUBLIC_API_BASE=/api
 ARG NEXT_PUBLIC_MAP_TILES_URL
 ARG NEXT_PUBLIC_MAP_TILES_ATTRIBUTION
+ARG NEXT_PUBLIC_ARCGIS_API_KEY
+ARG NEXT_PUBLIC_ARCGIS_BASEMAP_STYLE
 ARG NEXT_PUBLIC_BUILD_ID=local
 ENV API_URL=$API_URL \
     NEXT_PUBLIC_API_BASE=$NEXT_PUBLIC_API_BASE \
@@ -33,7 +35,7 @@ COPY packages/shared ./packages/shared
 COPY apps/web ./apps/web
 # next/font/google baja las fuentes en el build: necesita red.
 # Los ARG vacíos se des-definen: la web usa `??` y un string vacío pisaría el valor por defecto.
-RUN for v in NEXT_PUBLIC_MAP_TILES_URL NEXT_PUBLIC_MAP_TILES_ATTRIBUTION; do \
+RUN for v in NEXT_PUBLIC_MAP_TILES_URL NEXT_PUBLIC_MAP_TILES_ATTRIBUTION NEXT_PUBLIC_ARCGIS_API_KEY NEXT_PUBLIC_ARCGIS_BASEMAP_STYLE; do \
       eval "[ -n \"\${$v}\" ] || unset $v"; \
     done; \
     pnpm --filter web build

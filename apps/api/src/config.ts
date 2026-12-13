@@ -30,6 +30,8 @@ const EnvSchema = z.object({
   BLOB_READ_WRITE_TOKEN: z.string().optional(),
   TERMS_VERSION: z.string().default('2026-12'),
   MAIL_OUTBOX_DIR: z.string().default('.mail-outbox'),
+  // Solo fuera de producción: sube el límite de logins por minuto por IP (e2e en CI loguea muchas veces).
+  AUTH_LOGIN_MAX_PER_MINUTE: z.coerce.number().int().min(1).optional(),
   UPLOADS_DIR: z.string().default('.uploads'),
   // URL pública de la API (se usa para armar URLs firmadas del storage local).
   API_ORIGIN: z.string().url().default('http://localhost:3001'),

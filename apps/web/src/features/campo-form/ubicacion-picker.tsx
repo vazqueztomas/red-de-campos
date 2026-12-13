@@ -7,8 +7,6 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Mapa } from '@/components/map';
 import { inputCls } from './ui';
 
-const ESRI_IMAGERY =
-  'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
 const POINT_SOURCE = 'campo-punto';
 
 interface Props {
@@ -32,13 +30,12 @@ function toFeatures(v: LatLng | null) {
   };
 }
 
-/** Mapa para marcar el punto del campo, con vista satelital (Esri World Imagery) opcional. */
+/** Mapa para marcar el punto del campo (la vista satelital la trae `<Mapa>`). */
 export function UbicacionPicker({ value, onChange, error }: Props) {
   const t = useTranslations('campo.crear.mapa');
   const mapRef = useRef<MapLibreMap | null>(null);
   const valueRef = useRef(value);
   valueRef.current = value;
-  const [satelite, setSatelite] = useState(false);
   const [geoError, setGeoError] = useState(false);
 
   const sync = useCallback((map: MapLibreMap, v: LatLng | null) => {
@@ -47,19 +44,6 @@ export function UbicacionPicker({ value, onChange, error }: Props) {
 
   const onReady = useCallback((map: MapLibreMap) => {
     mapRef.current = map;
-    map.addSource('esri', {
-      type: 'raster',
-      tiles: [ESRI_IMAGERY],
-      tileSize: 256,
-      maxzoom: 19,
-      attribution: 'Tiles &copy; Esri',
-    });
-    map.addLayer({
-      id: 'esri',
-      type: 'raster',
-      source: 'esri',
-      layout: { visibility: 'none' },
-    });
     map.addSource(POINT_SOURCE, { type: 'geojson', data: toFeatures(valueRef.current) });
     map.addLayer({
       id: 'campo-punto',
@@ -78,13 +62,6 @@ export function UbicacionPicker({ value, onChange, error }: Props) {
     const map = mapRef.current;
     if (map) sync(map, value);
   }, [value, sync]);
-
-  useEffect(() => {
-    const map = mapRef.current;
-    if (map?.getLayer('esri')) {
-      map.setLayoutProperty('esri', 'visibility', satelite ? 'visible' : 'none');
-    }
-  }, [satelite]);
 
   function locateMe() {
     setGeoError(false);
@@ -141,14 +118,6 @@ export function UbicacionPicker({ value, onChange, error }: Props) {
         onClick={(l) => onChange({ lat: l.lat, lng: l.lng })}
       />
       <div className="flex flex-wrap gap-4">
-        <label className="flex items-center gap-2">
-          <input
-            type="checkbox"
-            checked={satelite}
-            onChange={(e) => setSatelite(e.target.checked)}
-          />
-          {t('satelite')}
-        </label>
         <button type="button" className="underline" onClick={locateMe}>
           {t('usarMiUbicacion')}
         </button>

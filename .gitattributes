@@ -1,0 +1,4 @@
+# Scripts que corren dentro de contenedores Linux: siempre LF, aunque el checkout sea en Windows.
+*.sh text eol=lf
+Dockerfile text eol=lf
+*.dockerfile text eol=lf
