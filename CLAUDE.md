@@ -79,3 +79,7 @@ En el entorno de la Ola 0 el daemon de Docker no corría (`docker info` falla), 
 14. **Test de atomicidad de 3.2:** no se agregó un test que fuerce un fallo a mitad de la transacción (no hay un punto de inyección razonable); la transacción es la única forma de escritura.
 15. **Pendiente de verificar:** `docker-compose.yml`, `docker/initdb/02-test-db.sh` y el workflow de CI no se ejecutaron (sin Docker ni GitHub).
 16. El commit de `campanaDe` incluye un retoque de lint menor en `modules/campos/service.ts`.
+
+## Agentes en paralelo (Ola 1+)
+
+Todos comparten el mismo Postgres local. Cada agente exporta un `TEST_DB_NS` propio (ej. `export TEST_DB_NS=a3`) antes de correr tests; así no pisa `campos_template` ni `campos_test_*` de otro. Cada agente trabaja en su propio git worktree y rama `task/<id>`, no genera migraciones y no edita `app.ts`.
