@@ -4,7 +4,7 @@ import { createResendMailer } from '../../src/modules/mailer/resend';
 function mailer(fetchMock: typeof fetch) {
   return createResendMailer({
     apiKey: 're_test',
-    from: 'Red de Campos <avisos@example.com>',
+    from: 'Tranquera <avisos@example.com>',
     webOrigin: 'https://app.example.com',
     fetch: fetchMock,
   });
@@ -23,7 +23,7 @@ describe('driver Resend (fetch mockeado)', () => {
     expect((init.headers as Record<string, string>).authorization).toBe('Bearer re_test');
     const body = JSON.parse(init.body as string);
     expect(body.to).toEqual(['ana@test.com']);
-    expect(body.from).toBe('Red de Campos <avisos@example.com>');
+    expect(body.from).toBe('Tranquera <avisos@example.com>');
     expect(body.html).toContain('https://app.example.com/verificar-email?token=abc');
   });
 

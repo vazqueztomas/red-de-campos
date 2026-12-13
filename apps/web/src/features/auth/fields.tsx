@@ -2,7 +2,8 @@
 
 import { useId } from 'react';
 
-const inputCls = 'w-full rounded border px-3 py-2';
+const inputCls =
+  'min-h-12 w-full rounded border-[1.5px] border-linea-fuerte bg-superficie px-3 py-2 text-base';
 
 export function TextField({
   label,
@@ -27,9 +28,9 @@ export function TextField({
         aria-describedby={error ? `${id}-err` : undefined}
         {...props}
       />
-      {hint && !error && <p className="text-xs opacity-70">{hint}</p>}
+      {hint && !error && <p className="text-xs text-tinta-2">{hint}</p>}
       {error && (
-        <p id={`${id}-err`} role="alert" className="text-sm text-red-700">
+        <p id={`${id}-err`} role="alert" className="text-sm text-peligro">
           {error}
         </p>
       )}
@@ -40,12 +41,15 @@ export function TextField({
 export function FormError({ message }: { message: string | null }) {
   if (!message) return null;
   return (
-    <p role="alert" className="rounded border border-red-300 bg-red-50 p-2 text-sm text-red-800">
+    <p
+      role="alert"
+      className="rounded border border-peligro bg-peligro-suave p-2 text-sm text-peligro"
+    >
       {message}
     </p>
   );
 }
 
 export const buttonCls =
-  'rounded bg-green-700 px-4 py-2 font-medium text-white disabled:opacity-60';
-export const linkCls = 'text-green-800 underline';
+  'inline-flex min-h-14 items-center justify-center rounded bg-cultivo px-5 py-2 font-semibold text-white hover:bg-cultivo-oscuro disabled:opacity-60';
+export const linkCls = 'text-cultivo underline';

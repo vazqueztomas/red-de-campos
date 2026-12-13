@@ -14,7 +14,7 @@ interface Props {
 
 function FieldError({ msg }: { msg?: string }) {
   return msg ? (
-    <span role="alert" className="block text-sm text-red-700">
+    <span role="alert" className="block text-sm text-peligro">
       {msg}
     </span>
   ) : null;
@@ -27,7 +27,7 @@ export function DatosFields({ state, errors, lockCountry, onChange }: Props) {
     <section className="space-y-4">
       <h2 className="text-lg font-semibold">{t('datos.titulo')}</h2>
       <label className="block">
-        <span>{t('datos.nombre')}</span>
+        <span className="text-sm font-semibold">{t('datos.nombre')}</span>
         <input
           className={inputCls}
           value={state.name}
@@ -47,7 +47,7 @@ export function DatosFields({ state, errors, lockCountry, onChange }: Props) {
       />
 
       <label className="block">
-        <span>{t('datos.localidad')}</span>
+        <span className="text-sm font-semibold">{t('datos.localidad')}</span>
         <input
           className={inputCls}
           value={state.localidad}
@@ -58,19 +58,19 @@ export function DatosFields({ state, errors, lockCountry, onChange }: Props) {
       </label>
 
       <label className="block">
-        <span>{t('datos.superficie')}</span>
+        <span className="text-sm font-semibold">{t('datos.superficie')}</span>
         <input
           className={inputCls}
           inputMode="decimal"
           value={state.superficieHa}
           onChange={(e) => onChange({ superficieHa: e.target.value })}
         />
-        <span className="block text-sm opacity-70">{t('datos.superficieAyuda')}</span>
+        <span className="block text-sm text-tinta-2">{t('datos.superficieAyuda')}</span>
         <FieldError msg={err('superficieHa')} />
       </label>
 
       <label className="block">
-        <span>{t('datos.comoLlegar')}</span>
+        <span className="text-sm font-semibold">{t('datos.comoLlegar')}</span>
         <textarea
           className={inputCls}
           rows={3}
@@ -78,12 +78,12 @@ export function DatosFields({ state, errors, lockCountry, onChange }: Props) {
           value={state.comoLlegar}
           onChange={(e) => onChange({ comoLlegar: e.target.value })}
         />
-        <span className="block text-sm opacity-70">{t('datos.comoLlegarAyuda')}</span>
+        <span className="block text-sm text-tinta-2">{t('datos.comoLlegarAyuda')}</span>
       </label>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="block">
-          <span>{t('datos.contactoNombre')}</span>
+          <span className="text-sm font-semibold">{t('datos.contactoNombre')}</span>
           <input
             className={inputCls}
             value={state.contactoNombre}
@@ -92,7 +92,7 @@ export function DatosFields({ state, errors, lockCountry, onChange }: Props) {
           />
         </label>
         <label className="block">
-          <span>{t('datos.contactoTelefono')}</span>
+          <span className="text-sm font-semibold">{t('datos.contactoTelefono')}</span>
           <input
             className={inputCls}
             type="tel"
@@ -109,7 +109,7 @@ export function DatosFields({ state, errors, lockCountry, onChange }: Props) {
           checked={state.showResponsableName}
           onChange={(e) => onChange({ showResponsableName: e.target.checked })}
         />
-        <span>{t('datos.mostrarNombre')}</span>
+        <span className="text-sm font-semibold">{t('datos.mostrarNombre')}</span>
       </label>
     </section>
   );

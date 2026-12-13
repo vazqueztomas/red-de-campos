@@ -11,10 +11,10 @@ function CampoRow({ campo, now }: { campo: MiCampo; now: Date }) {
   const t = useTranslations('home');
   const days = daysUntil(campo.expiresAt, now);
   return (
-    <li className="flex items-center justify-between gap-3 rounded border p-3">
+    <li className="flex items-center justify-between gap-3 rounded border-[1.5px] bg-superficie p-3">
       <Link href={paths.campo(campo.id)} className="min-w-0 flex-1">
-        <span className="block truncate font-medium">{campo.name}</span>
-        <span className="block truncate text-sm opacity-70">
+        <span className="block truncate text-lg font-bold">{campo.name}</span>
+        <span className="block truncate text-sm text-tinta-2">
           {campo.localidad}
           {campo.area1 ? `, ${campo.area1.name}` : ''}
         </span>
@@ -24,7 +24,7 @@ function CampoRow({ campo, now }: { campo: MiCampo; now: Date }) {
         {days !== null && (
           <span
             data-testid="expiry-badge"
-            className="rounded bg-amber-100 px-2 py-0.5 text-amber-900"
+            className="rounded-md bg-aviso px-2 py-0.5 font-bold text-aviso-tinta"
           >
             {t('expires.badge', { days })}
           </span>
@@ -52,11 +52,11 @@ function Section({
   return (
     <section className="mt-6" data-testid={testId}>
       <div className="flex items-center justify-between">
-        <h2 className="text-lg font-semibold">{title}</h2>
+        <h2 className="text-xl">{title}</h2>
         {action}
       </div>
       {items.length === 0 ? (
-        <p className="mt-2 text-sm opacity-70">{empty}</p>
+        <p className="mt-2 text-sm text-tinta-2">{empty}</p>
       ) : (
         <ul className="mt-2 flex flex-col gap-2">
           {items.map((c) => (
@@ -95,13 +95,16 @@ export function HomeScreen({ now }: { now?: Date }) {
   return (
     <main className="mx-auto max-w-2xl p-4">
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold">{t('title')}</h1>
-        <Link href={paths.buscar()} className="rounded border px-3 py-1.5 text-sm">
+        <h1 className="text-2xl">{t('title')}</h1>
+        <Link
+          href={paths.buscar()}
+          className="inline-flex min-h-12 items-center rounded border-[1.5px] border-linea-fuerte bg-superficie px-4 font-semibold"
+        >
           {t('search.cta')}
         </Link>
       </div>
       {error && (
-        <div role="alert" className="mt-4 rounded border border-red-300 p-3 text-sm">
+        <div role="alert" className="mt-4 rounded border border-peligro p-3 text-sm">
           <p>{t('error')}</p>
           <button type="button" className="mt-2 underline" onClick={() => void load()}>
             {tc('retry')}
@@ -118,7 +121,10 @@ export function HomeScreen({ now }: { now?: Date }) {
             empty={t('misCampos.empty')}
             now={clock}
             action={
-              <Link href="/campos/nuevo" className="text-sm underline">
+              <Link
+                href="/campos/nuevo"
+                className="inline-flex min-h-11 items-center font-semibold text-cultivo underline"
+              >
                 {t('misCampos.create')}
               </Link>
             }

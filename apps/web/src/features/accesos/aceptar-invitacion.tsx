@@ -64,7 +64,7 @@ export function AceptarInvitacion() {
         <>
           <p>{t('gestion.aceptar.intro')}</p>
           {result.kind === 'error' && (
-            <div role="alert" className="flex flex-col gap-2 text-red-700">
+            <div role="alert" className="flex flex-col gap-2 text-peligro">
               <p>{result.text}</p>
               {result.code === 'invitation_email_mismatch' && (
                 <Link
@@ -85,7 +85,7 @@ export function AceptarInvitacion() {
             type="button"
             onClick={accept}
             disabled={result.kind === 'busy'}
-            className="self-start rounded bg-green-700 px-4 py-2 text-white disabled:opacity-50"
+            className="self-start inline-flex min-h-12 items-center justify-center rounded bg-cultivo px-4 py-2 font-semibold text-white disabled:opacity-50"
           >
             {result.kind === 'busy' ? t('gestion.aceptar.accepting') : t('gestion.aceptar.accept')}
           </button>

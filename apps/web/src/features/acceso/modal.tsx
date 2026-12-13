@@ -23,7 +23,7 @@ export function Modal({
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="w-full max-w-md rounded bg-white p-5 text-neutral-900 shadow-lg"
+        className="w-full max-w-md rounded bg-superficie p-5 text-tinta shadow-lg"
       >
         <h2 className="mb-3 text-lg font-semibold">{title}</h2>
         {children}

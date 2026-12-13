@@ -69,17 +69,23 @@ export function FichaCompleta({ campoId }: { campoId: string }) {
       {fromCache && <OfflineBanner savedAt={savedAt} />}
       <header className="space-y-1">
         <h1 className="text-2xl font-semibold">{campo.name}</h1>
-        <p className="text-sm opacity-70">
+        <p className="text-sm text-tinta-2">
           <span data-testid="rol">{t(`rol.${role}`)}</span>
           {dias !== null && <span data-testid="vencimiento"> · {t('vence', { dias })}</span>}
           {dias === null && <span> · {t('sinVencimiento')}</span>}
         </p>
         {role === 'responsable' && (
           <div className="flex gap-2 pt-1">
-            <Link href={paths.campoEditar(campoId)} className="rounded border px-3 py-1 text-sm">
+            <Link
+              href={paths.campoEditar(campoId)}
+              className="inline-flex min-h-12 items-center justify-center rounded border-[1.5px] border-linea-fuerte bg-superficie px-4 py-2 font-semibold text-sm"
+            >
               {t('editar')}
             </Link>
-            <Link href={paths.campoAccesos(campoId)} className="rounded border px-3 py-1 text-sm">
+            <Link
+              href={paths.campoAccesos(campoId)}
+              className="inline-flex min-h-12 items-center justify-center rounded border-[1.5px] border-linea-fuerte bg-superficie px-4 py-2 font-semibold text-sm"
+            >
               {t('accesos')}
             </Link>
           </div>
@@ -87,19 +93,19 @@ export function FichaCompleta({ campoId }: { campoId: string }) {
       </header>
 
       {expiresAt && vencePronto(expiresAt) && (
-        <section className="rounded border border-amber-400 bg-amber-50 p-3 text-sm text-neutral-900">
+        <section className="rounded border border-aviso-borde bg-aviso p-3 text-sm text-tinta">
           <p>{t('venceAviso', { dias: dias ?? 0 })}</p>
           <button
             type="button"
             onClick={() => setModal(true)}
-            className="mt-2 rounded bg-green-700 px-3 py-2 text-white"
+            className="mt-2 inline-flex min-h-12 items-center justify-center rounded bg-cultivo px-4 py-2 font-semibold text-white"
           >
             {t('pedirExtension')}
           </button>
         </section>
       )}
       {notice && (
-        <p role="status" className="text-sm text-green-800">
+        <p role="status" className="text-sm text-cultivo">
           {notice}
         </p>
       )}
@@ -118,7 +124,7 @@ export function FichaCompleta({ campoId }: { campoId: string }) {
             aria-selected={active === id}
             aria-controls={`panel-${id}`}
             onClick={() => setTab(id)}
-            className={`px-3 py-2 text-sm ${active === id ? 'border-b-2 border-green-700 font-medium' : 'opacity-70'}`}
+            className={`px-3 py-2 text-sm ${active === id ? 'border-b-2 border-cultivo font-medium' : 'text-tinta-2'}`}
           >
             {t(`tabs.${id}`)}
           </button>

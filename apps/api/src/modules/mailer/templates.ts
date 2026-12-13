@@ -77,12 +77,12 @@ function layout(title: string, paragraphs: string[], buttons: Button[], footer?:
         `<a href="${esc(x.url)}" style="display:inline-block;margin:4px 8px 4px 0;padding:10px 16px;background:#2f6b3a;color:#ffffff;text-decoration:none;border-radius:6px">${esc(x.label)}</a>`,
     )
     .join('');
-  return `<!doctype html><html lang="es"><body style="font-family:Arial,Helvetica,sans-serif;color:#1f2937;line-height:1.5"><h2 style="margin:0 0 16px">${esc(title)}</h2>${p}<p style="margin:16px 0">${b}</p>${footer ? `<p style="margin:16px 0 0;color:#6b7280;font-size:13px">${footer}</p>` : ''}<p style="margin:24px 0 0;color:#6b7280;font-size:13px">Red de Campos</p></body></html>`;
+  return `<!doctype html><html lang="es"><body style="font-family:Arial,Helvetica,sans-serif;color:#1f2937;line-height:1.5"><h2 style="margin:0 0 16px">${esc(title)}</h2>${p}<p style="margin:16px 0">${b}</p>${footer ? `<p style="margin:16px 0 0;color:#6b7280;font-size:13px">${footer}</p>` : ''}<p style="margin:24px 0 0;color:#6b7280;font-size:13px">Tranquera</p></body></html>`;
 }
 
 function textOf(lines: string[], buttons: Button[]): string {
   const links = buttons.map((b) => `${b.label}: ${b.url}`);
-  return [...lines, '', ...links, '', 'Red de Campos'].join('\n');
+  return [...lines, '', ...links, '', 'Tranquera'].join('\n');
 }
 
 /** Valida los datos del contrato y arma asunto, HTML, texto y links. Tira si los datos son inválidos. */
@@ -114,10 +114,10 @@ export function renderEmail(
     case 'verify_email': {
       const url = `${origin}/verificar-email?token=${enc(d.token!)}`;
       links.verify = url;
-      subject = 'Confirmá tu email en Red de Campos';
+      subject = 'Confirmá tu email en Tranquera';
       title = `Hola ${d.nombre}`;
       lines = [
-        'Gracias por registrarte en Red de Campos.',
+        'Gracias por registrarte en Tranquera.',
         'Confirmá tu dirección de email para poder crear y gestionar tus campos.',
       ];
       buttons = [{ label: 'Confirmar email', url }];
@@ -127,7 +127,7 @@ export function renderEmail(
     case 'reset_password': {
       const url = `${origin}/restablecer?token=${enc(d.token!)}`;
       links.reset = url;
-      subject = 'Restablecé tu contraseña de Red de Campos';
+      subject = 'Restablecé tu contraseña de Tranquera';
       title = `Hola ${d.nombre}`;
       lines = [
         'Recibimos un pedido para restablecer tu contraseña.',

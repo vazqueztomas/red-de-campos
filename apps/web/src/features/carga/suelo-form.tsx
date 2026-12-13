@@ -209,7 +209,7 @@ function SueloFormulario({ campoId }: { campoId: string }) {
     <form onSubmit={onSubmit} className="space-y-4" noValidate>
       <h1 className="text-xl font-semibold">{t('nuevo.titulo')}</h1>
       <label className="block">
-        <span>{t('nuevo.lote')}</span>
+        <span className="text-sm font-semibold">{t('nuevo.lote')}</span>
         <select className={inputCls} value={loteId} onChange={(e) => setLoteId(e.target.value)}>
           <option value="">{t('nuevo.elegirLote')}</option>
           {lotes.map((l) => (
@@ -220,7 +220,7 @@ function SueloFormulario({ campoId }: { campoId: string }) {
         </select>
       </label>
       <label className="block">
-        <span>{t('nuevo.fecha')}</span>
+        <span className="text-sm font-semibold">{t('nuevo.fecha')}</span>
         <input
           type="date"
           className={inputCls}
@@ -234,7 +234,7 @@ function SueloFormulario({ campoId }: { campoId: string }) {
         {num(t('nuevo.profundidadHasta'), hasta, setHasta)}
       </div>
       <label className="block">
-        <span>{t('nuevo.laboratorio')}</span>
+        <span className="text-sm font-semibold">{t('nuevo.laboratorio')}</span>
         <input
           className={inputCls}
           value={laboratorio}
@@ -316,18 +316,18 @@ function SueloFormulario({ campoId }: { campoId: string }) {
       </fieldset>
 
       <label className="block">
-        <span>{t('nuevo.pdf')}</span>
+        <span className="text-sm font-semibold">{t('nuevo.pdf')}</span>
         <input
           type="file"
           accept="application/pdf"
           className="mt-1 block w-full"
           onChange={(e) => onPdf(e.target.files?.[0] ?? null)}
         />
-        <span className="text-sm opacity-70">{t('nuevo.pdfAyuda')}</span>
+        <span className="text-sm text-tinta-2">{t('nuevo.pdfAyuda')}</span>
       </label>
 
       {error && (
-        <p role="alert" className="text-sm text-red-700">
+        <p role="alert" className="text-sm text-peligro">
           {error}
         </p>
       )}

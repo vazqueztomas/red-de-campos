@@ -59,7 +59,7 @@ export function NotificacionesList() {
           <button
             type="button"
             disabled={unreadCount === 0}
-            className="rounded border px-3 py-1 disabled:opacity-50"
+            className="inline-flex min-h-12 items-center justify-center rounded border-[1.5px] border-linea-fuerte bg-superficie px-4 py-2 font-semibold disabled:opacity-50"
             onClick={() => markRead({ all: true })}
           >
             {t('markAll')}
@@ -69,7 +69,7 @@ export function NotificacionesList() {
 
       {state === 'loading' && <p role="status">{t('loading')}</p>}
       {state === 'error' && <p role="alert">{t('loadError')}</p>}
-      {state === 'ready' && items.length === 0 && <p className="opacity-70">{t('empty')}</p>}
+      {state === 'ready' && items.length === 0 && <p className="text-tinta-2">{t('empty')}</p>}
 
       <ul className="flex flex-col gap-2">
         {items.map((n) => {
@@ -80,7 +80,7 @@ export function NotificacionesList() {
             <li
               key={n.id}
               data-testid={`notification-${n.id}`}
-              className={`flex items-start justify-between gap-3 rounded border p-3 ${unread ? 'bg-green-50 font-medium' : ''}`}
+              className={`flex items-start justify-between gap-3 rounded border-[1.5px] p-3 ${unread ? 'bg-cultivo-suave font-medium' : 'bg-superficie'}`}
             >
               <div className="flex flex-col gap-1">
                 {view.href ? (
@@ -96,7 +96,7 @@ export function NotificacionesList() {
                 ) : (
                   <span>{text}</span>
                 )}
-                <time dateTime={n.createdAt} className="text-xs opacity-70">
+                <time dateTime={n.createdAt} className="text-xs text-tinta-2">
                   {formatDateTime(n.createdAt)}
                 </time>
               </div>

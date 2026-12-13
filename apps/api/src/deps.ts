@@ -24,7 +24,7 @@ function createMailer(config: Config): Mailer {
     return createSmtpMailer({
       host: config.SMTP_HOST as string,
       port: config.SMTP_PORT ?? 1025,
-      from: config.MAIL_FROM ?? 'Red de Campos <avisos@campos.local>',
+      from: config.MAIL_FROM ?? 'Tranquera <avisos@campos.local>',
       webOrigin: config.WEB_ORIGIN,
       user: config.SMTP_USER,
       pass: config.SMTP_PASS,

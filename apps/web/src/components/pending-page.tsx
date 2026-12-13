@@ -8,7 +8,7 @@ export async function PendingPage({ route }: { route: RouteName }) {
   return (
     <main className="p-6" data-testid={`pending-${route}`}>
       <h1 className="text-xl font-semibold">{t('pending')}</h1>
-      <p className="mt-2 text-sm opacity-70">
+      <p className="mt-2 text-sm text-tinta-2">
         {def.pattern} — {t('pendingBody', { task: def.task })}
       </p>
     </main>

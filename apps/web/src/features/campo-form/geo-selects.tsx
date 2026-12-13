@@ -70,7 +70,7 @@ export function GeoSelects({
   return (
     <>
       <label className="block">
-        <span>{t('datos.pais')}</span>
+        <span className="text-sm font-semibold">{t('datos.pais')}</span>
         <select
           className={inputCls}
           value={countryCode}
@@ -86,16 +86,16 @@ export function GeoSelects({
             </option>
           ))}
         </select>
-        {lockCountry && <span className="text-sm opacity-70">{t('editar.paisFijo')}</span>}
+        {lockCountry && <span className="text-sm text-tinta-2">{t('editar.paisFijo')}</span>}
         {errors?.countryCode && (
-          <span role="alert" className="text-sm text-red-700">
+          <span role="alert" className="text-sm text-peligro">
             {errors.countryCode}
           </span>
         )}
       </label>
 
       <label className="block">
-        <span>{t('datos.provincia')}</span>
+        <span className="text-sm font-semibold">{t('datos.provincia')}</span>
         <select
           className={inputCls}
           value={area1Id}
@@ -110,10 +110,10 @@ export function GeoSelects({
           ))}
         </select>
         {areas1 !== null && areas1.length === 0 && (
-          <span className="text-sm opacity-70">{t('datos.sinAreas')}</span>
+          <span className="text-sm text-tinta-2">{t('datos.sinAreas')}</span>
         )}
         {errors?.area1Id && (
-          <span role="alert" className="text-sm text-red-700">
+          <span role="alert" className="text-sm text-peligro">
             {errors.area1Id}
           </span>
         )}
@@ -121,7 +121,7 @@ export function GeoSelects({
 
       {area1Id && areas2.length > 0 && (
         <label className="block">
-          <span>{t('datos.partido')}</span>
+          <span className="text-sm font-semibold">{t('datos.partido')}</span>
           <select
             className={inputCls}
             value={area2Id}

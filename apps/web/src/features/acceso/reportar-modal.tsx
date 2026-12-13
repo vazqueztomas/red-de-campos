@@ -66,22 +66,26 @@ export function ReportarModal({
             onChange={(e) => setDetalle(e.target.value)}
             maxLength={2000}
             rows={3}
-            className="rounded border p-2"
+            className="rounded border-[1.5px] bg-superficie p-2"
           />
         </label>
         {error && (
-          <p role="alert" className="text-sm text-red-700">
+          <p role="alert" className="text-sm text-peligro">
             {error}
           </p>
         )}
         <div className="flex justify-end gap-2">
-          <button type="button" onClick={onClose} className="rounded border px-3 py-2 text-sm">
+          <button
+            type="button"
+            onClick={onClose}
+            className="inline-flex min-h-12 items-center justify-center rounded border-[1.5px] border-linea-fuerte bg-superficie px-4 py-2 font-semibold text-sm"
+          >
             {t('cancelar')}
           </button>
           <button
             type="submit"
             disabled={busy}
-            className="rounded bg-green-700 px-3 py-2 text-sm text-white disabled:opacity-60"
+            className="inline-flex min-h-12 items-center justify-center rounded bg-cultivo px-4 py-2 font-semibold text-white disabled:opacity-60"
           >
             {busy ? t('enviando') : t('enviar')}
           </button>

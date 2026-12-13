@@ -70,7 +70,7 @@ export function CargaGate({
   }
   if (state.status === 'error') {
     return (
-      <p role="alert" className="p-6 text-red-700">
+      <p role="alert" className="p-6 text-peligro">
         {state.code === 'not_found' ? t('noEncontrado') : t('errorCarga')}
       </p>
     );

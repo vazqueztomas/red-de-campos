@@ -73,7 +73,7 @@ export function SearchMap({ items }: { items: PublicCampo[] }) {
   return (
     <div data-testid="search-map">
       <Mapa className="h-96 w-full rounded border" onReady={setMap} />
-      <p className="mt-1 text-xs opacity-70">{t('results.ubicacionAprox')}</p>
+      <p className="mt-1 text-xs text-tinta-2">{t('results.ubicacionAprox')}</p>
       {selected && (
         <p className="mt-2 text-sm">
           <Link href={paths.campo(selected.id)} className="font-medium underline">

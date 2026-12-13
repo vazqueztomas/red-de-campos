@@ -96,12 +96,12 @@ function CultivoFormulario({ campoId, loteId }: { campoId: string; loteId: strin
     <form onSubmit={onSubmit} className="space-y-4" noValidate>
       <h1 className="text-xl font-semibold">{t('titulo')}</h1>
       <label className="block">
-        <span>{t('campana')}</span>
+        <span className="text-sm font-semibold">{t('campana')}</span>
         <input className={inputCls} value={campana} onChange={(e) => setCampana(e.target.value)} />
-        <span className="text-sm opacity-70">{t('campanaAyuda')}</span>
+        <span className="text-sm text-tinta-2">{t('campanaAyuda')}</span>
       </label>
       <label className="block">
-        <span>{t('cultivo')}</span>
+        <span className="text-sm font-semibold">{t('cultivo')}</span>
         <input
           className={inputCls}
           list="cultivos-sugeridos"
@@ -116,7 +116,7 @@ function CultivoFormulario({ campoId, loteId }: { campoId: string; loteId: strin
         </datalist>
       </label>
       <label className="block">
-        <span>{t('siembra')}</span>
+        <span className="text-sm font-semibold">{t('siembra')}</span>
         <input
           type="date"
           className={inputCls}
@@ -125,7 +125,7 @@ function CultivoFormulario({ campoId, loteId }: { campoId: string; loteId: strin
         />
       </label>
       <label className="block">
-        <span>{t('cosecha')}</span>
+        <span className="text-sm font-semibold">{t('cosecha')}</span>
         <input
           type="date"
           className={inputCls}
@@ -134,7 +134,7 @@ function CultivoFormulario({ campoId, loteId }: { campoId: string; loteId: strin
         />
       </label>
       <label className="block">
-        <span>{t('rinde')}</span>
+        <span className="text-sm font-semibold">{t('rinde')}</span>
         <input
           className={inputCls}
           inputMode="decimal"
@@ -143,7 +143,7 @@ function CultivoFormulario({ campoId, loteId }: { campoId: string; loteId: strin
         />
       </label>
       {error && (
-        <p role="alert" className="text-sm text-red-700">
+        <p role="alert" className="text-sm text-peligro">
           {error}
         </p>
       )}

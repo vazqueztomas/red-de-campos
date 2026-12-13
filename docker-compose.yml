@@ -90,7 +90,7 @@ services:
       MAIL_DRIVER: smtp
       SMTP_HOST: mailpit
       SMTP_PORT: 1025
-      MAIL_FROM: "Red de Campos <avisos@campos.local>"
+      MAIL_FROM: "Tranquera <avisos@campos.local>"
       # Archivos: el driver R2 apuntando a MinIO (en prod: sin R2_ENDPOINT ni R2_PUBLIC_ENDPOINT)
       STORAGE_DRIVER: r2
       R2_ACCOUNT_ID: local

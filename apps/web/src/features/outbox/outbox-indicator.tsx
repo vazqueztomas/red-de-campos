@@ -28,14 +28,19 @@ export function OutboxIndicator() {
     <div
       role="status"
       data-testid="outbox-indicator"
-      className="flex items-center gap-3 border-b bg-amber-50 px-4 py-2 text-sm"
+      className="flex items-center gap-3 border-b border-aviso-borde bg-aviso px-4 py-2 text-sm font-semibold text-aviso-tinta"
     >
       <span>
         {authBlocked
           ? t('indicador.sesion', { n: items.length })
           : t('indicador.pendientes', { n: items.length })}
       </span>
-      <button type="button" className="underline" disabled={busy} onClick={reintentar}>
+      <button
+        type="button"
+        className="min-h-11 px-2 underline"
+        disabled={busy}
+        onClick={reintentar}
+      >
         {t('reintentar')}
       </button>
     </div>

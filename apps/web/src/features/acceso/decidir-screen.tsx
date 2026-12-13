@@ -76,7 +76,7 @@ export function DecidirScreen() {
       {state.kind === 'loading' && <p role="status">{t('cargando')}</p>}
 
       {state.kind === 'error' && (
-        <p role="alert" className="text-red-700">
+        <p role="alert" className="text-peligro">
           {state.message}
         </p>
       )}
@@ -121,10 +121,10 @@ export function DecidirScreen() {
               />
               {t('sinVencimiento')}
             </label>
-            <p className="opacity-70">{t('rolAviso')}</p>
+            <p className="text-tinta-2">{t('rolAviso')}</p>
           </fieldset>
           {actionError && (
-            <p role="alert" className="text-sm text-red-700">
+            <p role="alert" className="text-sm text-peligro">
               {actionError}
             </p>
           )}
@@ -133,7 +133,7 @@ export function DecidirScreen() {
               type="button"
               disabled={busy}
               onClick={() => decide('approve')}
-              className="rounded bg-green-700 px-4 py-2 text-white disabled:opacity-60"
+              className="inline-flex min-h-12 items-center justify-center rounded bg-cultivo px-4 py-2 font-semibold text-white disabled:opacity-60"
             >
               {busy ? t('procesando') : t('aprobar')}
             </button>
@@ -141,7 +141,7 @@ export function DecidirScreen() {
               type="button"
               disabled={busy}
               onClick={() => decide('reject')}
-              className="rounded border px-4 py-2 disabled:opacity-60"
+              className="inline-flex min-h-12 items-center justify-center rounded border-[1.5px] border-linea-fuerte bg-superficie px-4 py-2 font-semibold disabled:opacity-60"
             >
               {t('rechazar')}
             </button>
