@@ -1,5 +1,6 @@
-import { PendingPage } from '@/components/pending-page';
+import { AccesosScreen } from '@/features/accesos/accesos-screen';
 
-export default function Page() {
-  return <PendingPage route="campoAccesos" />;
+export default async function Page({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  return <AccesosScreen campoId={id} />;
 }

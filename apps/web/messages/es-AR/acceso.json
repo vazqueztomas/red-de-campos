@@ -1,1 +1,89 @@
-{}
+{
+  "gestion": {
+    "title": "Accesos del campo",
+    "loading": "Cargando…",
+    "forbidden": "Solo los responsables del campo pueden gestionar los accesos.",
+    "loadError": "No se pudieron cargar los datos.",
+    "genericError": "No se pudo completar la acción. Probá de nuevo.",
+    "back": "Volver al campo",
+    "roles": {
+      "responsable": "Responsable",
+      "editor": "Editor",
+      "lector": "Lector"
+    },
+    "expiry": {
+      "default": "Según el rol (30 días lector, sin vencimiento editor)",
+      "30": "30 días",
+      "90": "90 días",
+      "365": "1 año",
+      "none": "Sin vencimiento"
+    },
+    "noExpiry": "Sin vencimiento",
+    "expiresOn": "Vence el {date}",
+    "expired": "Vencido",
+    "requests": {
+      "title": "Solicitudes pendientes",
+      "empty": "No hay solicitudes pendientes.",
+      "from": "{nombre}",
+      "activity": "Actividad: {actividad}",
+      "company": "Empresa: {empresa}",
+      "message": "Mensaje: {message}",
+      "role": "Rol",
+      "expiry": "Vencimiento",
+      "approve": "Aprobar",
+      "reject": "Rechazar",
+      "approved": "Solicitud aprobada.",
+      "rejected": "Solicitud rechazada."
+    },
+    "members": {
+      "title": "Miembros",
+      "empty": "Todavía no hay miembros.",
+      "role": "Rol de {nombre}",
+      "expiresAt": "Vencimiento de {nombre}",
+      "save": "Guardar",
+      "saved": "Cambios guardados.",
+      "revoke": "Revocar acceso",
+      "revokeConfirm": "¿Revocar el acceso de {nombre}?",
+      "revokeYes": "Sí, revocar",
+      "revokeNo": "Cancelar",
+      "revoked": "Acceso revocado.",
+      "you": "(vos)"
+    },
+    "invite": {
+      "title": "Invitar a alguien",
+      "email": "Email",
+      "role": "Rol",
+      "expiresAt": "Vencimiento del acceso (opcional)",
+      "submit": "Enviar invitación",
+      "invited": "Invitación enviada a {email}.",
+      "member_added": "{email} ya tenía cuenta y quedó agregado al campo.",
+      "member_updated": "{email} ya era miembro: se actualizó su acceso."
+    },
+    "invitations": {
+      "title": "Invitaciones pendientes",
+      "empty": "No hay invitaciones pendientes.",
+      "tokenExpires": "El link vence el {date}"
+    },
+    "aceptar": {
+      "title": "Invitación a un campo",
+      "missingToken": "El link de la invitación está incompleto.",
+      "intro": "Aceptá la invitación para sumarte al campo.",
+      "accept": "Aceptar invitación",
+      "accepting": "Aceptando…",
+      "success": "Ya sos parte de {campoName} como {role}.",
+      "goCampo": "Ir al campo",
+      "otherAccount": "Ingresar con otra cuenta",
+      "verifyEmail": "Ir a verificar mi email"
+    },
+    "errors": {
+      "last_responsable": "El campo tiene que tener al menos un responsable. Designá a otro antes de cambiar o revocar a este.",
+      "invalid_expiry": "El vencimiento tiene que ser una fecha futura.",
+      "invalid_invitation": "La invitación no es válida o ya venció. Pedile al responsable que te mande una nueva.",
+      "invitation_email_mismatch": "Esta invitación es para otro email. Ingresá con la cuenta a la que llegó.",
+      "email_not_verified": "Tenés que verificar tu email antes de aceptar la invitación.",
+      "forbidden": "No tenés permiso para gestionar los accesos de este campo.",
+      "not_pending": "La solicitud ya no está pendiente.",
+      "not_found": "No se encontró el recurso. Puede que ya se haya resuelto."
+    }
+  }
+}
