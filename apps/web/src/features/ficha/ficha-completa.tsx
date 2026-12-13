@@ -144,11 +144,15 @@ export function FichaCompleta({ campoId }: { campoId: string }) {
       </div>
 
       <section role="tabpanel" id={`panel-${active}`} aria-labelledby={`tab-${active}`}>
-        {active === 'resumen' && <ResumenTab ficha={ficha} />}
+        {active === 'resumen' && (
+          <ResumenTab ficha={ficha} puedeDividir={simple && role === 'responsable'} />
+        )}
         {active === 'lluvias' && <LluviasTab ficha={ficha} puedeEscribir={puedeEscribir} />}
         {active === 'clima' && <ClimaTab campoId={campoId} />}
-        {active === 'lotes' && <LotesTab ficha={ficha} />}
-        {active === 'suelo' && <SueloTab ficha={ficha} mostrarLote={!simple} />}
+        {active === 'lotes' && <LotesTab ficha={ficha} puedeEscribir={puedeEscribir} />}
+        {active === 'suelo' && (
+          <SueloTab ficha={ficha} mostrarLote={!simple} puedeEscribir={puedeEscribir} />
+        )}
         {active === 'novedades' && <NovedadesTab ficha={ficha} mostrarLote={!simple} />}
       </section>
 

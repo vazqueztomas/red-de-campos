@@ -10,6 +10,7 @@ import { accessRequests, campoMembers, campos, users } from '../../db/schema';
 import { AppError } from '../../http/errors';
 import type { Jobs } from '../jobs';
 import { notify } from '../notifications/notify';
+import { isFlagOn } from '../superadmin/flags';
 import type { Track } from '../usage/track';
 
 const DAY_MS = 24 * 3600 * 1000;
@@ -59,6 +60,13 @@ const requestColumns = {
 
 export async function createRequest(ctx: Ctx, userId: string, campoId: string, message?: string) {
   const { db, now } = ctx;
+  if (!(await isFlagOn(db, 'solicitudes_abiertas'))) {
+    throw new AppError(
+      'requests_closed',
+      403,
+      'Las solicitudes de acceso están pausadas por ahora',
+    );
+  }
   const campo = await liveCampo(db, campoId);
   if (!campo || campo.hidden) throw new AppError('not_found', 404, 'Campo no encontrado');
 

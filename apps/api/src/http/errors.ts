@@ -1,5 +1,7 @@
-import type { FastifyError, FastifyInstance } from 'fastify';
+import type { FastifyError, FastifyInstance, FastifyRequest } from 'fastify';
 import { ZodError } from 'zod';
+import type { Db } from '../db/client';
+import { appErrors } from '../db/schema/admin';
 
 /** Error de dominio: se serializa como `{ error: { code, message } }`. */
 export class AppError extends Error {
@@ -30,6 +32,20 @@ function body(code: string, message: string, details?: unknown) {
   return { error: details === undefined ? { code, message } : { code, message, details } };
 }
 
+/**
+ * Guarda el 5xx en `app_errors` para el tablero del super admin (no bloqueante). Se guarda el
+ * patrón de la ruta (sin ids) y el mensaje recortado; nunca el cuerpo ni los headers del pedido.
+ */
+function recordError(req: FastifyRequest, err: Error) {
+  const db = (req.server as { db?: Db }).db;
+  if (!db) return;
+  const route = req.routeOptions?.url ?? 'desconocida';
+  void db
+    .insert(appErrors)
+    .values({ method: req.method, route, status: 500, message: err.message.slice(0, 300) })
+    .catch((e: unknown) => req.log.error({ err: e }, 'no se pudo guardar el error'));
+}
+
 export function registerErrorHandler(app: FastifyInstance) {
   app.setNotFoundHandler((_req, reply) => {
     reply.status(404).send(body('not_found', 'Recurso no encontrado'));
@@ -53,6 +69,7 @@ export function registerErrorHandler(app: FastifyInstance) {
       return reply.status(status).send(body(CODE_BY_STATUS[status] ?? 'bad_request', err.message));
     }
     req.log.error(err);
+    recordError(req, err);
     return reply.status(500).send(body('internal_error', 'Error interno'));
   });
 }

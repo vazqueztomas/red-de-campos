@@ -54,6 +54,8 @@ export const campos = pgTable(
     contactoVisibilidad: text('contacto_visibilidad').notNull().default('miembros'),
     showResponsableName: boolean('show_responsable_name').notNull().default(false),
     hidden: boolean('hidden').notNull().default(false),
+    /** Oculto por el super admin: el responsable no puede volver a mostrarlo. */
+    moderatedHiddenAt: timestamp('moderated_hidden_at', { withTimezone: true }),
     modoLotes: boolean('modo_lotes').notNull().default(false),
     createdBy: uuid('created_by')
       .notNull()

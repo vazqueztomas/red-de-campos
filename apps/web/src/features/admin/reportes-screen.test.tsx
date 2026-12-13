@@ -39,14 +39,14 @@ describe('ReportesScreen', () => {
     const row = within(await screen.findByTestId('reporte-rep1'));
     expect(row.getByText('Ese campo es mío')).toBeTruthy();
     expect(row.getByText('Campo: La Esperanza')).toBeTruthy();
-    expect(api.list).toHaveBeenCalledWith('abierto');
+    expect(api.list).toHaveBeenCalledWith('abierto', '/admin/reportes');
   });
 
   it('cambia de filtro', async () => {
     renderEs(<ReportesScreen />);
     await screen.findByTestId('reporte-rep1');
     fireEvent.click(screen.getByRole('tab', { name: 'Resueltos' }));
-    await waitFor(() => expect(api.list).toHaveBeenLastCalledWith('resuelto'));
+    await waitFor(() => expect(api.list).toHaveBeenLastCalledWith('resuelto', '/admin/reportes'));
   });
 
   it('transferir responsable usa al reportante y resuelve', async () => {
@@ -58,11 +58,15 @@ describe('ReportesScreen', () => {
     fireEvent.change(row.getByLabelText('Nota (opcional)'), { target: { value: ' ok ' } });
     fireEvent.click(btn);
     await waitFor(() =>
-      expect(api.update).toHaveBeenCalledWith('rep1', {
-        status: 'resuelto',
-        nota: 'ok',
-        accion: { tipo: 'transferir_responsable', userId: REPORTER },
-      }),
+      expect(api.update).toHaveBeenCalledWith(
+        'rep1',
+        {
+          status: 'resuelto',
+          nota: 'ok',
+          accion: { tipo: 'transferir_responsable', userId: REPORTER },
+        },
+        '/admin/reportes',
+      ),
     );
     expect(await screen.findByText('Reporte actualizado.')).toBeTruthy();
   });
@@ -72,11 +76,15 @@ describe('ReportesScreen', () => {
     const row = within(await screen.findByTestId('reporte-rep1'));
     fireEvent.click(row.getByRole('button', { name: 'Ocultar campo y resolver' }));
     await waitFor(() =>
-      expect(api.update).toHaveBeenCalledWith('rep1', {
-        status: 'resuelto',
-        nota: undefined,
-        accion: { tipo: 'ocultar_campo' },
-      }),
+      expect(api.update).toHaveBeenCalledWith(
+        'rep1',
+        {
+          status: 'resuelto',
+          nota: undefined,
+          accion: { tipo: 'ocultar_campo' },
+        },
+        '/admin/reportes',
+      ),
     );
   });
 
@@ -86,11 +94,15 @@ describe('ReportesScreen', () => {
     const row = within(await screen.findByTestId('reporte-rep1'));
     fireEvent.click(row.getByRole('button', { name: 'Descartar' }));
     await waitFor(() =>
-      expect(api.update).toHaveBeenCalledWith('rep1', {
-        status: 'descartado',
-        nota: undefined,
-        accion: undefined,
-      }),
+      expect(api.update).toHaveBeenCalledWith(
+        'rep1',
+        {
+          status: 'descartado',
+          nota: undefined,
+          accion: undefined,
+        },
+        '/admin/reportes',
+      ),
     );
     expect((await screen.findByRole('alert')).textContent).toMatch(/No se encontró/);
   });

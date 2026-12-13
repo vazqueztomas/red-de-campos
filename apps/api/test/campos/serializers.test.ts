@@ -26,6 +26,7 @@ const row: CampoRow = {
   contactoVisibilidad: 'miembros',
   showResponsableName: false,
   hidden: false,
+  moderatedHiddenAt: null,
   modoLotes: false,
   createdBy: 'u1',
   deletedAt: null,

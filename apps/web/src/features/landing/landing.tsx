@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { LogoSimbolo } from '@/components/brand/logo';
+import { VisitBeacon } from '@/features/superadmin/visit-beacon';
 import { paths } from '@/lib/routes';
 import {
   MockAviso,
@@ -246,6 +247,7 @@ function Tarjeta({
 export function Landing() {
   return (
     <div className="bg-fondo text-tinta" data-testid="landing">
+      <VisitBeacon />
       <a
         href="#contenido"
         className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-superficie focus:px-3 focus:py-2"

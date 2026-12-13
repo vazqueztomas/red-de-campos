@@ -107,6 +107,19 @@ export async function updateCampo(
 ): Promise<CampoRow> {
   const current = await getCampoRow(db, campoId);
   if (!current) throw new AppError('not_found', 404, 'Campo no encontrado');
+  if (patch.hidden === false) {
+    const [mod] = await db
+      .select({ at: campos.moderatedHiddenAt })
+      .from(campos)
+      .where(eq(campos.id, campoId));
+    if (mod?.at) {
+      throw new AppError(
+        'hidden_by_moderation',
+        403,
+        'Este campo fue ocultado por moderación. Escribinos para revisarlo.',
+      );
+    }
+  }
 
   const geoChanged =
     patch.location !== undefined || patch.area1Id !== undefined || patch.area2Id !== undefined;

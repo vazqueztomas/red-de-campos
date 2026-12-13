@@ -1,6 +1,7 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
 import type { FastifyPluginAsync } from 'fastify';
 import { AppError } from '../../http/errors';
+import { recordCronRun } from './record';
 
 /** Comparación en tiempo constante (se comparan los sha256 para igualar los largos). */
 function safeEqual(a: string, b: string): boolean {
@@ -20,6 +21,13 @@ const routes: FastifyPluginAsync = async (app) => {
       throw new AppError('unauthorized', 401, 'No autorizado');
     }
     const counts = await app.jobs.runDaily();
+    await recordCronRun(
+      app.db,
+      'daily',
+      counts.scheduledFailed === 0,
+      { ...counts },
+      app.clock.now(),
+    );
     return { ok: true, ...counts };
   });
 };
