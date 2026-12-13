@@ -5,6 +5,7 @@ import { createDeps } from './deps';
 import { loadDotEnv } from './env';
 import type { PgBossJobs } from './modules/jobs/pgboss';
 import { registerWorkers } from './modules/jobs/workers';
+import { registerExpiryCron } from './modules/vencimientos';
 
 loadDotEnv();
 const config = loadConfig();
@@ -14,6 +15,7 @@ const jobs = deps.jobs as PgBossJobs;
 await jobs.start();
 await registerWorkers(deps);
 const app = await buildApp(deps);
+await registerExpiryCron(app);
 
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {
   process.on(signal, async () => {
