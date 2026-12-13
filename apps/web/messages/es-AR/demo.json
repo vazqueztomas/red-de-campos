@@ -1,0 +1,34 @@
+{
+  "title": "Modo demo",
+  "intro": "Recorré la app desde los dos lados sin crear cuentas. Los datos demo están aislados: nadie más los ve y no aparecen en búsquedas ni métricas.",
+  "loading": "Cargando…",
+  "unavailable": "Esta página no existe.",
+  "error": "No se pudo completar la acción. Probá de nuevo.",
+  "originAs": "Tu cuenta real: {email}",
+  "activeAs": "Ahora estás viendo como: {nombre}",
+  "personaActive": "Activa",
+  "enter": "Entrar como {nombre}",
+  "switching": "Cambiando…",
+  "exit": "Volver a mi cuenta",
+  "reset": "Reiniciar datos demo",
+  "resetConfirm": "Se borran los cambios hechos en los campos demo y se vuelven a crear como al principio. ¿Seguir?",
+  "resetDone": "Datos demo reiniciados.",
+  "camposTitle": "Campos demo",
+  "camposEmpty": "Se crean la primera vez que entrás como una persona demo.",
+  "personas": {
+    "responsable": "Responsable",
+    "muestreador": "Muestreador"
+  },
+  "banner": {
+    "text": "Modo demo: estás viendo como {nombre}.",
+    "switch": "Cambiar",
+    "exit": "Volver a mi cuenta"
+  },
+  "locked": {
+    "text": "Ingresá la clave del modo demo. Se pide una sola vez en este navegador.",
+    "label": "Clave",
+    "submit": "Desbloquear",
+    "invalid": "Clave incorrecta.",
+    "tooMany": "Demasiados intentos. Probá en una hora."
+  }
+}

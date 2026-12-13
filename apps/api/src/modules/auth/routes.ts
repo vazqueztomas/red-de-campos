@@ -22,7 +22,14 @@ import {
   updateMe,
   verifyEmail,
 } from './service';
-import { clearSessionCookie, requireUser, setSessionCookie } from './session';
+import {
+  clearSessionCookie,
+  DEMO_ORIGIN_COOKIE,
+  hashToken,
+  requireUser,
+  sessionCookieOptions,
+  setSessionCookie,
+} from './session';
 
 const emailDisabled = () =>
   new AppError('email_disabled', 503, 'El envío de emails no está disponible por ahora');
@@ -62,6 +69,12 @@ const routes: FastifyPluginAsync = async (app) => {
   // POST /v1/auth/logout (idempotente: sin sesión también da 204)
   app.post('/auth/logout', async (req, reply) => {
     if (req.sessionId) await app.db.delete(sessions).where(eq(sessions.id, req.sessionId));
+    // Si estaba en modo demo, también se cierra la sesión real guardada.
+    const origin = req.cookies?.[DEMO_ORIGIN_COOKIE];
+    if (origin) {
+      await app.db.delete(sessions).where(eq(sessions.id, hashToken(origin)));
+      reply.clearCookie(DEMO_ORIGIN_COOKIE, sessionCookieOptions(app.config));
+    }
     clearSessionCookie(reply, app.config);
     return reply.status(204).send();
   });

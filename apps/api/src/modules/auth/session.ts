@@ -8,6 +8,8 @@ import { sessions, users } from '../../db/schema';
 import { AppError } from '../../http/errors';
 
 export const SESSION_COOKIE = 'sid';
+/** Modo demo: token de la sesión real mientras se navega como una cuenta demo. */
+export const DEMO_ORIGIN_COOKIE = 'sid_demo_origin';
 export const SESSION_TTL_MS = 30 * 24 * 3600 * 1000;
 
 /** Usuario autenticado (nunca incluye password_hash). */

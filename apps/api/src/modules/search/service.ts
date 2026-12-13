@@ -4,6 +4,7 @@ import type { Db } from '../../db/client';
 import { campos } from '../../db/schema';
 import { selectCampos } from '../campos/queries';
 import { toPublicCampo } from '../campos/serializers';
+import { sameSandboxSql } from '../demo/scope';
 
 /** Distancia en metros -> km redondeados a 5 km (nunca la distancia exacta). */
 export const roundKmTo5 = (meters: number) => Math.round(meters / 1000 / 5) * 5;
@@ -17,13 +18,22 @@ const escapeLike = (s: string) => s.replace(/[\\%_]/g, (c) => `\\${c}`);
  * Dos pasos: (1) ids ordenados con distancia y similitud, (2) filas con `selectCampos` y
  * `toPublicCampo`, así nunca se arma una fila de campo a mano.
  */
-export async function searchCampos(db: Db, input: SearchQuery): Promise<SearchResponse> {
+export async function searchCampos(
+  db: Db,
+  input: SearchQuery,
+  viewer: { email: string },
+): Promise<SearchResponse> {
   const { q, lat, lng, area1Id, area2Id, offset } = input;
   const hasPoint = lat !== undefined && lng !== undefined;
   const point = hasPoint ? sql`ST_SetSRID(ST_MakePoint(${lng}, ${lat}), 4326)::geography` : null;
   const qNorm = q ? sql`immutable_unaccent(${q}::text)` : null;
 
-  const conds = [sql`${campos.deletedAt} IS NULL`, sql`${campos.hidden} = false`];
+  // Usuarios reales no ven campos demo y viceversa.
+  const conds = [
+    sql`${campos.deletedAt} IS NULL`,
+    sql`${campos.hidden} = false`,
+    sameSandboxSql(viewer),
+  ];
   if (qNorm) {
     conds.push(
       sql`(immutable_unaccent(${campos.name}) % ${qNorm}

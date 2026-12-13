@@ -1,9 +1,12 @@
+import { isDemoEmail } from '@campos/shared/demo';
 import { UuidSchema } from '@campos/shared/ids';
 import { AcceptInvitationInput, InviteInput, UpdateMemberInput } from '@campos/shared/members';
 import type { FastifyPluginAsync } from 'fastify';
 import { z } from 'zod';
+import { AppError } from '../../http/errors';
 import { authorize } from '../access/authorize';
 import { requireUser } from '../auth/session';
+import { isDemoCampo } from '../demo/scope';
 import { emailEnabled } from '../mailer';
 import {
   acceptInvitation,
@@ -68,6 +71,14 @@ const routes: FastifyPluginAsync = async (app) => {
     const body = InviteInput.parse(req.body);
     const now = app.clock.now();
     await authorize(app.db, user.id, id, 'campo.manage_access', now);
+    // Un campo demo solo invita cuentas demo, y uno real nunca a una cuenta demo.
+    if ((await isDemoCampo(app.db, id)) !== isDemoEmail(body.email)) {
+      throw new AppError(
+        'demo_sandbox',
+        400,
+        'En el modo demo solo se puede invitar a cuentas demo (y al revés)',
+      );
+    }
     const result = await inviteMember(
       app.db,
       app.jobs,

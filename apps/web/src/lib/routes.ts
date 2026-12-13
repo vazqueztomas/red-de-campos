@@ -44,6 +44,8 @@ export const ROUTES = {
   notificaciones: { pattern: '/notificaciones', access: 'auth', task: '8.9' },
   adminReportes: { pattern: '/admin/reportes', access: 'admin', task: '8.9' },
   offline: { pattern: '/~offline', access: 'public', task: '9.1' },
+  // Modo demo: la API devuelve 404 a quien no esté habilitado (DEMO_MODE + DEMO_ALLOWED_EMAILS).
+  demo: { pattern: '/demo', access: 'auth', task: 'demo' },
 } as const satisfies Record<string, RouteDef>;
 
 export type RouteName = keyof typeof ROUTES;
@@ -64,6 +66,7 @@ export const paths = {
   cultivoNuevo: (id: string, loteId: string) => `/campos/${id}/lotes/${loteId}/cultivos/nuevo`,
   sueloNuevo: (id: string) => `/campos/${id}/suelo/nuevo`,
   novedadNueva: (id: string) => `/campos/${id}/novedades/nueva`,
+  demo: () => '/demo',
 } as const;
 
 function patternToRegExp(pattern: string): RegExp {

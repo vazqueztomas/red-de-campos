@@ -56,14 +56,27 @@ const EnvSchema = z.object({
   CRON_SECRET: z.string().min(16).optional(),
   // Detrás de un proxy que pisa X-Forwarded-For (Vercel): `req.ip` sale de ese header.
   // El entry de Vercel (`src/vercel.ts`) lo pone en true; en Docker/local queda apagado.
+  // Modo demo ("ver como" responsable o muestreador demo). Apagado por defecto; además del flag
+  // hace falta que el email de la cuenta (verificado) esté en DEMO_ALLOWED_EMAILS.
+  DEMO_MODE: z.enum(['on', 'off']).default('off'),
+  DEMO_ALLOWED_EMAILS: z.string().optional(),
+  // Clave secreta del modo demo: si está definida, la cuenta de la lista tiene que ingresarla una
+  // vez (queda una cookie firmada). Sin clave, se exige el email verificado.
+  DEMO_ACCESS_KEY: z.string().min(16).optional(),
   TRUST_PROXY: z
     .enum(['true', 'false'])
     .optional()
     .transform((v) => (v === undefined ? undefined : v === 'true')),
 });
 
-export type Config = Omit<z.infer<typeof EnvSchema>, 'ALLOWED_ORIGINS'> & {
+export type Config = Omit<
+  z.infer<typeof EnvSchema>,
+  'ALLOWED_ORIGINS' | 'DEMO_MODE' | 'DEMO_ALLOWED_EMAILS'
+> & {
   ALLOWED_ORIGINS: string[];
+  DEMO_MODE?: 'on' | 'off';
+  /** Emails (en minúsculas) que pueden usar el modo demo. Vacío = nadie. */
+  DEMO_ALLOWED_EMAILS?: string[];
 };
 
 /** Lee y valida el env; tira un Error legible si falta algo (falla al arrancar). */
@@ -122,6 +135,12 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   if (parsed.data.MAIL_DRIVER === 'smtp' && !parsed.data.SMTP_HOST) {
     throw new Error('Configuración inválida: con MAIL_DRIVER=smtp falta SMTP_HOST');
   }
-  const { ALLOWED_ORIGINS, ...rest } = parsed.data;
-  return { ...rest, ALLOWED_ORIGINS: ALLOWED_ORIGINS ? csv(ALLOWED_ORIGINS) : [rest.WEB_ORIGIN] };
+  const { ALLOWED_ORIGINS, DEMO_ALLOWED_EMAILS, ...rest } = parsed.data;
+  return {
+    ...rest,
+    ALLOWED_ORIGINS: ALLOWED_ORIGINS ? csv(ALLOWED_ORIGINS) : [rest.WEB_ORIGIN],
+    DEMO_ALLOWED_EMAILS: DEMO_ALLOWED_EMAILS
+      ? csv(DEMO_ALLOWED_EMAILS).map((e) => e.toLowerCase())
+      : [],
+  };
 }
