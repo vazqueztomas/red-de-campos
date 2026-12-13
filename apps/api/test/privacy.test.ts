@@ -201,6 +201,13 @@ describe('privacidad: endpoints accesibles sin acceso al campo', () => {
       200,
     );
 
+    // Cron diario: sin el secreto de Vercel Cron no corre nada ni devuelve datos.
+    await call(
+      'GET /cron/daily (sin secreto)',
+      { method: 'GET', url: '/v1/cron/daily', cookie },
+      401,
+    );
+
     // Control: el mismo recorrido de detección SÍ detecta la ficha completa del responsable.
     const full = await inject(app, {
       method: 'GET',

@@ -27,7 +27,7 @@ const valid = {
   acceptTerms: true,
   aggregateDataOk: true,
 };
-// IP distinta por test: el rate limit vive en memoria durante toda la app.
+// IP distinta por test (el rate limit vive en la tabla rate_limits; resetDb igual la vacía).
 let ipSeq = 0;
 let ip = '10.0.0.1';
 beforeEach(() => {
