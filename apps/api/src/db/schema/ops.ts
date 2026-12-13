@@ -55,7 +55,8 @@ export const usageEvents = pgTable(
 
 /**
  * Cola de trabajos en la misma base (reemplaza a pg-boss: en Vercel no hay proceso que quede
- * escuchando). Un endpoint que llama Vercel Cron cada minuto toma los pendientes con
+ * escuchando). Los jobs se procesan justo después de responder (`waitUntil`) y el cron diario
+ * (`/v1/cron/daily`) drena los reintentos pendientes. Se toman con
  * `FOR UPDATE SKIP LOCKED`, los corre y reintenta con backoff.
  */
 export const jobs = pgTable(

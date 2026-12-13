@@ -188,16 +188,20 @@ export function createDbJobs(opts: DbJobsOptions): DbJobs {
     const deadline = Date.now() + deferBudgetMs;
     draining = (async () => {
       try {
+        // `waiting`: venimos de esperar un reintento. Si al despertar todavía no está vencido (los
+        // timers pueden disparar un poco antes), se vuelve a esperar en vez de abandonar.
+        let waiting = false;
         for (;;) {
           rerun = false;
           const r = await processDue();
           if (rerun || r.processed === DEFAULT_BATCH) continue;
-          if (r.retried === 0) return;
+          if (r.retried === 0 && !(waiting && r.processed === 0)) return;
           const next = await nextRunAt();
           if (next === undefined) return;
-          const wait = Math.max(0, next - clock.now().getTime());
+          const wait = Math.max(0, next - clock.now().getTime()) + 5;
           if (Date.now() + wait > deadline) return;
           await sleep(wait);
+          waiting = true;
         }
       } catch (err) {
         onError(err);
