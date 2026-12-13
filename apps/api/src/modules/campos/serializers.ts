@@ -1,0 +1,67 @@
+import {
+  type FullCampo,
+  type LatLng,
+  type PublicCampo,
+  superficieRango,
+} from '@campos/shared/campos';
+import type { GeoPoint } from '../../db/types/geography';
+import type { CampoRow } from './queries';
+
+export type { CampoRow } from './queries';
+
+const toLatLng = (p: GeoPoint): LatLng => ({ lat: p.coordinates[1], lng: p.coordinates[0] });
+
+function areas(row: CampoRow) {
+  return {
+    area1: row.area1Id ? { id: row.area1Id, name: row.area1Name ?? '' } : null,
+    area2: row.area2Id ? { id: row.area2Id, name: row.area2Name ?? '' } : null,
+  };
+}
+
+/**
+ * Ficha PÚBLICA. Se arma campo por campo (lista blanca): nunca expone `location`, la superficie
+ * exacta, `comoLlegar`, contactos ni lotes.
+ */
+export function toPublicCampo(
+  row: CampoRow,
+  opts: { distanciaKmAprox?: number } = {},
+): PublicCampo {
+  const pub: PublicCampo = {
+    id: row.id,
+    name: row.name,
+    localidad: row.localidad,
+    countryCode: row.countryCode,
+    ...areas(row),
+    ubicacionAprox: toLatLng(row.locationPublic),
+    superficieRango: superficieRango(row.superficieHa),
+  };
+  if (row.showResponsableName && row.responsableNombre)
+    pub.responsableNombre = row.responsableNombre;
+  if (opts.distanciaKmAprox !== undefined) pub.distanciaKmAprox = opts.distanciaKmAprox;
+  return pub;
+}
+
+/** Ficha COMPLETA: solo después de `authorize(..., 'campo.read_full')`. */
+export function toFullCampo(row: CampoRow): FullCampo {
+  return {
+    id: row.id,
+    name: row.name,
+    localidad: row.localidad,
+    countryCode: row.countryCode,
+    ...areas(row),
+    location: toLatLng(row.location),
+    ubicacionAprox: toLatLng(row.locationPublic),
+    superficieHa: row.superficieHa,
+    superficieRango: superficieRango(row.superficieHa),
+    fotoKey: row.fotoKey,
+    comoLlegar: row.comoLlegar,
+    contactoNombre: row.contactoNombre,
+    contactoTelefono: row.contactoTelefono,
+    showResponsableName: row.showResponsableName,
+    hidden: row.hidden,
+    modoLotes: row.modoLotes,
+    createdBy: row.createdBy,
+    createdAt: row.createdAt.toISOString(),
+    updatedAt: row.updatedAt.toISOString(),
+  };
+}

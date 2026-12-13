@@ -1,7 +1,10 @@
+import { CreateCampoInput, type CreateCampoInputRaw } from '@campos/shared/campos';
 import argon2 from 'argon2';
 import type { FastifyInstance, InjectOptions, LightMyRequestResponse } from 'fastify';
 import { adminAreas, campoMembers, countries, users } from '../src/db/schema';
 import { createSession, SESSION_COOKIE } from '../src/modules/auth/session';
+import type { CampoRow } from '../src/modules/campos/queries';
+import { createCampo as createCampoService } from '../src/modules/campos/service';
 
 type User = typeof users.$inferSelect;
 
@@ -18,6 +21,7 @@ function hashPassword(pw: string) {
 }
 
 let seq = 0;
+let campoSeq = 0;
 
 export interface CreateUserOptions {
   /** Por defecto true: con `email_verified_at` seteado. */
@@ -139,4 +143,29 @@ export async function ensureGeo(app: FastifyInstance) {
 export async function loginAs(app: FastifyInstance, user: { id: string }): Promise<string> {
   const { token } = await createSession(app.db, user.id, { now: app.clock.now() });
   return `${SESSION_COOKIE}=${token}`;
+}
+
+/**
+ * Crea un campo con el MISMO service que `POST /v1/campos` (lote default + responsable + ubicación
+ * pública). Devuelve la fila serializable (`CampoRow`: `location`/`locationPublic` como GeoJSON).
+ */
+export async function createCampo(
+  app: FastifyInstance,
+  owner: { id: string; emailVerifiedAt: Date | null },
+  overrides: Partial<CreateCampoInputRaw> = {},
+  rng?: () => number,
+): Promise<CampoRow> {
+  const geo = await ensureGeo(app);
+  campoSeq += 1;
+  const input = CreateCampoInput.parse({
+    name: `Campo de prueba ${campoSeq}`,
+    countryCode: 'AR',
+    area1Id: geo.buenosAires,
+    area2Id: geo.pergamino,
+    localidad: 'Pergamino',
+    location: { lat: -33.89, lng: -60.57 },
+    superficieHa: 250,
+    ...overrides,
+  });
+  return createCampoService(app.db, owner, input, rng);
 }
