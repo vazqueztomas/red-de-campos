@@ -429,7 +429,11 @@ export function Landing() {
             />
             <Tarjeta
               title="Clima e historial de la zona"
-              text="Lluvia, temperatura y humedad del suelo día por día desde hace 10 años, por semana, mes o campaña. Tus pluviómetros mandan; los días sin carga se completan con la estimación satelital de NASA POWER, marcada como estimada."
+              text="Apenas creás el campo se trae solo el historial de su zona: lluvia, temperatura y humedad del suelo día por día de los últimos 10 años, por semana, mes o campaña, y se actualiza todos los días. Tus pluviómetros mandan; los días sin carga se completan con la estimación satelital de NASA POWER, marcada como estimada."
+            />
+            <Tarjeta
+              title="Suelo de referencia del INTA"
+              text="La ficha muestra la unidad de suelo de las cartas del INTA (escala 1:50.000) donde está el campo: series, taxonomía y capacidad de uso explicada. Sin acceso se ven los suelos predominantes de la zona, nunca el punto exacto. Hoy cubre la provincia de Buenos Aires."
             />
             <Tarjeta
               title="Condiciones previas al muestreo"
@@ -486,15 +490,6 @@ export function Landing() {
               </li>
             ))}
           </ul>
-          <div className="mt-12 rounded-[1rem] border-[1.5px] border-dashed border-linea-fuerte p-5">
-            <p className="text-sm font-bold text-tinta-2">
-              <span className="mr-2 rounded-md bg-aviso px-2 py-0.5 text-xs text-aviso-tinta">
-                Próximamente
-              </span>
-              Datos de suelo de referencia por zona (cartas de suelos del INTA: índice de
-              productividad, capacidad de uso y textura) en la ficha de cada campo.
-            </p>
-          </div>
         </Seccion>
 
         <Seccion

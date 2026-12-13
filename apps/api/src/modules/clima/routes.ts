@@ -6,6 +6,7 @@ import { AppError } from '../../http/errors';
 import { authorize, getActiveRole } from '../access/authorize';
 import { requireUser } from '../auth/session';
 import { getCampoRow } from '../campos/queries';
+import { assertSameSandbox } from '../demo/scope';
 import { type ClimaContext, getClima, getResumen } from './service';
 
 const CampoParams = z.object({ id: UuidSchema });
@@ -22,7 +23,10 @@ async function contextFor(app: FastifyInstance, req: FastifyRequest): Promise<Cl
   if (!row) throw new AppError('not_found', 404, 'Campo no encontrado');
   const role = await getActiveRole(app.db, user.id, id, now);
   if (role) await authorize(app.db, user.id, id, 'campo.read_full', now);
-  else if (row.hidden) throw new AppError('not_found', 404, 'Campo no encontrado');
+  else {
+    if (row.hidden) throw new AppError('not_found', 404, 'Campo no encontrado');
+    await assertSameSandbox(app.db, user, id);
+  }
   const [lng, lat] = row.locationPublic.coordinates;
   return {
     db: app.db,

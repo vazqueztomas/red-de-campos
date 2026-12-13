@@ -226,3 +226,43 @@ describe('sincronización diaria', () => {
     expect(n.length).toBeGreaterThan(3600);
   });
 });
+
+describe('relleno automático', () => {
+  it('crear un campo encola la sincronización de su celda; moverlo, la de la nueva', async () => {
+    const owner = await createUser(app);
+    const cookie = await loginAs(app, owner);
+    const { GEO, ensureGeo } = await import('../factories');
+    await ensureGeo(app);
+    const res = await inject(app, {
+      method: 'POST',
+      url: '/v1/campos',
+      cookie,
+      payload: {
+        name: 'Mercedes',
+        countryCode: 'AR',
+        area1Id: GEO.buenosAires,
+        area2Id: GEO.pergamino,
+        localidad: 'Mercedes',
+        location: { lat: -34.7, lng: -59.55 },
+        superficieHa: 100,
+      },
+    });
+    expect(res.statusCode).toBe(201);
+    expect(jobsOf(app).enqueued(CLIMA_SYNC)).toHaveLength(1);
+    await jobsOf(app).runPending(CLIMA_SYNC);
+    expect(pedidos).toHaveLength(1);
+
+    const patch = await inject(app, {
+      method: 'PATCH',
+      url: `/v1/campos/${res.json().id}`,
+      cookie,
+      payload: { location: { lat: -37.3, lng: -59.1 } },
+    });
+    expect(patch.statusCode).toBe(200);
+    expect(jobsOf(app).enqueued(CLIMA_SYNC)).toHaveLength(2);
+    // Ya con datos: la primera consulta responde "ok", sin esperar.
+    await jobsOf(app).runPending(CLIMA_SYNC);
+    const clima = await get(cookie, `/v1/campos/${res.json().id}/clima`);
+    expect(clima.json().estado).toBe('ok');
+  });
+});

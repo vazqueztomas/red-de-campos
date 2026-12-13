@@ -13,6 +13,7 @@
     "db:seed": "tsx src/db/seed.ts",
     "db:reset": "tsx src/db/reset.ts",
     "db:deploy": "tsx src/db/prestart.ts",
+    "suelos:load": "tsx src/db/load-suelos.ts",
     "build:vercel": "node scripts/build-vercel.mjs",
     "vercel-build": "pnpm build:vercel && pnpm db:deploy",
     "smoke:vercel": "node scripts/vercel-smoke.mjs"

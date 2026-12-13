@@ -19,6 +19,9 @@ vi.mock('./ubicacion-mapa', () => ({
     <div data-testid="mapa-aprox">{`${lat},${lng}`}</div>
   ),
 }));
+vi.mock('@/features/suelo-referencia/suelo-referencia', () => ({
+  SueloReferenciaBloque: () => <div data-testid="suelo-referencia" />,
+}));
 vi.mock('@/features/clima/condiciones-previas', () => ({
   CondicionesPrevias: () => <div data-testid="condiciones-previas" />,
 }));

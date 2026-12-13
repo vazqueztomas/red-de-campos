@@ -14,6 +14,7 @@ import novedades from '../../messages/es-AR/novedades.json';
 import outbox from '../../messages/es-AR/outbox.json';
 import search from '../../messages/es-AR/search.json';
 import suelo from '../../messages/es-AR/suelo.json';
+import sueloReferencia from '../../messages/es-AR/sueloReferencia.json';
 
 /**
  * Un archivo por feature en `messages/es-AR/<feature>.json`, combinados bajo el namespace
@@ -36,6 +37,7 @@ export const messages = {
   outbox,
   demo,
   clima,
+  sueloReferencia,
 };
 
 export const LOCALE = 'es-AR';

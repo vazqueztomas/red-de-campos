@@ -19,6 +19,7 @@ import { useErrorText } from '@/features/acceso/use-error-text';
 import { btnPrimary, btnSecondary } from '@/features/campo-form/ui';
 import { CondicionesPrevias } from '@/features/clima/condiciones-previas';
 import { CompartirCampo } from '@/features/invitar/compartir-campo';
+import { SueloReferenciaBloque } from '@/features/suelo-referencia/suelo-referencia';
 import { ApiError } from '@/lib/api';
 import { paths } from '@/lib/routes';
 import { UbicacionMapa } from './ubicacion-mapa';
@@ -192,6 +193,7 @@ export function FichaPublicaPage({ id }: { id: string }) {
       </dl>
 
       <CondicionesPrevias campoId={id} />
+      <SueloReferenciaBloque campoId={id} />
 
       {notice && (
         <p role="status" className="text-sm text-cultivo">
