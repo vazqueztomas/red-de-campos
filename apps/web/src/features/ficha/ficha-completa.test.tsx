@@ -13,9 +13,11 @@ vi.mock('next/link', () => ({
     </a>
   ),
 }));
-vi.mock('./lotes-mapa-lazy', () => ({
-  LotesMapaLazy: ({ lotes }: { lotes: unknown[] }) => (
-    <div data-testid="lotes-mapa">{lotes.length}</div>
+vi.mock('./campo-mapa-lazy', () => ({
+  CampoMapaLazy: ({ lotes, nombre }: { lotes: unknown[]; nombre: string }) => (
+    <div data-testid="lotes-mapa" data-nombre={nombre}>
+      {lotes.length}
+    </div>
   ),
 }));
 vi.mock('@/features/acceso/solicitar-modal', () => ({

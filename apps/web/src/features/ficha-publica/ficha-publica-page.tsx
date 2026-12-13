@@ -164,7 +164,11 @@ export function FichaPublicaPage({ id }: { id: string }) {
 
       <section>
         <h2 className="mb-2 text-lg">{t('ubicacion')}</h2>
-        <UbicacionMapa lat={ficha.ubicacionAprox.lat} lng={ficha.ubicacionAprox.lng} />
+        <UbicacionMapa
+          lat={ficha.ubicacionAprox.lat}
+          lng={ficha.ubicacionAprox.lng}
+          nombre={ficha.name}
+        />
         <p className="mt-1 text-xs text-tinta-2">{t('ubicacionAviso')}</p>
       </section>
 

@@ -7,8 +7,8 @@ import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { api } from '@/lib/api';
 import { paths } from '@/lib/routes';
+import { CampoMapaLazy } from './campo-mapa-lazy';
 import { LluviaChart } from './lluvia-chart';
-import { LotesMapaLazy } from './lotes-mapa-lazy';
 
 const fmtFecha = (f: string) =>
   new Intl.DateTimeFormat('es-AR', { dateStyle: 'medium', timeZone: 'UTC' }).format(
@@ -25,23 +25,31 @@ export function ResumenTab({ ficha }: { ficha: Ficha }) {
   const zona = [campo.area2?.name, campo.area1?.name].filter(Boolean).join(', ');
   const total = acumulados.actual.reduce((a, s) => a + s.total.mmTotal, 0);
   return (
-    <dl className="grid grid-cols-2 gap-3 text-sm" data-testid="tab-resumen">
-      <Dato label={t('ubicacion')} value={[campo.localidad, zona].filter(Boolean).join(' · ')} />
-      <Dato label={t('superficie')} value={`${campo.superficieHa} ha`} />
-      {campo.comoLlegar && <Dato label={t('comoLlegar')} value={campo.comoLlegar} />}
-      {(campo.contactoNombre || campo.contactoTelefono) && (
-        <Dato
-          label={t('contacto')}
-          value={[campo.contactoNombre, campo.contactoTelefono].filter(Boolean).join(' · ')}
-        />
-      )}
-      <Dato
-        label={t('lluviaCampana', { campana: acumulados.campanaActual })}
-        value={`${Math.round(total)} mm`}
+    <div className="space-y-4" data-testid="tab-resumen">
+      <CampoMapaLazy
+        nombre={campo.name}
+        location={campo.location}
+        lotes={ficha.lotes}
+        className="h-56 w-full rounded"
       />
-      <Dato label={t('lotes')} value={String(ficha.lotes.length)} />
-      <Dato label={t('novedades')} value={String(ficha.ultimasNovedades.length)} />
-    </dl>
+      <dl className="grid grid-cols-2 gap-3 text-sm">
+        <Dato label={t('ubicacion')} value={[campo.localidad, zona].filter(Boolean).join(' · ')} />
+        <Dato label={t('superficie')} value={`${campo.superficieHa} ha`} />
+        {campo.comoLlegar && <Dato label={t('comoLlegar')} value={campo.comoLlegar} />}
+        {(campo.contactoNombre || campo.contactoTelefono) && (
+          <Dato
+            label={t('contacto')}
+            value={[campo.contactoNombre, campo.contactoTelefono].filter(Boolean).join(' · ')}
+          />
+        )}
+        <Dato
+          label={t('lluviaCampana', { campana: acumulados.campanaActual })}
+          value={`${Math.round(total)} mm`}
+        />
+        <Dato label={t('lotes')} value={String(ficha.lotes.length)} />
+        <Dato label={t('novedades')} value={String(ficha.ultimasNovedades.length)} />
+      </dl>
+    </div>
   );
 }
 
@@ -118,7 +126,7 @@ export function LotesTab({ ficha }: { ficha: Ficha }) {
   const { campo, lotes } = ficha;
   return (
     <div className="space-y-3" data-testid="tab-lotes">
-      <LotesMapaLazy lotes={lotes} center={[campo.location.lng, campo.location.lat]} />
+      <CampoMapaLazy nombre={campo.name} location={campo.location} lotes={lotes} />
       {lotes.length === 0 ? (
         <p className="text-sm text-tinta-2">{t('vacio')}</p>
       ) : (

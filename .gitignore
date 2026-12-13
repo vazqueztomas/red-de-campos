@@ -8,3 +8,4 @@ coverage
 apps/api/.mail-outbox
 apps/api/.uploads
 .DS_Store
+apps/web/public/maplibre

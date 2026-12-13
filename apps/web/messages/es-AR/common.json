@@ -19,7 +19,12 @@
   "map": {
     "label": "Mapa",
     "satelite": "Satélite",
-    "mapa": "Mapa"
+    "mapa": "Mapa",
+    "marcador": {
+      "exacto": "{nombre}: ubicación del campo",
+      "aprox": "{nombre}: zona aproximada",
+      "sinNombre": "Tu campo"
+    }
   },
   "offline": {
     "title": "Sin conexión",
