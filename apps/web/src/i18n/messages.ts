@@ -2,6 +2,7 @@ import acceso from '../../messages/es-AR/acceso.json';
 import admin from '../../messages/es-AR/admin.json';
 import auth from '../../messages/es-AR/auth.json';
 import campo from '../../messages/es-AR/campo.json';
+import carga from '../../messages/es-AR/carga.json';
 import common from '../../messages/es-AR/common.json';
 import home from '../../messages/es-AR/home.json';
 import lluvias from '../../messages/es-AR/lluvias.json';
@@ -20,6 +21,7 @@ export const messages = {
   home,
   search,
   campo,
+  carga,
   acceso,
   lluvias,
   suelo,

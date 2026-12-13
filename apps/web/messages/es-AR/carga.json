@@ -1,0 +1,86 @@
+{
+  "comun": {
+    "cargando": "Cargando…",
+    "soloEscritura": "Tu rol en este campo no permite cargar este dato. Podés cargar novedades.",
+    "noEncontrado": "No encontramos el campo.",
+    "errorCarga": "No se pudo cargar el campo. Probá de nuevo.",
+    "volver": "Volver al campo"
+  },
+  "lote": {
+    "titulo": "Nuevo lote",
+    "nombre": "Nombre del lote",
+    "superficie": "Superficie (ha, opcional)",
+    "tipoSuelo": "Tipo de suelo (opcional)",
+    "serieSuelo": "Serie de suelo (opcional)",
+    "aptitud": "Aptitud (opcional)",
+    "aptitudes": {
+      "": "Sin definir",
+      "agricola": "Agrícola",
+      "ganadero": "Ganadero",
+      "mixto": "Mixto"
+    },
+    "ubicacion": "Ubicación del lote",
+    "modo": {
+      "poligono": "Dibujar el polígono",
+      "punto": "Marcar un punto",
+      "ninguno": "Sin ubicación"
+    },
+    "ayudaPoligono": "Tocá el mapa para marcar los vértices y cerrá el polígono tocando el último punto de nuevo.",
+    "ayudaPunto": "Tocá el mapa para marcar el punto.",
+    "dibujar": "Empezar a dibujar",
+    "borrarDibujo": "Borrar dibujo",
+    "poligonoListo": "Polígono dibujado.",
+    "puntoListo": "Punto marcado: {lat}, {lng}",
+    "superficieCalculada": "Superficie calculada: {ha} ha",
+    "usarSuperficie": "Usar esa superficie",
+    "guardar": "Crear lote",
+    "guardando": "Guardando…",
+    "guardado": "Lote creado.",
+    "agregarCultivo": "Agregar un cultivo",
+    "crearOtro": "Crear otro lote",
+    "modoSimple": {
+      "titulo": "Este campo está en modo simple",
+      "cuerpo": "Para cargar lotes hay que activar el modo lotes. Se crea un lote «General» con lo que ya cargaste.",
+      "activar": "Activar modo lotes",
+      "activando": "Activando…",
+      "soloResponsable": "Solo el responsable del campo puede activar el modo lotes."
+    },
+    "errores": {
+      "nombreVacio": "Ingresá el nombre del lote.",
+      "superficie": "La superficie debe ser un número mayor que cero.",
+      "poligonoFaltante": "Dibujá el polígono o elegí otra opción de ubicación.",
+      "puntoFaltante": "Marcá el punto en el mapa o elegí otra opción de ubicación.",
+      "invalid_geometry": "El polígono no es válido (por ejemplo, se cruza a sí mismo). Dibujalo de nuevo.",
+      "modo_simple": "El campo está en modo simple: activá el modo lotes.",
+      "validation_error": "Revisá los datos: algún valor no es válido.",
+      "forbidden": "No tenés permiso para crear lotes en este campo.",
+      "network_error": "No se pudo conectar con el servidor.",
+      "generico": "No se pudo guardar el lote. Probá de nuevo."
+    }
+  },
+  "cultivo": {
+    "titulo": "Nuevo cultivo",
+    "campana": "Campaña",
+    "campanaAyuda": "Por ejemplo 2025/26.",
+    "cultivo": "Cultivo",
+    "siembra": "Fecha de siembra (opcional)",
+    "cosecha": "Fecha de cosecha (opcional)",
+    "rinde": "Rinde (kg/ha, opcional)",
+    "guardar": "Guardar cultivo",
+    "guardando": "Guardando…",
+    "guardado": "Cultivo guardado.",
+    "cargarOtro": "Cargar otro cultivo",
+    "errores": {
+      "campana": "La campaña debe tener el formato 2025/26 o 2026.",
+      "cultivoVacio": "Ingresá el cultivo.",
+      "cosechaAnterior": "La cosecha no puede ser anterior a la siembra.",
+      "rinde": "El rinde debe ser un número entre 0 y 30000.",
+      "cultivo_duplicado": "Ya existe ese cultivo para el lote en esa campaña.",
+      "not_found": "No encontramos el lote.",
+      "validation_error": "Revisá los datos: algún valor no es válido.",
+      "forbidden": "No tenés permiso para cargar cultivos en este campo.",
+      "network_error": "No se pudo conectar con el servidor.",
+      "generico": "No se pudo guardar el cultivo. Probá de nuevo."
+    }
+  }
+}
