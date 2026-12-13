@@ -67,7 +67,7 @@ const FAQ = [
   },
   {
     q: '¿Quién ve la ubicación de mi campo?',
-    a: 'En la búsqueda y en la ficha pública solo se ve una zona aproximada (el punto se corre entre 1 y 3 km, siempre igual) y la superficie en rangos. La ubicación exacta, el cómo llegar y los contactos los ve solo quien tiene acceso. Además podés ocultar el campo de la búsqueda.',
+    a: 'En la búsqueda y en la ficha pública solo se ve una zona aproximada (el punto se corre entre 1 y 3 km, siempre igual) y la superficie en rangos. La ubicación exacta (marcada con un pin en el mapa de la ficha, junto a los lotes), el cómo llegar y los contactos los ve solo quien tiene acceso. Además podés ocultar el campo de la búsqueda.',
   },
   {
     q: '¿Qué diferencia hay entre lector y editor?',
@@ -368,7 +368,8 @@ export function Landing() {
               text="Buscá por nombre, filtrá por provincia y partido, o mirá qué campos hay cerca. Los resultados se ven en lista y en el mapa."
               bullets={[
                 'Distancias redondeadas y superficie en rangos.',
-                'Zonas aproximadas en el mapa, nunca el punto exacto.',
+                'Cada campo se marca en el mapa con su nombre, como zona aproximada: nunca el punto exacto.',
+                'El campo que elegís se resalta y el mapa se centra en él.',
                 'El responsable puede ocultar su campo de la búsqueda.',
               ]}
               visual={<MockBuscar />}
