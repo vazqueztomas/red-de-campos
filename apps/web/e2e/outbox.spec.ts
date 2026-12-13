@@ -35,12 +35,13 @@ test('offline → cargar 12 mm → online → una sola vez en la API aunque se f
 
   await context.setOffline(false);
   // Doble flush forzado: el evento `online` más dos clics seguidos en "Reintentar".
-  // Al volver la conexión la página puede navegar (y destruir el contexto): ahí el flush ya arrancó.
-  await page.evaluate(() => window.dispatchEvent(new Event('online'))).catch(() => {});
+  await page.evaluate(() => window.dispatchEvent(new Event('online')));
   const reintentar = page
     .getByTestId('outbox-indicator')
     .getByRole('button', { name: 'Reintentar' });
-  await reintentar.click({ noWaitAfter: true }).catch(() => {});
+  // Si el flush por `online` ya terminó, el botón no existe: los clics no esperan (sin timeout,
+  // el primero se quedaba los 30 s del test esperándolo).
+  await reintentar.click({ noWaitAfter: true, timeout: 500 }).catch(() => {});
   await reintentar.click({ noWaitAfter: true, timeout: 500 }).catch(() => {});
 
   await expect(page.getByTestId('outbox-indicator')).toBeHidden();
