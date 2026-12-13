@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from './fixtures';
 
@@ -10,10 +10,20 @@ import { expect, test } from './fixtures';
  */
 const OUTBOX = process.env.MAIL_OUTBOX_DIR ?? join(__dirname, '../../api/.mail-outbox');
 
-function lastDecisionLink(): string {
-  const files = readdirSync(OUTBOX)
+function accessRequestedMails(): string[] {
+  // El email sale por un job de pg-boss: el directorio puede no existir hasta que se procese.
+  if (!existsSync(OUTBOX)) return [];
+  return readdirSync(OUTBOX)
     .filter((f) => f.includes('-access_requested-'))
     .sort();
+}
+
+/** Espera a que el job de email escriba un `access_requested` nuevo y devuelve su link de aprobación. */
+async function nextDecisionLink(before: number): Promise<string> {
+  await expect
+    .poll(() => accessRequestedMails().length, { timeout: 20_000 })
+    .toBeGreaterThan(before);
+  const files = accessRequestedMails();
   const last = files[files.length - 1];
   if (!last) throw new Error('No hay email access_requested en el outbox');
   const mail = JSON.parse(readFileSync(join(OUTBOX, last), 'utf8')) as {
@@ -39,7 +49,11 @@ test('el muestreador solicita, el responsable aprueba desde el email, el muestre
   });
   expect(login.ok()).toBeTruthy();
   const mine = await (await respPage.request.get('/api/me/campos')).json();
-  const campo = mine.items[0] as { id: string; name: string };
+  // El seed ya tiene una solicitud pendiente a Los Tres Ceibos y un acceso a El Ombú: se evitan.
+  const campo = (mine.items as { id: string; name: string }[]).find(
+    (c) => c.name !== 'Los Tres Ceibos' && c.name !== 'El Ombú',
+  );
+  if (!campo) throw new Error('El seed no tiene un campo libre para el muestreador');
 
   // 2) El muestreador abre la ficha pública y solicita acceso con un mensaje.
   await loginAs('muestreador');
@@ -48,11 +62,12 @@ test('el muestreador solicita, el responsable aprueba desde el email, el muestre
   await expect(page.getByTestId('mapa')).toBeVisible();
   await page.getByRole('button', { name: 'Solicitar acceso' }).click();
   await page.getByLabel('Mensaje (opcional)').fill('Soy asesor y trabajo en la zona');
+  const mailsAntes = accessRequestedMails().length;
   await page.getByRole('button', { name: 'Enviar solicitud' }).click();
   await expect(page.getByTestId('solicitud-pendiente')).toBeVisible();
 
   // 3) El responsable abre el link del outbox: el GET solo muestra el resumen.
-  await respPage.goto(lastDecisionLink());
+  await respPage.goto(await nextDecisionLink(mailsAntes));
   await expect(respPage.getByTestId('acceso-decidir')).toContainText(
     'Soy asesor y trabajo en la zona',
   );
