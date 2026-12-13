@@ -107,16 +107,30 @@ export function MockBuscar() {
   return (
     <Screen
       title="Buscar"
-      label="Ejemplo de búsqueda: un mapa con zonas aproximadas y resultados con distancia redondeada y superficie en rangos."
+      label="Ejemplo de búsqueda: un mapa con zonas aproximadas que llevan el nombre de cada campo, el elegido resaltado, y resultados con distancia redondeada y superficie en rangos."
     >
       <div className="rounded-[0.625rem] border-[1.5px] border-linea-fuerte bg-superficie px-3 py-2 text-tinta-2">
         Pergamino
       </div>
       <div className="relative mt-3 h-28 overflow-hidden rounded-[0.625rem] border-[1.5px] border-linea bg-cultivo-suave">
         <div className="absolute inset-0 bg-[linear-gradient(115deg,transparent_46%,rgba(122,78,42,0.18)_47%,rgba(122,78,42,0.18)_49%,transparent_50%),linear-gradient(20deg,transparent_60%,rgba(29,90,158,0.18)_61%,rgba(29,90,158,0.18)_63%,transparent_64%)]" />
-        <span className="absolute top-4 left-8 size-14 rounded-full border-2 border-cultivo bg-cultivo/15" />
-        <span className="absolute top-10 left-36 size-12 rounded-full border-2 border-cultivo bg-cultivo/15" />
-        <span className="absolute top-2 right-6 size-10 rounded-full border-2 border-cultivo bg-cultivo/15" />
+        {(
+          [
+            ['top-4 left-6', 'La Esperanza', true],
+            ['top-14 left-36', 'El Ombú', false],
+          ] as const
+        ).map(([pos, n, sel]) => (
+          <span key={n} className={`absolute flex items-center gap-1 ${pos}`}>
+            <span
+              className={`size-10 rounded-full border-2 border-dashed ${sel ? 'border-tierra bg-tierra/25' : 'border-cultivo bg-cultivo/15'}`}
+            />
+            <span
+              className={`rounded border-2 bg-white px-1.5 text-[0.6875rem] font-semibold text-tinta ${sel ? 'border-tierra' : 'border-cultivo'}`}
+            >
+              {n}
+            </span>
+          </span>
+        ))}
       </div>
       <ul className="mt-3 flex flex-col gap-2">
         {[

@@ -1,67 +1,75 @@
 'use client';
 
 import type { LatLng } from '@campos/shared/campos';
-import type { GeoJSONSource, Map as MapLibreMap } from 'maplibre-gl';
+import type { Map as MapLibreMap, Marker } from 'maplibre-gl';
+import * as maplibregl from 'maplibre-gl';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Mapa } from '@/components/map';
+import { agregarMarcadorCampo } from '@/components/map/marcador-campo';
+import { useMarcadorTextos } from '@/components/map/use-marcador-textos';
 import { inputCls } from './ui';
-
-const POINT_SOURCE = 'campo-punto';
 
 interface Props {
   value: LatLng | null;
   onChange: (l: LatLng) => void;
+  /** Nombre del campo para la etiqueta del pin (si todavía no tiene, "Tu campo"). */
+  nombre?: string;
   error?: string;
 }
 
-function toFeatures(v: LatLng | null) {
-  return {
-    type: 'FeatureCollection' as const,
-    features: v
-      ? [
-          {
-            type: 'Feature' as const,
-            properties: {},
-            geometry: { type: 'Point' as const, coordinates: [v.lng, v.lat] },
-          },
-        ]
-      : [],
-  };
-}
-
-/** Mapa para marcar el punto del campo (la vista satelital la trae `<Mapa>`). */
-export function UbicacionPicker({ value, onChange, error }: Props) {
+/**
+ * Mapa para marcar el punto del campo (la vista satelital la trae `<Mapa>`). El punto es un pin
+ * con el nombre: se pone con un clic, se arrastra para ajustarlo y el mapa lo sigue.
+ */
+export function UbicacionPicker({ value, onChange, nombre, error }: Props) {
   const t = useTranslations('campo.crear.mapa');
+  const tm = useTranslations('common.map.marcador');
+  const textos = useMarcadorTextos();
+  const [map, setMap] = useState<MapLibreMap | null>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
-  const valueRef = useRef(value);
-  valueRef.current = value;
+  const marker = useRef<Marker | null>(null);
+  const onChangeRef = useRef(onChange);
+  onChangeRef.current = onChange;
   const [geoError, setGeoError] = useState(false);
+  const etiqueta = nombre?.trim() || tm('sinNombre');
 
-  const sync = useCallback((map: MapLibreMap, v: LatLng | null) => {
-    (map.getSource(POINT_SOURCE) as GeoJSONSource | undefined)?.setData(toFeatures(v));
+  const onReady = useCallback((m: MapLibreMap) => {
+    mapRef.current = m;
+    setMap(m);
   }, []);
 
-  const onReady = useCallback((map: MapLibreMap) => {
-    mapRef.current = map;
-    map.addSource(POINT_SOURCE, { type: 'geojson', data: toFeatures(valueRef.current) });
-    map.addLayer({
-      id: 'campo-punto',
-      type: 'circle',
-      source: POINT_SOURCE,
-      paint: {
-        'circle-radius': 9,
-        'circle-color': '#15803d',
-        'circle-stroke-width': 3,
-        'circle-stroke-color': '#ffffff',
-      },
-    });
-  }, []);
-
+  // El pin se rehace si cambia el nombre (la etiqueta) y se mueve si cambia el punto.
   useEffect(() => {
-    const map = mapRef.current;
-    if (map) sync(map, value);
-  }, [value, sync]);
+    if (!map) return;
+    marker.current?.remove();
+    marker.current = null;
+    if (!value) return;
+    const mk = agregarMarcadorCampo(
+      maplibregl,
+      map,
+      [value.lng, value.lat],
+      { nombre: etiqueta, variante: 'exacto' },
+      textos,
+      { draggable: true },
+    );
+    mk.on('dragend', () => {
+      const p = mk.getLngLat();
+      onChangeRef.current({ lat: p.lat, lng: p.lng });
+    });
+    marker.current = mk;
+    return () => {
+      mk.remove();
+    };
+  }, [map, value, etiqueta, textos]);
+
+  // Si el punto queda fuera de la vista (coordenadas escritas a mano), el mapa lo sigue.
+  useEffect(() => {
+    if (!map || !value) return;
+    if (!map.getBounds().contains([value.lng, value.lat])) {
+      map.easeTo({ center: [value.lng, value.lat], zoom: Math.max(map.getZoom(), 12) });
+    }
+  }, [map, value]);
 
   function locateMe() {
     setGeoError(false);

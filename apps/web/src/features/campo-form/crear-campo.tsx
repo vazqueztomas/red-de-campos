@@ -122,6 +122,7 @@ export function CrearCampo() {
       {step === 'mapa' && (
         <UbicacionPicker
           value={state.location}
+          nombre={state.name}
           onChange={(location) => patch({ location })}
           error={errors.location ? t(`errores.${errors.location}`) : undefined}
         />
