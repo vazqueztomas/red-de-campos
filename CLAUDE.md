@@ -37,7 +37,10 @@ Levanta con un comando todo lo que corre en prod, más equivalentes locales de l
 - URLs: web `http://localhost:3000`, API `http://localhost:3001`, Mailpit `http://localhost:8025`, consola MinIO `http://localhost:9001`, S3 `http://localhost:9000`. Variables opcionales: `.env.local.example` (copiar a `.env.local`).
 - El rewrite `/api/*` de la web se resuelve en el BUILD (`API_URL`, build arg del Dockerfile web, `http://api:3001` en el compose). Cambiarlo exige `docker compose build web`.
 - Playwright apunta a `http://localhost:3000` del stack (`E2E_NO_WEBSERVER=1 pnpm --filter web test:e2e`).
-- Nota: el stack nunca se pudo ejecutar en el entorno de desarrollo remoto (sin daemon de Docker); se verifica en la máquina de Tomas o en CI.
+- Verificado en la máquina de Tomas (Windows 11 + Docker Desktop, 2026-12-13): `stack:up` + `stack:smoke` OK.
+- MinIO usa imágenes de Chainguard (`cgr.dev/chainguard/minio`, `cgr.dev/chainguard/minio-client:latest-dev`): `minio/minio` y `minio/mc` ya no existen en Docker Hub.
+- `.gitattributes` fuerza LF en `*.sh`: con CRLF (checkout en Windows) el initdb de Postgres falla con exit 126.
+- El seed del stack corre con `NODE_ENV=development` porque la API del compose corre en `production` y el seed se niega.
 
 ### Paridad con producción
 
