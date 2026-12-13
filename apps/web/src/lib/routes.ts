@@ -14,7 +14,8 @@ export interface RouteDef {
 }
 
 export const ROUTES = {
-  home: { pattern: '/', access: 'auth', task: '8.3' },
+  // Pública: sin sesión muestra la landing; con sesión, el inicio (ver app/page.tsx).
+  home: { pattern: '/', access: 'public', task: '8.3' },
   buscar: { pattern: '/buscar', access: 'auth', task: '8.3' },
   login: { pattern: '/login', access: 'public', task: '8.2' },
   registro: { pattern: '/registro', access: 'public', task: '8.2' },

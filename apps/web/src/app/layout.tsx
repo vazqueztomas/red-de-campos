@@ -5,6 +5,7 @@ import { getMessages } from 'next-intl/server';
 import { AppShell } from '@/components/layout/app-shell';
 import { AuthProvider } from '@/features/auth/auth-provider';
 import { RouteGuard } from '@/features/auth/route-guard';
+import { SITE_URL } from '@/features/landing/seo';
 import { SerwistProvider } from './serwist-provider';
 import './globals.css';
 
@@ -12,6 +13,7 @@ const publicSans = Public_Sans({ variable: '--font-public-sans', subsets: ['lati
 const archivo = Archivo({ variable: '--font-archivo', subsets: ['latin'], weight: ['700', '800'] });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   applicationName: 'Tranquera',
   title: { default: 'Tranquera', template: '%s · Tranquera' },
   description: 'Datos de campos compartidos entre responsables y profesionales.',

@@ -1,0 +1,42 @@
+// @vitest-environment jsdom
+import { cleanup, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { renderEs } from '@/features/test-render';
+import { HomeGate } from './home-gate';
+import { Landing } from './landing';
+
+const auth = { status: 'loading' as string };
+vi.mock('@/features/auth/auth-provider', () => ({ useAuth: () => auth }));
+vi.mock('@/features/home/home-screen', () => ({ HomeScreen: () => <p>inicio</p> }));
+
+afterEach(cleanup);
+
+describe('Landing', () => {
+  it('tiene un h1, llamados a registrarse e ingresar, y los pasos', () => {
+    renderEs(<Landing />);
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+    const registro = screen.getAllByRole('link', { name: /Crear cuenta/ });
+    expect(registro.every((a) => a.getAttribute('href') === '/registro')).toBe(true);
+    expect(
+      screen.getAllByRole('link', { name: /Ingresar|Ingresá|Ya tengo cuenta/ })[0],
+    ).toHaveProperty('pathname', '/login');
+    expect(screen.getByRole('heading', { name: 'Si sos responsable del campo' })).toBeTruthy();
+    expect(screen.getAllByRole('img').length).toBeGreaterThan(3);
+  });
+});
+
+describe('HomeGate', () => {
+  it('muestra la landing sin sesión, el inicio con sesión y "Cargando" mientras tanto', () => {
+    const ver = (status: string) => {
+      cleanup();
+      auth.status = status;
+      renderEs(<HomeGate landing={<p>landing</p>} />);
+    };
+    ver('loading');
+    expect(screen.getByRole('status')).toBeTruthy();
+    ver('anonymous');
+    expect(screen.getByText('landing')).toBeTruthy();
+    ver('authenticated');
+    expect(screen.getByText('inicio')).toBeTruthy();
+  });
+});
