@@ -1,1 +1,73 @@
-{}
+{
+  "errors": {
+    "already_has_access": "Ya tenés acceso a este campo.",
+    "request_pending": "Ya tenés una solicitud pendiente para este campo.",
+    "rate_limited": "Llegaste al límite diario. Probá de nuevo mañana.",
+    "not_found": "No encontramos el campo o la solicitud.",
+    "not_pending": "La solicitud ya fue decidida o cancelada.",
+    "invalid_token": "El enlace no es válido o venció.",
+    "network_error": "No se pudo conectar con el servidor.",
+    "unknown_error": "Algo salió mal. Probá de nuevo."
+  },
+  "solicitud": {
+    "titulo": "Solicitar acceso",
+    "tituloExtension": "Pedir extensión del acceso",
+    "intro": "Le vamos a avisar al responsable de {campo}. Contale quién sos y para qué querés ver los datos.",
+    "introExtension": "Tu acceso a {campo} vence pronto. Le vamos a pedir al responsable que lo extienda.",
+    "mensaje": "Mensaje (opcional)",
+    "mensajePlaceholder": "Soy asesor y trabajo en la zona…",
+    "enviar": "Enviar solicitud",
+    "enviando": "Enviando…",
+    "cancelar": "Cerrar",
+    "enviada": "Solicitud enviada. Te avisamos cuando el responsable la responda."
+  },
+  "pendiente": {
+    "estado": "Solicitud pendiente",
+    "detalle": "El responsable todavía no respondió tu solicitud.",
+    "cancelar": "Cancelar solicitud",
+    "cancelando": "Cancelando…",
+    "cancelada": "Solicitud cancelada."
+  },
+  "extension": {
+    "aviso": "Tu acceso vence el {fecha}.",
+    "pedir": "Pedir extensión",
+    "irFicha": "Ir a la ficha completa"
+  },
+  "reporte": {
+    "boton": "Reportar",
+    "titulo": "Reportar este campo",
+    "tipo": "Motivo",
+    "tipos": {
+      "es_mio": "Este campo es mío",
+      "falso": "Los datos son falsos",
+      "duplicado": "Está duplicado",
+      "otro": "Otro motivo"
+    },
+    "detalle": "Detalle (opcional)",
+    "enviar": "Enviar reporte",
+    "enviando": "Enviando…",
+    "cancelar": "Cerrar",
+    "enviado": "Gracias. Revisamos el reporte."
+  },
+  "decidir": {
+    "titulo": "Solicitud de acceso",
+    "sinToken": "Falta el enlace de la solicitud. Abrí el link que te llegó por email.",
+    "cargando": "Cargando solicitud…",
+    "resumen": "{nombre} pide acceso a {campo}.",
+    "actividad": "Actividad: {actividad}",
+    "empresa": "Empresa: {empresa}",
+    "mensaje": "Mensaje",
+    "sinMensaje": "No dejó mensaje.",
+    "vencimiento": "Vencimiento del acceso",
+    "dias30": "30 días",
+    "sinVencimiento": "Sin vencimiento",
+    "rolAviso": "Va a tener acceso de lectura.",
+    "aprobar": "Aprobar",
+    "rechazar": "Rechazar",
+    "procesando": "Procesando…",
+    "aprobada": "Aprobaste la solicitud. Le avisamos a {nombre}.",
+    "rechazada": "Rechazaste la solicitud. Le avisamos a {nombre}.",
+    "tokenInvalido": "El enlace no es válido o venció. Podés decidir la solicitud desde la app.",
+    "yaDecidida": "Esta solicitud ya fue decidida o cancelada."
+  }
+}

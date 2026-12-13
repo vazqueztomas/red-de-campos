@@ -1,5 +1,10 @@
-import { PendingPage } from '@/components/pending-page';
+import { Suspense } from 'react';
+import { DecidirScreen } from '@/features/acceso/decidir-screen';
 
 export default function Page() {
-  return <PendingPage route="accesoDecidir" />;
+  return (
+    <Suspense fallback={null}>
+      <DecidirScreen />
+    </Suspense>
+  );
 }

@@ -1,1 +1,16 @@
-{}
+{
+  "publica": {
+    "cargando": "Cargando campo…",
+    "noEncontrado": "No encontramos este campo.",
+    "error": "No se pudo cargar el campo.",
+    "ubicacion": "Ubicación aproximada",
+    "ubicacionAviso": "La ubicación exacta se muestra solo a quienes tienen acceso. El círculo es aproximado.",
+    "superficie": "Superficie",
+    "superficieValor": "{rango} ha",
+    "localidad": "Localidad",
+    "zona": "Zona",
+    "responsable": "Responsable: {nombre}",
+    "solicitar": "Solicitar acceso",
+    "sinAcceso": "Para ver los lotes, lluvias y demás datos necesitás que el responsable te dé acceso."
+  }
+}
