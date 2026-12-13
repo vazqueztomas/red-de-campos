@@ -92,6 +92,8 @@ export interface BuildTestAppOptions {
   /** Registrar rutas extra antes de `ready()` (para tests de infraestructura). */
   setup?: (app: FastifyInstance) => void | Promise<void>;
   clock?: Clock;
+  /** Pisar valores de la config de test (p. ej. `CRON_SECRET`). */
+  config?: Partial<Config>;
   /** Reemplazar dependencias (mailer, storage, jobs...). */
   deps?: Partial<Omit<AppDeps, 'config' | 'db'>>;
 }
@@ -108,6 +110,7 @@ export async function buildTestApp(opts: BuildTestAppOptions = {}) {
     ...testConfig(url),
     MAIL_OUTBOX_DIR: join(root, 'mail-outbox'),
     UPLOADS_DIR: join(root, 'uploads'),
+    ...opts.config,
   };
   const clock = opts.clock ?? { now: () => new Date() };
   const app = await buildApp({

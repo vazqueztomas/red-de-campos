@@ -2,8 +2,13 @@ import { drizzle } from 'drizzle-orm/node-postgres';
 import pg from 'pg';
 import * as schema from './schema';
 
-export function createDb(connectionString: string) {
-  const pool = new pg.Pool({ connectionString, max: 10 });
+export interface CreateDbOptions {
+  /** Conexiones máximas del pool. Default 10 (servidor); en serverless conviene poco (p. ej. 3). */
+  max?: number;
+}
+
+export function createDb(connectionString: string, opts: CreateDbOptions = {}) {
+  const pool = new pg.Pool({ connectionString, max: opts.max ?? 10 });
   const db = drizzle(pool, { schema });
   return { db, pool };
 }

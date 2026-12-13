@@ -20,3 +20,65 @@ describe('loadConfig', () => {
     expect(c.ALLOWED_ORIGINS).toEqual(['https://a.com', 'https://b.com']);
   });
 });
+
+describe('loadConfig en producción', () => {
+  const r2 = {
+    STORAGE_DRIVER: 'r2',
+    R2_ACCOUNT_ID: 'a',
+    R2_ACCESS_KEY_ID: 'b',
+    R2_SECRET_ACCESS_KEY: 'c',
+    R2_BUCKET: 'd',
+  };
+  const prod = { DATABASE_URL: 'postgres://u:p@h/d', NODE_ENV: 'production' };
+  const resend = { MAIL_DRIVER: 'resend', RESEND_API_KEY: 're_x', MAIL_FROM: 'a@b.com' };
+
+  it('exige STORAGE_DRIVER=r2 (el default local no vale)', () => {
+    expect(() => loadConfig({ ...prod, ...resend })).toThrow(/STORAGE_DRIVER debe ser r2/);
+    expect(() => loadConfig({ ...prod, ...resend, STORAGE_DRIVER: 'local' })).toThrow(/r2/);
+  });
+
+  it('rechaza MAIL_DRIVER=console (también por default)', () => {
+    expect(() => loadConfig({ ...prod, ...r2 })).toThrow(/MAIL_DRIVER no puede ser console/);
+    expect(() => loadConfig({ ...prod, ...r2, MAIL_DRIVER: 'console' })).toThrow(/console/);
+  });
+
+  it('acepta la config de Vercel (resend + R2)', () => {
+    const c = loadConfig({ ...prod, ...r2, ...resend });
+    expect(c.STORAGE_DRIVER).toBe('r2');
+    expect(c.MAIL_DRIVER).toBe('resend');
+  });
+
+  it('acepta la del stack local (smtp a Mailpit + R2 sobre MinIO)', () => {
+    const c = loadConfig({
+      ...prod,
+      ...r2,
+      R2_ENDPOINT: 'http://minio:9000',
+      R2_PUBLIC_ENDPOINT: 'http://localhost:9000',
+      R2_FORCE_PATH_STYLE: 'true',
+      MAIL_DRIVER: 'smtp',
+      SMTP_HOST: 'mailpit',
+      SMTP_PORT: '1025',
+    });
+    expect(c.MAIL_DRIVER).toBe('smtp');
+    expect(c.R2_FORCE_PATH_STYLE).toBe(true);
+  });
+
+  it('con MAIL_DRIVER=resend exige RESEND_API_KEY y MAIL_FROM', () => {
+    expect(() => loadConfig({ ...prod, ...r2, MAIL_DRIVER: 'resend' })).toThrow(
+      /RESEND_API_KEY, MAIL_FROM/,
+    );
+  });
+
+  it('fuera de producción sigue permitiendo storage local y mailer console', () => {
+    const c = loadConfig({ DATABASE_URL: 'postgres://u:p@h/d', NODE_ENV: 'development' });
+    expect(c.STORAGE_DRIVER).toBe('local');
+    expect(c.MAIL_DRIVER).toBe('console');
+  });
+
+  it('TRUST_PROXY es opcional y booleano', () => {
+    expect(loadConfig({ DATABASE_URL: 'postgres://u:p@h/d' }).TRUST_PROXY).toBeUndefined();
+    expect(
+      loadConfig({ DATABASE_URL: 'postgres://u:p@h/d', TRUST_PROXY: 'true' }).TRUST_PROXY,
+    ).toBe(true);
+  });
+});

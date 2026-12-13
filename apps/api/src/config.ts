@@ -44,6 +44,15 @@ const EnvSchema = z.object({
     .optional()
     .transform((v) => (v === undefined ? undefined : v === 'true')),
   STORAGE_SIGNING_SECRET: z.string().default('dev-only-secret-change-me'),
+  // Secreto con el que Vercel Cron llama a /v1/cron/daily (`Authorization: Bearer <CRON_SECRET>`).
+  // Sin definir, el endpoint responde 401.
+  CRON_SECRET: z.string().min(16).optional(),
+  // Detrás de un proxy que pisa X-Forwarded-For (Vercel): `req.ip` sale de ese header.
+  // El entry de Vercel (`src/vercel.ts`) lo pone en true; en Docker/local queda apagado.
+  TRUST_PROXY: z
+    .enum(['true', 'false'])
+    .optional()
+    .transform((v) => (v === undefined ? undefined : v === 'true')),
 });
 
 export type Config = Omit<z.infer<typeof EnvSchema>, 'ALLOWED_ORIGINS'> & {
@@ -66,6 +75,28 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     ].filter((k) => !parsed.data[k as keyof typeof parsed.data]);
     if (missing.length) {
       throw new Error(`Configuración inválida: con STORAGE_DRIVER=r2 faltan ${missing.join(', ')}`);
+    }
+  }
+  if (parsed.data.NODE_ENV === 'production') {
+    // En producción los archivos van a R2 (o MinIO en el stack local) y los emails salen de verdad:
+    // nada de disco local (en serverless no persiste) ni de bandeja en archivos.
+    if (parsed.data.STORAGE_DRIVER !== 'r2') {
+      throw new Error('Configuración inválida: con NODE_ENV=production STORAGE_DRIVER debe ser r2');
+    }
+    if (parsed.data.MAIL_DRIVER === 'console') {
+      throw new Error(
+        'Configuración inválida: con NODE_ENV=production MAIL_DRIVER no puede ser console (usar resend o smtp)',
+      );
+    }
+  }
+  if (parsed.data.MAIL_DRIVER === 'resend') {
+    const missing = ['RESEND_API_KEY', 'MAIL_FROM'].filter(
+      (k) => !parsed.data[k as keyof typeof parsed.data],
+    );
+    if (missing.length) {
+      throw new Error(
+        `Configuración inválida: con MAIL_DRIVER=resend faltan ${missing.join(', ')}`,
+      );
     }
   }
   if (parsed.data.MAIL_DRIVER === 'smtp' && !parsed.data.SMTP_HOST) {

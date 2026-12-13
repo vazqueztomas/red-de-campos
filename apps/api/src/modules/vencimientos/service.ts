@@ -76,7 +76,10 @@ export async function runExpiryNotices(
   return { found: rows.length, notified };
 }
 
-/** Registra el cron diario. Lo invoca `server.ts` después de arrancar pg-boss. */
+/**
+ * Registra el cron diario. Lo invoca el punto de entrada (`server.ts` o el de Vercel); lo dispara
+ * `jobs.runDaily()` (`GET /v1/cron/daily` desde Vercel Cron, o el reloj de `server.ts`).
+ */
 export async function registerExpiryCron(app: Pick<FastifyInstance, 'db' | 'jobs' | 'clock'>) {
   await app.jobs.schedule(EXPIRY_NOTICES, EXPIRY_CRON, async () => {
     await runExpiryNotices(app);
