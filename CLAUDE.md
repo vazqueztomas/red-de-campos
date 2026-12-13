@@ -22,7 +22,9 @@ Documentos de referencia: diseño `2026-12-13-red-de-campos-design.md` y plan `p
 
 - Arranque: `docker compose up -d db && pnpm db:migrate && pnpm db:seed && pnpm dev`
 - Puertos: API `3001`, web `3000`, DB `5432`.
-- Seed: `pnpm db:seed` crea 3 usuarios de prueba (responsable, muestreador y admin; credenciales en `apps/api/src/db/seed.ts`) y 5 campos en Buenos Aires con lluvias y análisis. (El seed llega en la tarea 7.3; hoy `db:seed` es un placeholder.)
+- Seed: `pnpm db:seed` (idempotente) siembra geografía y datos de desarrollo: 5 campos (Pergamino, Junín, Tandil; 2 en modo lotes con polígonos), 2 años de lluvias con acumulados, cultivos por campaña, 2 análisis de suelo, 1 solicitud de acceso pendiente (muestreador → Los Tres Ceibos) y 1 acceso del muestreador a El Ombú que vence en 3 días y medio (para probar el aviso). No envía emails.
+- Credenciales de seed (emails ya verificados, contraseña `campos-dev-2026`): `responsable@campos.test` (dueño de los 5 campos), `muestreador@campos.test`, `admin@campos.test` (admin). Definidas en `apps/api/src/db/seed.ts`; las usa e2e vía `apps/web/e2e/seed-users.ts` y un test verifica que coincidan.
+- `pnpm db:reset`: borra los esquemas `public` y `drizzle`, migra y siembra. Aborta con `NODE_ENV=production` o si `DATABASE_URL` no apunta a localhost.
 - Servicios sandbox: mailer en modo `console` (los emails se escriben en `apps/api/.mail-outbox/`); storage en modo `local` (`apps/api/.uploads/`).
 - No ejecutar: envío real de emails (`MAIL_DRIVER=resend`), subidas a R2 real, comandos contra la `DATABASE_URL` de producción, `pnpm db:reset` fuera de local.
 

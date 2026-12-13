@@ -10,8 +10,8 @@
     "typecheck": "tsc -p tsconfig.json",
     "db:generate": "drizzle-kit generate && node scripts/fix-geography.mjs",
     "db:migrate": "tsx src/db/migrate.ts",
-    "db:seed": "echo 'seed pendiente (tarea 7.3)'",
-    "db:reset": "echo 'reset pendiente (tarea 7.3)'"
+    "db:seed": "tsx src/db/seed.ts",
+    "db:reset": "tsx src/db/reset.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1189.0",
