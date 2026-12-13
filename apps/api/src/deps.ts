@@ -2,8 +2,9 @@ import type { AppDeps } from './app';
 import { systemClock } from './clock';
 import type { Config } from './config';
 import type { Db } from './db/client';
-import { createFakeJobs } from './modules/jobs';
+import { createPgBossJobs } from './modules/jobs/pgboss';
 import { createConsoleMailer } from './modules/mailer';
+import { createResendMailer } from './modules/mailer/resend';
 import type { Storage } from './modules/storage';
 import { createLocalStorage } from './modules/storage/local';
 import { createR2Storage } from './modules/storage/r2';
@@ -26,15 +27,22 @@ function createStorage(config: Config): Storage {
 
 /** Dependencias de producción/desarrollo según el env. */
 export function createDeps(config: Config, db: Db): AppDeps {
-  if (config.MAIL_DRIVER !== 'console')
-    throw new Error('MAIL_DRIVER=resend llega con la tarea 6.1');
+  if (config.MAIL_DRIVER === 'resend' && (!config.RESEND_API_KEY || !config.MAIL_FROM))
+    throw new Error('MAIL_DRIVER=resend requiere RESEND_API_KEY y MAIL_FROM');
   return {
     config,
     db,
     clock: systemClock,
-    mailer: createConsoleMailer(config.MAIL_OUTBOX_DIR),
+    mailer:
+      config.MAIL_DRIVER === 'resend'
+        ? createResendMailer({
+            apiKey: config.RESEND_API_KEY as string,
+            from: config.MAIL_FROM as string,
+            webOrigin: config.WEB_ORIGIN,
+          })
+        : createConsoleMailer(config.MAIL_OUTBOX_DIR, undefined, config.WEB_ORIGIN),
     storage: createStorage(config),
-    // Hasta la 6.1 (pg-boss) los jobs son en memoria y no se procesan solos.
-    jobs: createFakeJobs(),
+    // pg-boss real; `server.ts` lo arranca (`start()`) y registra los workers.
+    jobs: createPgBossJobs({ connectionString: config.DATABASE_URL }),
   };
 }
