@@ -20,9 +20,9 @@ export function formatDate(iso: string | null | undefined): string {
 }
 
 export function formatDateTime(iso: string): string {
-  return new Intl.DateTimeFormat('es-AR', { dateStyle: 'medium', timeStyle: 'short' }).format(
-    new Date(iso),
-  );
+  const d = new Date(iso);
+  const hora = new Intl.DateTimeFormat('es-AR', { timeStyle: 'short' }).format(d);
+  return `${formatDate(iso)} · ${hora} h`;
 }
 
 /** Fecha mínima (mañana) para el input date, en hora local. */

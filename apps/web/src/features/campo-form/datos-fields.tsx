@@ -123,7 +123,7 @@ export function DatosFields({ state, errors, lockCountry, onChange }: Props) {
         ))}
       </fieldset>
 
-      <label className="flex items-start gap-2">
+      <label className="flex min-h-14 items-start gap-3 py-2">
         <input
           type="checkbox"
           checked={state.showResponsableName}

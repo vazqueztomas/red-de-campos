@@ -42,7 +42,7 @@ export function OpcionesFields({ state, onChange }: Props) {
       </fieldset>
       <fieldset className="space-y-2">
         <legend className="font-medium">{t('ocultoTitulo')}</legend>
-        <label className="flex items-start gap-2">
+        <label className="flex min-h-14 items-start gap-3 py-2">
           <input
             type="checkbox"
             checked={state.hidden}

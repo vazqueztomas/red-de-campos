@@ -112,6 +112,15 @@ export function HomeScreen({ now }: { now?: Date }) {
         </div>
       )}
       {!error && items === null && <p className="mt-4 text-sm">{tc('loading')}</p>}
+      {items && propios.length === 0 && conAcceso.length === 0 && (
+        <Link
+          href="/campos/nuevo"
+          data-testid="crear-primer-campo"
+          className="mt-6 flex min-h-16 items-center justify-center rounded bg-cultivo px-4 text-lg font-bold text-white"
+        >
+          {t('misCampos.createPrimary')}
+        </Link>
+      )}
       {items && (
         <>
           <Section

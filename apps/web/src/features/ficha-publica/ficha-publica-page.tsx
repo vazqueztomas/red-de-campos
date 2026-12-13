@@ -16,6 +16,7 @@ import {
 import { ReportarModal } from '@/features/acceso/reportar-modal';
 import { SolicitarModal } from '@/features/acceso/solicitar-modal';
 import { useErrorText } from '@/features/acceso/use-error-text';
+import { formatDate } from '@/features/accesos/dates';
 import { btnPrimary, btnSecondary } from '@/features/campo-form/ui';
 import { CondicionesPrevias } from '@/features/clima/condiciones-previas';
 import { VerContacto } from '@/features/contacto/ver-contacto';
@@ -154,7 +155,7 @@ export function FichaPublicaPage({ id }: { id: string }) {
 
       {expiresAt && (
         <section className="rounded border border-aviso-borde bg-aviso p-3 text-sm text-tinta">
-          <p>{ta('extension.aviso', { fecha: new Date(expiresAt).toLocaleDateString('es-AR') })}</p>
+          <p>{ta('extension.aviso', { fecha: formatDate(expiresAt) })}</p>
           <div className="mt-2 flex gap-2">
             <button type="button" onClick={() => setModal('solicitar')} className={btnPrimary}>
               {ta('extension.pedir')}

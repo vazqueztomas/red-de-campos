@@ -61,9 +61,7 @@ class SateliteControl implements IControl {
     div.className = 'maplibregl-ctrl maplibregl-ctrl-group';
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.style.width = 'auto';
-    btn.style.padding = '0 8px';
-    btn.style.fontSize = '13px';
+    btn.className = 'mapa-ctrl-texto';
     const render = (on: boolean) => {
       btn.textContent = on ? this.labels.mapa : this.labels.satelite;
       btn.setAttribute('aria-pressed', String(on));
@@ -125,6 +123,7 @@ export function Mapa({
       style: buildBaseStyle(providers),
       center,
       zoom,
+      attributionControl: { compact: true },
     });
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
     if (sateliteToggle) {

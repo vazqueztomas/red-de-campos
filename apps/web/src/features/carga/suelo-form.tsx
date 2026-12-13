@@ -320,7 +320,7 @@ function SueloFormulario({ campoId }: { campoId: string }) {
         <input
           type="file"
           accept="application/pdf"
-          className="mt-1 block w-full"
+          className="mt-1 block w-full rounded border-[1.5px] border-linea-fuerte bg-superficie p-2 file:mr-3 file:min-h-14 file:rounded file:border-0 file:bg-cultivo file:px-4 file:font-semibold file:text-white"
           onChange={(e) => onPdf(e.target.files?.[0] ?? null)}
         />
         <span className="text-sm text-tinta-2">{t('nuevo.pdfAyuda')}</span>

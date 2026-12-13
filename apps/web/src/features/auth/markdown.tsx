@@ -8,18 +8,29 @@ const LEGAL_LINKS: Record<string, string> = {
 
 function inline(text: string, keyPrefix: string): React.ReactNode[] {
   const out: React.ReactNode[] = [];
-  const re = /\*\*(.+?)\*\*|\[([^\]]+)\]\(([^)]+)\)/g;
+  const re = /\*\*(.+?)\*\*|\[COMPLETAR:\s*([^\]]*)\]|`([^`]+)`|\[([^\]]+)\]\(([^)]+)\)/g;
   let last = 0;
   let i = 0;
   for (let m = re.exec(text); m; m = re.exec(text)) {
     if (m.index > last) out.push(text.slice(last, m.index));
     if (m[1] !== undefined) out.push(<strong key={`${keyPrefix}${i}`}>{m[1]}</strong>);
+    else if (m[2] !== undefined)
+      out.push(
+        <span
+          key={`${keyPrefix}${i}`}
+          className="text-sm text-tierra/60"
+          title={`A definir: ${(m[2] as string).trim()}`}
+        >
+          (a definir)
+        </span>,
+      );
+    else if (m[3] !== undefined) out.push(<em key={`${keyPrefix}${i}`}>{m[3]}</em>);
     else {
-      const href = LEGAL_LINKS[m[3] as string] ?? (m[3] as string);
+      const href = LEGAL_LINKS[m[5] as string] ?? (m[5] as string);
       const safe = /^(\/|https?:|mailto:)/.test(href) ? href : '#';
       out.push(
         <a key={`${keyPrefix}${i}`} href={safe} className="text-cultivo underline">
-          {m[2]}
+          {m[4]}
         </a>,
       );
     }

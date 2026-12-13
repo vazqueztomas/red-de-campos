@@ -123,11 +123,7 @@ export function FichaCompleta({ campoId }: { campoId: string }) {
         </p>
       )}
 
-      <div
-        role="tablist"
-        aria-label={t('pestanas')}
-        className="flex gap-1 overflow-x-auto border-b"
-      >
+      <div role="tablist" aria-label={t('pestanas')} className="flex flex-wrap gap-x-1 border-b">
         {tabs.map((id) => (
           <button
             key={id}
@@ -137,7 +133,7 @@ export function FichaCompleta({ campoId }: { campoId: string }) {
             aria-selected={active === id}
             aria-controls={`panel-${id}`}
             onClick={() => setTab(id)}
-            className={`px-3 py-2 text-sm ${active === id ? 'border-b-2 border-cultivo font-medium' : 'text-tinta-2'}`}
+            className={`min-h-14 px-3 py-2 text-sm ${active === id ? 'border-b-2 border-cultivo font-medium' : 'text-tinta-2'}`}
           >
             {t(`tabs.${id}`)}
           </button>
