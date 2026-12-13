@@ -1,11 +1,11 @@
 import type { RegisterInput, UpdateMeInput } from '@campos/shared/auth';
-import { desc, eq } from 'drizzle-orm';
+import { and, desc, eq, isNull } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
-import { consents, users } from '../../db/schema';
+import { consents, emailTokens, sessions, users } from '../../db/schema';
 import { AppError } from '../../http/errors';
 import { burnPasswordCheck, hashPassword, verifyPassword } from './password';
 import { createSession } from './session';
-import { createEmailToken } from './tokens';
+import { consumeEmailToken, createEmailToken } from './tokens';
 
 /** Forma pública del usuario (nunca incluye password_hash). */
 export async function toMe(app: FastifyInstance, user: AuthUserLike) {
@@ -89,9 +89,9 @@ export async function loginUser(
   meta: { userAgent?: string | null },
 ) {
   const [user] = await app.db.select().from(users).where(eq(users.email, input.email));
-  const ok = user
-    ? await verifyPassword(user.passwordHash, input.password)
-    : (await burnPasswordCheck(input.password), false);
+  let ok = false;
+  if (user) ok = await verifyPassword(user.passwordHash, input.password);
+  else await burnPasswordCheck(input.password);
   if (!user || !ok)
     throw new AppError('invalid_credentials', 401, 'Email o contraseña incorrectos');
   const session = await createSession(app.db, user.id, {
@@ -126,5 +126,85 @@ export async function updateMe(app: FastifyInstance, userId: string, input: Upda
       .where(eq(users.id, userId))
       .returning();
     return user!;
+  });
+}
+
+const invalidToken = () => new AppError('invalid_token', 400, 'El enlace es inválido o venció');
+
+async function enqueueTokenEmail(
+  app: FastifyInstance,
+  template: 'verify_email' | 'reset_password',
+  user: { email: string; nombre: string },
+  token: string,
+) {
+  await app.jobs.enqueue('send_email', {
+    template,
+    to: user.email,
+    data: { nombre: user.nombre, token },
+  });
+}
+
+export async function verifyEmail(app: FastifyInstance, token: string) {
+  const now = app.clock.now();
+  await app.db.transaction(async (tx) => {
+    const userId = await consumeEmailToken(tx, token, 'verify_email', now);
+    if (!userId) throw invalidToken();
+    await tx
+      .update(users)
+      .set({ emailVerifiedAt: now, updatedAt: now })
+      .where(and(eq(users.id, userId), isNull(users.emailVerifiedAt)));
+  });
+}
+
+/** Reenvía el email de verificación (invalida los tokens anteriores). No-op si ya está verificado. */
+export async function resendVerification(app: FastifyInstance, userId: string) {
+  const now = app.clock.now();
+  const [user] = await app.db.select().from(users).where(eq(users.id, userId));
+  if (!user || user.emailVerifiedAt) return;
+  const token = await app.db.transaction(async (tx) => {
+    await tx
+      .update(emailTokens)
+      .set({ usedAt: now })
+      .where(
+        and(
+          eq(emailTokens.userId, userId),
+          eq(emailTokens.type, 'verify_email'),
+          isNull(emailTokens.usedAt),
+        ),
+      );
+    return createEmailToken(tx, userId, 'verify_email', now);
+  });
+  await enqueueTokenEmail(app, 'verify_email', user, token);
+}
+
+/** No revela si la cuenta existe: siempre termina sin error. */
+export async function forgotPassword(app: FastifyInstance, email: string) {
+  const [user] = await app.db.select().from(users).where(eq(users.email, email));
+  if (!user) return;
+  const token = await createEmailToken(app.db, user.id, 'reset_password', app.clock.now());
+  await enqueueTokenEmail(app, 'reset_password', user, token);
+}
+
+/** Cambia la contraseña, invalida todas las sesiones y los demás tokens de reset del usuario. */
+export async function resetPassword(app: FastifyInstance, token: string, password: string) {
+  const now = app.clock.now();
+  await app.db.transaction(async (tx) => {
+    const userId = await consumeEmailToken(tx, token, 'reset_password', now);
+    if (!userId) throw invalidToken();
+    await tx
+      .update(users)
+      .set({ passwordHash: await hashPassword(password), updatedAt: now })
+      .where(eq(users.id, userId));
+    await tx.delete(sessions).where(eq(sessions.userId, userId));
+    await tx
+      .update(emailTokens)
+      .set({ usedAt: now })
+      .where(
+        and(
+          eq(emailTokens.userId, userId),
+          eq(emailTokens.type, 'reset_password'),
+          isNull(emailTokens.usedAt),
+        ),
+      );
   });
 }

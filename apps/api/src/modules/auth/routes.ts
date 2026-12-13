@@ -1,15 +1,34 @@
-import { LoginInput, RegisterInput, UpdateMeInput } from '@campos/shared/auth';
+import {
+  ForgotPasswordInput,
+  LoginInput,
+  RegisterInput,
+  ResetPasswordInput,
+  TokenInput,
+  UpdateMeInput,
+} from '@campos/shared/auth';
 import { eq } from 'drizzle-orm';
 import type { FastifyPluginAsync } from 'fastify';
 import { sessions } from '../../db/schema';
 import { createRateLimiter } from './rate-limit';
-import { loginUser, registerUser, toMe, updateMe } from './service';
+import {
+  forgotPassword,
+  loginUser,
+  registerUser,
+  resendVerification,
+  resetPassword,
+  toMe,
+  updateMe,
+  verifyEmail,
+} from './service';
 import { clearSessionCookie, requireUser, setSessionCookie } from './session';
 
 const routes: FastifyPluginAsync = async (app) => {
   const registerLimit = createRateLimiter(app.clock, { max: 5, windowMs: 3600_000 });
 
   const loginLimit = createRateLimiter(app.clock, { max: 10, windowMs: 60_000 });
+
+  const emailLimit = createRateLimiter(app.clock, { max: 5, windowMs: 3600_000 });
+  const tokenLimit = createRateLimiter(app.clock, { max: 10, windowMs: 3600_000 });
 
   // POST /v1/auth/register
   app.post('/auth/register', async (req, reply) => {
@@ -47,6 +66,35 @@ const routes: FastifyPluginAsync = async (app) => {
     const user = requireUser(req);
     const input = UpdateMeInput.parse(req.body);
     return { user: await toMe(app, await updateMe(app, user.id, input)) };
+  });
+  // POST /v1/auth/verify-email { token }
+  app.post('/auth/verify-email', async (req) => {
+    tokenLimit.hit(req.ip);
+    await verifyEmail(app, TokenInput.parse(req.body).token);
+    return { ok: true };
+  });
+
+  // POST /v1/auth/resend-verification (con sesión)
+  app.post('/auth/resend-verification', async (req) => {
+    const user = requireUser(req);
+    emailLimit.hit(`resend:${user.id}`);
+    await resendVerification(app, user.id);
+    return { ok: true };
+  });
+
+  // POST /v1/auth/forgot-password { email }: 200 exista o no la cuenta
+  app.post('/auth/forgot-password', async (req) => {
+    emailLimit.hit(`forgot:${req.ip}`);
+    await forgotPassword(app, ForgotPasswordInput.parse(req.body).email);
+    return { ok: true };
+  });
+
+  // POST /v1/auth/reset-password { token, password }
+  app.post('/auth/reset-password', async (req) => {
+    tokenLimit.hit(req.ip);
+    const { token, password } = ResetPasswordInput.parse(req.body);
+    await resetPassword(app, token, password);
+    return { ok: true };
   });
 };
 

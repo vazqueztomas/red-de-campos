@@ -40,3 +40,15 @@ export const UpdateMeInput = z
   .partial()
   .refine((v) => Object.keys(v).length > 0, { message: 'Sin cambios' });
 export type UpdateMeInput = z.infer<typeof UpdateMeInput>;
+
+export const TokenInput = z.object({ token: z.string().min(20).max(200) });
+export type TokenInput = z.infer<typeof TokenInput>;
+
+export const ForgotPasswordInput = z.object({ email: EmailSchema });
+export type ForgotPasswordInput = z.infer<typeof ForgotPasswordInput>;
+
+export const ResetPasswordInput = z.object({
+  token: z.string().min(20).max(200),
+  password: PasswordSchema,
+});
+export type ResetPasswordInput = z.infer<typeof ResetPasswordInput>;
