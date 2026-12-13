@@ -25,7 +25,10 @@ import { clearSessionCookie, requireUser, setSessionCookie } from './session';
 const routes: FastifyPluginAsync = async (app) => {
   // Límites guardados en la DB (tabla rate_limits), compartidos entre instancias.
   const registerLimit = createRateLimiter(app, { name: 'register', max: 5, windowMs: 3600_000 });
-  const loginLimit = createRateLimiter(app, { name: 'login', max: 10, windowMs: 60_000 });
+  // En producción el límite es fijo (10 por minuto); fuera de ella se puede subir por env para e2e.
+  const loginMax =
+    app.config.NODE_ENV === 'production' ? 10 : (app.config.AUTH_LOGIN_MAX_PER_MINUTE ?? 10);
+  const loginLimit = createRateLimiter(app, { name: 'login', max: loginMax, windowMs: 60_000 });
   // emailLimit y tokenLimit los comparten dos rutas cada uno (claves distintas o mismo cupo por IP).
   const emailLimit = createRateLimiter(app, { name: 'email', max: 5, windowMs: 3600_000 });
   const tokenLimit = createRateLimiter(app, { name: 'token', max: 10, windowMs: 3600_000 });
