@@ -5,6 +5,7 @@ import Fastify from 'fastify';
 import type { Clock } from './clock';
 import type { Config } from './config';
 import type { Db } from './db/client';
+import { registerErrorHandler } from './http/errors';
 import depsPlugin from './plugins/deps';
 
 export interface AppDeps {
@@ -21,6 +22,7 @@ export async function buildApp(deps: AppDeps) {
     logger: deps.config.NODE_ENV === 'test' ? false : { level: 'info' },
   });
 
+  registerErrorHandler(app);
   await app.register(depsPlugin, deps);
 
   // Cada módulo expone `routes.ts`; se registran solos bajo /v1 (no se edita app.ts).

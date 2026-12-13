@@ -1,3 +1,4 @@
+import type { FastifyInstance } from 'fastify';
 import pg from 'pg';
 import { buildApp } from '../src/app';
 import type { Config } from '../src/config';
@@ -58,10 +59,13 @@ export async function getTestDb() {
   return handle;
 }
 
-export async function buildTestApp() {
+export async function buildTestApp(
+  opts: { setup?: (app: FastifyInstance) => void | Promise<void> } = {},
+) {
   const url = await ensureWorkerDb();
   const { db, pool } = createDb(url);
   const app = await buildApp({ config: testConfig(url), db, clock: { now: () => new Date() } });
+  await opts.setup?.(app);
   app.addHook('onClose', async () => {
     await pool.end();
   });
