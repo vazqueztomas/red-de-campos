@@ -69,6 +69,7 @@ describe('plantillas de email', () => {
     );
     expect(e.links.campo).toBe(`${WEB}/campos/abc`);
     expect(e.subject).toContain('01/03/2027');
+    expect(e.html).toContain('Pedí una extensión');
   });
 
   it('datos inválidos tiran (el job falla y se reintenta/descarta)', () => {

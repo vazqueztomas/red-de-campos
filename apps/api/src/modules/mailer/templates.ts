@@ -204,9 +204,9 @@ export function renderEmail(
       title = 'Tu acceso está por vencer';
       lines = [
         `Tu acceso a <strong>${esc(d.campoName)}</strong> vence el <strong>${esc(fecha(d.expiresAt!))}</strong>.`,
-        'Si lo necesitás después de esa fecha, pedile al responsable que lo renueve.',
+        'Si lo necesitás después de esa fecha, pedí una extensión desde la ficha del campo.',
       ];
-      buttons = [{ label: 'Ver el campo', url }];
+      buttons = [{ label: 'Pedí una extensión', url }];
       break;
     }
   }
