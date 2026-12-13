@@ -13,7 +13,9 @@ const EnvSchema = z.object({
   WEB_ORIGIN: z.string().url().default('http://localhost:3000'),
   // Orígenes permitidos para mutaciones (CSRF). Si no se define, solo WEB_ORIGIN.
   ALLOWED_ORIGINS: z.string().optional(),
-  MAIL_DRIVER: z.enum(['console', 'resend', 'smtp']).default('console'),
+  // off: no manda emails (MVP sin email). console: los escribe en .mail-outbox (dev/test).
+  // resend: producción con dominio. smtp: Mailpit en el stack local.
+  MAIL_DRIVER: z.enum(['off', 'console', 'resend', 'smtp']).default('console'),
   // Solo con MAIL_DRIVER=resend.
   RESEND_API_KEY: z.string().optional(),
   MAIL_FROM: z.string().optional(),
@@ -103,7 +105,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     }
     if (parsed.data.MAIL_DRIVER === 'console') {
       throw new Error(
-        'Configuración inválida: con NODE_ENV=production MAIL_DRIVER no puede ser console (usar resend o smtp)',
+        'Configuración inválida: con NODE_ENV=production MAIL_DRIVER no puede ser console (usar off, resend o smtp)',
       );
     }
   }

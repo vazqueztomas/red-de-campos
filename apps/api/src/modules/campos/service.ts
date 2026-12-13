@@ -51,8 +51,10 @@ export async function createCampo(
   user: { id: string; emailVerifiedAt: Date | null },
   input: CreateCampoInput,
   rng: () => number = Math.random,
+  opts: { requireVerifiedEmail?: boolean } = {},
 ): Promise<CampoRow> {
-  if (!user.emailVerifiedAt) {
+  // Sin email (MAIL_DRIVER=off) no hay forma de verificar: no se exige.
+  if ((opts.requireVerifiedEmail ?? true) && !user.emailVerifiedAt) {
     throw new AppError('email_not_verified', 403, 'Verificá tu email para crear un campo');
   }
   await validateGeo(db, input);

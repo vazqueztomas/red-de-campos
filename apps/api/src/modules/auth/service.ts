@@ -3,6 +3,7 @@ import { and, desc, eq, isNull } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { consents, emailTokens, sessions, users } from '../../db/schema';
 import { AppError } from '../../http/errors';
+import { emailEnabled } from '../mailer';
 import { claimPendingInvitations } from '../members/service';
 import { burnPasswordCheck, hashPassword, verifyPassword } from './password';
 import { createSession } from './session';
@@ -69,11 +70,13 @@ export async function registerUser(
       const verifyToken = await createEmailToken(tx, user!.id, 'verify_email', now);
       return { user: user!, session, verifyToken };
     });
-    await app.jobs.enqueue('send_email', {
-      template: 'verify_email',
-      to: user.email,
-      data: { nombre: user.nombre, token: verifyToken },
-    });
+    if (emailEnabled(app.config)) {
+      await app.jobs.enqueue('send_email', {
+        template: 'verify_email',
+        to: user.email,
+        data: { nombre: user.nombre, token: verifyToken },
+      });
+    }
     // Solo reclama si la cuenta ya queda verificada (hoy el registro no verifica: no-op defensivo).
     if (user.emailVerifiedAt) await claimPendingInvitations(app.db, user, now);
     return { user, session };

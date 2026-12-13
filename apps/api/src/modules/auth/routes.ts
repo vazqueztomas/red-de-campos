@@ -9,6 +9,8 @@ import {
 import { eq } from 'drizzle-orm';
 import type { FastifyPluginAsync } from 'fastify';
 import { sessions } from '../../db/schema';
+import { AppError } from '../../http/errors';
+import { emailEnabled } from '../mailer';
 import { createRateLimiter } from './rate-limit';
 import {
   forgotPassword,
@@ -21,6 +23,9 @@ import {
   verifyEmail,
 } from './service';
 import { clearSessionCookie, requireUser, setSessionCookie } from './session';
+
+const emailDisabled = () =>
+  new AppError('email_disabled', 503, 'El envío de emails no está disponible por ahora');
 
 const routes: FastifyPluginAsync = async (app) => {
   // Límites guardados en la DB (tabla rate_limits), compartidos entre instancias.
@@ -80,6 +85,7 @@ const routes: FastifyPluginAsync = async (app) => {
   // POST /v1/auth/resend-verification (con sesión)
   app.post('/auth/resend-verification', async (req) => {
     const user = requireUser(req);
+    if (!emailEnabled(app.config)) throw emailDisabled();
     await emailLimit.hit(`resend:${user.id}`);
     await resendVerification(app, user.id);
     return { ok: true };
@@ -87,6 +93,7 @@ const routes: FastifyPluginAsync = async (app) => {
 
   // POST /v1/auth/forgot-password { email }: 200 exista o no la cuenta
   app.post('/auth/forgot-password', async (req) => {
+    if (!emailEnabled(app.config)) throw emailDisabled();
     await emailLimit.hit(`forgot:${req.ip}`);
     await forgotPassword(app, ForgotPasswordInput.parse(req.body).email);
     return { ok: true };

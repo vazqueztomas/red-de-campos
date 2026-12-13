@@ -1,6 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import { useEmailEnabled } from '@/lib/app-config';
 import { useAuth } from './auth-provider';
 import { ResendButton } from './resend-button';
 
@@ -8,7 +9,10 @@ import { ResendButton } from './resend-button';
 export function EmailVerificationBanner() {
   const t = useTranslations('auth.banner');
   const { status, user } = useAuth();
-  if (status !== 'authenticated' || !user || user.emailVerified !== false) return null;
+  const emailEnabled = useEmailEnabled();
+  // Sin email (MVP) no hay cómo verificar: no se pide.
+  if (!emailEnabled || status !== 'authenticated' || !user || user.emailVerified !== false)
+    return null;
   return (
     <div
       role="status"
