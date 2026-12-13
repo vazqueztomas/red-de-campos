@@ -1,13 +1,23 @@
-import type { CreateCampoInput, LatLng } from '@campos/shared/campos';
+import type { CreateCampoInput, LatLng, UpdateCampoInput } from '@campos/shared/campos';
 import { isInsideCountry } from '@campos/shared/country-bbox';
-import { eq } from 'drizzle-orm';
+import { and, eq, isNull } from 'drizzle-orm';
 import type { Db, DbOrTx } from '../../db/client';
-import { adminAreas, campoMembers, campos, countries, lotes } from '../../db/schema';
+import {
+  accessRequests,
+  adminAreas,
+  campoMembers,
+  campos,
+  countries,
+  lotes,
+} from '../../db/schema';
 import { AppError } from '../../http/errors';
 import { jitter } from './public-location';
 import { type CampoRow, getCampoRow } from './queries';
 
-async function validateGeo(db: DbOrTx, input: CreateCampoInput) {
+async function validateGeo(
+  db: DbOrTx,
+  input: Pick<CreateCampoInput, 'countryCode' | 'location' | 'area1Id' | 'area2Id'>,
+) {
   const [country] = await db.select().from(countries).where(eq(countries.code, input.countryCode));
   if (!country) throw new AppError('invalid_country', 400, 'País no soportado');
 
@@ -83,4 +93,67 @@ export async function createCampo(
   });
 
   return (await getCampoRow(db, campoId))!;
+}
+
+/** PATCH: si cambia `location` se regenera `location_public` (nuevo jitter). */
+export async function updateCampo(
+  db: Db,
+  campoId: string,
+  patch: UpdateCampoInput,
+  rng: () => number = Math.random,
+): Promise<CampoRow> {
+  const current = await getCampoRow(db, campoId);
+  if (!current) throw new AppError('not_found', 404, 'Campo no encontrado');
+
+  const geoChanged =
+    patch.location !== undefined || patch.area1Id !== undefined || patch.area2Id !== undefined;
+  if (geoChanged) {
+    await validateGeo(db, {
+      countryCode: current.countryCode,
+      location: patch.location ?? {
+        lat: current.location.coordinates[1],
+        lng: current.location.coordinates[0],
+      },
+      area1Id: patch.area1Id ?? current.area1Id ?? '',
+      area2Id:
+        patch.area2Id === undefined ? (current.area2Id ?? undefined) : (patch.area2Id ?? undefined),
+    });
+  }
+
+  const set: Partial<typeof campos.$inferInsert> = {};
+  if (patch.name !== undefined) set.name = patch.name;
+  if (patch.localidad !== undefined) set.localidad = patch.localidad;
+  if (patch.area1Id !== undefined) set.area1Id = patch.area1Id;
+  if (patch.area2Id !== undefined) set.area2Id = patch.area2Id;
+  if (patch.superficieHa !== undefined) set.superficieHa = patch.superficieHa;
+  if (patch.comoLlegar !== undefined) set.comoLlegar = patch.comoLlegar;
+  if (patch.contacto?.nombre !== undefined) set.contactoNombre = patch.contacto.nombre;
+  if (patch.contacto?.telefono !== undefined) set.contactoTelefono = patch.contacto.telefono;
+  if (patch.showResponsableName !== undefined) set.showResponsableName = patch.showResponsableName;
+  if (patch.hidden !== undefined) set.hidden = patch.hidden;
+  if (patch.modoLotes !== undefined) set.modoLotes = patch.modoLotes;
+  if (patch.location) {
+    set.location = toGeo(patch.location);
+    set.locationPublic = toGeo(jitter(patch.location, rng));
+  }
+
+  await db
+    .update(campos)
+    .set(set)
+    .where(and(eq(campos.id, campoId), isNull(campos.deletedAt)));
+  return (await getCampoRow(db, campoId))!;
+}
+
+/** Soft delete; las solicitudes de acceso pendientes pasan a `cancelled`. */
+export async function deleteCampo(db: Db, campoId: string, now: Date): Promise<void> {
+  await db.transaction(async (tx) => {
+    await tx
+      .update(campos)
+      .set({ deletedAt: now, updatedAt: now })
+      .where(and(eq(campos.id, campoId), isNull(campos.deletedAt)));
+    await tx
+      .update(accessRequests)
+      .set({ status: 'cancelled', updatedAt: now })
+      .where(and(eq(accessRequests.campoId, campoId), eq(accessRequests.status, 'pending')));
+  });
 }
