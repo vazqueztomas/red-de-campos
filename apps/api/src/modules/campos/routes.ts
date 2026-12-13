@@ -105,8 +105,9 @@ const routes: FastifyPluginAsync = async (app) => {
       throw new AppError('contacto_no_disponible', 403, 'El responsable no comparte el contacto');
     }
     // Solo cuenta para quien no es miembro: los miembros ya lo tienen en la ficha.
-    if (!role) await contactoLimiter.hit(user.id);
-    app.track(user.id, id, 'contacto_visto');
+    if (!role && !req.impersonatedBy) await contactoLimiter.hit(user.id);
+    // "Ver como" del super admin no cuenta como uso real ni contra el límite.
+    if (!req.impersonatedBy) app.track(user.id, id, 'contacto_visto');
     return { nombre: row.contactoNombre, telefono: row.contactoTelefono };
   });
 
