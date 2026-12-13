@@ -1,5 +1,6 @@
-import { PendingPage } from '@/components/pending-page';
+import { PluviometrosScreen } from '@/features/carga/pluviometros-screen';
 
-export default function Page() {
-  return <PendingPage route="pluviometros" />;
+export default async function Page({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  return <PluviometrosScreen campoId={id} />;
 }

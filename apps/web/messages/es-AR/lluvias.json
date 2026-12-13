@@ -1,1 +1,65 @@
-{}
+{
+  "nueva": {
+    "titulo": "Cargar lluvia",
+    "fecha": "Fecha",
+    "mm": "Milímetros (mm)",
+    "mmAyuda": "Entre 0 y 500 mm.",
+    "pluviometro": "Pluviómetro",
+    "sinPluviometro": "Sin pluviómetro (todo el campo)",
+    "nota": "Nota (opcional)",
+    "guardar": "Guardar lluvia",
+    "guardando": "Guardando…",
+    "guardada": "Lluvia guardada.",
+    "cargarOtra": "Cargar otra",
+    "volver": "Volver al campo",
+    "gestionarPluviometros": "Gestionar pluviómetros"
+  },
+  "duplicada": {
+    "titulo": "Ya hay una lluvia para esa fecha",
+    "cuerpo": "Ese día ya tiene cargados {mm} mm. ¿Querés reemplazarlos por {nuevo} mm?",
+    "cuerpoSinDato": "Ese día ya tiene una lluvia cargada. ¿Querés reemplazarla por {nuevo} mm?",
+    "reemplazar": "Reemplazar",
+    "cancelar": "Cancelar"
+  },
+  "pluviometros": {
+    "titulo": "Pluviómetros",
+    "vacio": "Todavía no cargaste pluviómetros. Las lluvias se registran para todo el campo.",
+    "nombre": "Nombre",
+    "latitud": "Latitud (opcional)",
+    "longitud": "Longitud (opcional)",
+    "agregar": "Agregar pluviómetro",
+    "guardar": "Guardar",
+    "editar": "Editar",
+    "cancelar": "Cancelar",
+    "borrar": "Borrar",
+    "ubicacion": "Ubicación: {lat}, {lng}",
+    "sinUbicacion": "Sin ubicación",
+    "volver": "Volver al campo",
+    "cargando": "Cargando pluviómetros…",
+    "mover": {
+      "titulo": "Este pluviómetro tiene lluvias",
+      "cuerpo": "Elegí a dónde mover sus lluvias antes de borrarlo.",
+      "destino": "Mover las lluvias a",
+      "alCampo": "Todo el campo (sin pluviómetro)",
+      "confirmar": "Mover y borrar",
+      "cancelar": "Cancelar"
+    },
+    "errores": {
+      "nombreVacio": "Ingresá un nombre.",
+      "coordenadas": "Revisá la latitud y la longitud.",
+      "pluviometro_con_lluvias": "El pluviómetro tiene lluvias: elegí a dónde moverlas.",
+      "lluvia_duplicada_fecha": "El destino ya tiene lluvias en algunas de esas fechas; no se movió nada.",
+      "forbidden": "No tenés permiso para gestionar pluviómetros.",
+      "generico": "No se pudo completar la acción. Probá de nuevo."
+    }
+  },
+  "errores": {
+    "mmInvalido": "Ingresá los milímetros (entre 0 y 500).",
+    "fechaInvalida": "Elegí una fecha válida.",
+    "validation_error": "Revisá los datos: algún valor no es válido.",
+    "invalid_pluviometro": "El pluviómetro no pertenece a este campo.",
+    "forbidden": "No tenés permiso para cargar lluvias en este campo.",
+    "network_error": "No se pudo conectar con el servidor.",
+    "generico": "No se pudo guardar la lluvia. Probá de nuevo."
+  }
+}

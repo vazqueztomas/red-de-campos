@@ -1,5 +1,6 @@
-import { PendingPage } from '@/components/pending-page';
+import { LluviaNueva } from '@/features/carga/lluvia-form';
 
-export default function Page() {
-  return <PendingPage route="lluviaNueva" />;
+export default async function Page({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  return <LluviaNueva campoId={id} />;
 }

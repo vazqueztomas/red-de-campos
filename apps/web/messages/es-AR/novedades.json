@@ -1,1 +1,35 @@
-{}
+{
+  "nueva": {
+    "titulo": "Cargar novedad",
+    "fecha": "Fecha",
+    "texto": "¿Qué pasó?",
+    "textoAyuda": "Hasta 4000 caracteres.",
+    "lote": "Lote (opcional)",
+    "sinLote": "Todo el campo",
+    "fotos": "Fotos (hasta {max})",
+    "agregarFotos": "Agregar fotos",
+    "quitarFoto": "Quitar foto {n}",
+    "comprimiendo": "Preparando fotos…",
+    "guardar": "Publicar novedad",
+    "guardando": "Publicando…",
+    "subiendo": "Subiendo foto {actual} de {total}…",
+    "guardada": "Novedad publicada.",
+    "cargarOtra": "Cargar otra",
+    "volver": "Volver al campo"
+  },
+  "errores": {
+    "textoVacio": "Escribí el texto de la novedad.",
+    "fechaInvalida": "Elegí una fecha válida.",
+    "demasiadasFotos": "Se pueden subir hasta {max} fotos.",
+    "fotoInvalida": "Una de las fotos no se pudo procesar.",
+    "validation_error": "Revisá los datos: algún valor no es válido.",
+    "too_many_fotos": "Se pueden subir hasta 6 fotos.",
+    "invalid_lote": "El lote no pertenece a este campo.",
+    "invalid_content_type": "Tipo de archivo no permitido.",
+    "file_too_large": "Una de las fotos es demasiado pesada.",
+    "upload_failed": "No se pudo subir una foto. Probá de nuevo.",
+    "forbidden": "No tenés permiso para cargar novedades en este campo.",
+    "network_error": "No se pudo conectar con el servidor.",
+    "generico": "No se pudo publicar la novedad. Probá de nuevo."
+  }
+}

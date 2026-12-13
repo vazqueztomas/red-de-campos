@@ -1,5 +1,6 @@
-import { PendingPage } from '@/components/pending-page';
+import { LoteNuevo } from '@/features/carga/lote-form';
 
-export default function Page() {
-  return <PendingPage route="loteNuevo" />;
+export default async function Page({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  return <LoteNuevo campoId={id} />;
 }

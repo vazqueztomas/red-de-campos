@@ -1,5 +1,6 @@
-import { PendingPage } from '@/components/pending-page';
+import { NovedadNueva } from '@/features/carga/novedad-form';
 
-export default function Page() {
-  return <PendingPage route="novedadNueva" />;
+export default async function Page({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  return <NovedadNueva campoId={id} />;
 }

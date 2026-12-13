@@ -1,5 +1,10 @@
-import { PendingPage } from '@/components/pending-page';
+import { CultivoNuevo } from '@/features/carga/cultivo-form';
 
-export default function Page() {
-  return <PendingPage route="cultivoNuevo" />;
+export default async function Page({
+  params,
+}: {
+  params: Promise<{ id: string; loteId: string }>;
+}) {
+  const { id, loteId } = await params;
+  return <CultivoNuevo campoId={id} loteId={loteId} />;
 }
