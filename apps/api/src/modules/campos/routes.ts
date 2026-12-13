@@ -13,6 +13,7 @@ import { AppError } from '../../http/errors';
 import { authorize, getActiveRole } from '../access/authorize';
 import { requireUser } from '../auth/session';
 import { findDuplicates } from './duplicates';
+import { fichaRoutes } from './ficha';
 import { getCampoRow, selectCampos } from './queries';
 import { toFullCampo, toPublicCampo } from './serializers';
 import { createCampo, deleteCampo, updateCampo } from './service';
@@ -20,6 +21,8 @@ import { createCampo, deleteCampo, updateCampo } from './service';
 const IdParams = z.object({ id: UuidSchema });
 
 const routes: FastifyPluginAsync = async (app) => {
+  await app.register(fichaRoutes);
+
   // POST /v1/campos/check-duplicates
   app.post('/campos/check-duplicates', async (req) => {
     requireUser(req);
@@ -62,7 +65,11 @@ const routes: FastifyPluginAsync = async (app) => {
         ),
       );
     const access: CampoAccess = pending ? 'pending' : 'none';
-    return { ...toPublicCampo(row), access };
+    return {
+      ...toPublicCampo(row),
+      access,
+      ...(pending ? { pendingRequestId: pending.id } : {}),
+    };
   });
 
   // PATCH /v1/campos/:id (solo responsable)

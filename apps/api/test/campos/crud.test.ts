@@ -113,12 +113,16 @@ describe('GET /v1/campos/:id', () => {
       .insert(accessRequests)
       .values({ campoId: campo.id, userId: req.id })
       .returning();
-    expect((await call(req, 'GET', `/v1/campos/${campo.id}`)).json().access).toBe('pending');
+    const pend = (await call(req, 'GET', `/v1/campos/${campo.id}`)).json();
+    expect(pend.access).toBe('pending');
+    expect(pend.pendingRequestId).toBe(ar!.id);
     await app.db
       .update(accessRequests)
       .set({ status: 'cancelled' })
       .where(eq(accessRequests.id, ar!.id));
-    expect((await call(req, 'GET', `/v1/campos/${campo.id}`)).json().access).toBe('none');
+    const none = (await call(req, 'GET', `/v1/campos/${campo.id}`)).json();
+    expect(none.access).toBe('none');
+    expect(none).not.toHaveProperty('pendingRequestId');
   });
 
   it('con acceso vigente: ficha completa y rol; vencido: pública', async () => {
