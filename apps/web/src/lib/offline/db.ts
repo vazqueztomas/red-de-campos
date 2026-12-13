@@ -1,11 +1,18 @@
 import Dexie, { type EntityTable } from 'dexie';
 
 /**
- * Esquema Dexie de la PWA. Vacío a propósito (tarea 8.1): 9.2 define `Ficha` y 9.3 define
- * `OutboxItem` y sus índices; solo se agregan versiones nuevas acá, sin tocar otros archivos.
+ * Esquema Dexie de la PWA. Solo se agregan versiones nuevas (nunca se editan las existentes).
  */
-// biome-ignore lint/suspicious/noEmptyInterface: se completa en 9.2
-export interface Ficha {}
+
+/** Ficha completa cacheada (tarea 9.2). Solo se guardan fichas realmente abiertas. */
+export interface Ficha {
+  campoId: string;
+  /** Respuesta de `GET /campos/:id/ficha` tal cual (las URLs firmadas vencen a los 10 min). */
+  data: unknown;
+  /** ISO: última vez que se obtuvo o se revalidó con el servidor. */
+  savedAt: string;
+  etag: string | null;
+}
 
 export type OutboxStatus = 'pendiente' | 'conflicto' | 'error';
 
@@ -32,7 +39,7 @@ export interface OutboxItem {
 }
 
 export class CamposDB extends Dexie {
-  fichas!: EntityTable<Ficha, never>;
+  fichas!: EntityTable<Ficha, 'campoId'>;
   outbox!: EntityTable<OutboxItem, 'id'>;
 
   constructor() {
@@ -45,6 +52,9 @@ export class CamposDB extends Dexie {
     // (Versiones 20/21 para no chocar con las que agregue 9.2 para `fichas`.)
     this.version(20).stores({ outbox: null });
     this.version(21).stores({ outbox: 'id, campoId, status, createdAt' });
+    // 9.2: igual que outbox, la clave de `fichas` pasa a `campoId` (v22 descarta la tabla vacía de la v1).
+    this.version(22).stores({ fichas: null });
+    this.version(23).stores({ fichas: 'campoId' });
   }
 }
 

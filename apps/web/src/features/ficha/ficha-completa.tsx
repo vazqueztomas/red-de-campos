@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { vencePronto } from '@/features/acceso/api';
 import { SolicitarModal } from '@/features/acceso/solicitar-modal';
 import { paths } from '@/lib/routes';
+import { OfflineBanner } from './offline-banner';
 import { LluviasTab, LotesTab, NovedadesTab, ResumenTab, SueloTab } from './tabs';
 import { useFicha } from './use-ficha';
 
@@ -19,7 +20,7 @@ export function diasRestantes(expiresAt: string, now = Date.now()): number {
 
 export function FichaCompleta({ campoId }: { campoId: string }) {
   const t = useTranslations('campo.completa');
-  const { ficha, status, error } = useFicha(campoId);
+  const { ficha, status, error, fromCache, savedAt } = useFicha(campoId);
   const [tab, setTab] = useState<TabId>('resumen');
   const [modal, setModal] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
@@ -65,6 +66,7 @@ export function FichaCompleta({ campoId }: { campoId: string }) {
 
   return (
     <main className="mx-auto flex max-w-3xl flex-col gap-4 p-4" data-testid="ficha-completa">
+      {fromCache && <OfflineBanner savedAt={savedAt} />}
       <header className="space-y-1">
         <h1 className="text-2xl font-semibold">{campo.name}</h1>
         <p className="text-sm opacity-70">

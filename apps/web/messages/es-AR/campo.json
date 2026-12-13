@@ -109,6 +109,8 @@
     }
   },
   "completa": {
+    "sinConexion": "Sin conexión · datos al {fecha}",
+    "sinConexionSinFecha": "Sin conexión · datos guardados",
     "cargando": "Cargando ficha…",
     "error": "No se pudo cargar la ficha.",
     "noEncontrado": "No encontramos este campo.",
@@ -181,7 +183,8 @@
       "verMas": "Ver más",
       "cargando": "Cargando…",
       "errorMas": "No se pudieron cargar más novedades.",
-      "foto": "Foto de la novedad de {autor}"
+      "foto": "Foto de la novedad de {autor}",
+      "fotoNoDisponible": "Foto no disponible"
     }
   }
 }

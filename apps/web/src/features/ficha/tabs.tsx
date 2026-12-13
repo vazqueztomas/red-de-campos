@@ -265,13 +265,11 @@ export function NovedadesTab({ ficha, mostrarLote }: { ficha: Ficha; mostrarLote
               {n.fotos.length > 0 && (
                 <div className="mt-2 flex flex-wrap gap-2">
                   {n.fotos.map((f) => (
-                    // biome-ignore lint/performance/noImgElement: URLs firmadas externas
-                    <img
+                    <FotoNovedad
                       key={f.key}
-                      src={f.url}
+                      url={f.url}
                       alt={t('foto', { autor: n.authorNombre })}
-                      loading="lazy"
-                      className="h-24 w-24 rounded object-cover"
+                      fallback={t('fotoNoDisponible')}
                     />
                   ))}
                 </div>
@@ -296,5 +294,35 @@ export function NovedadesTab({ ficha, mostrarLote }: { ficha: Ficha; mostrarLote
         </button>
       )}
     </div>
+  );
+}
+
+/**
+ * Foto con URL firmada (vence a los 10 min): si no carga (offline, URL vencida) se muestra un
+ * placeholder en vez de una imagen rota, sin afectar al resto de la ficha.
+ */
+function FotoNovedad({ url, alt, fallback }: { url: string; alt: string; fallback: string }) {
+  const [failed, setFailed] = useState(false);
+  if (failed) {
+    return (
+      <span
+        role="img"
+        aria-label={fallback}
+        data-testid="foto-no-disponible"
+        className="flex h-24 w-24 items-center justify-center rounded bg-black/5 p-1 text-center text-xs opacity-70"
+      >
+        {fallback}
+      </span>
+    );
+  }
+  return (
+    // biome-ignore lint/performance/noImgElement: URLs firmadas externas
+    <img
+      src={url}
+      alt={alt}
+      loading="lazy"
+      onError={() => setFailed(true)}
+      className="h-24 w-24 rounded object-cover"
+    />
   );
 }

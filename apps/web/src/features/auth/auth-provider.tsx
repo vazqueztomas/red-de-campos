@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { ApiError, api } from '@/lib/api';
+import { clearOfflineData } from '@/lib/offline';
 
 /** Forma mínima de `GET /me` que usa la base; las pantallas de 8.2 pueden ampliarla. */
 export interface MeUser {
@@ -39,8 +40,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setState({ status: 'authenticated', user });
     } catch (e) {
       // 401 = sin sesión. Un error de red offline no debe tirar al usuario al login.
-      if (e instanceof ApiError && e.status === 401) setState({ status: 'anonymous', user: null });
-      else setState((s) => (s.status === 'loading' ? { status: 'anonymous', user: null } : s));
+      if (e instanceof ApiError && e.status === 401) {
+        // Sesión vencida: no se deja nada local del usuario anterior (fichas ni outbox).
+        void clearOfflineData().catch(() => undefined);
+        setState({ status: 'anonymous', user: null });
+      } else setState((s) => (s.status === 'loading' ? { status: 'anonymous', user: null } : s));
     }
   }, []);
 
