@@ -5,6 +5,7 @@ import { getMessages } from 'next-intl/server';
 import { AppShell } from '@/components/layout/app-shell';
 import { AuthProvider } from '@/features/auth/auth-provider';
 import { RouteGuard } from '@/features/auth/route-guard';
+import { SerwistProvider } from './serwist-provider';
 import './globals.css';
 
 const geistSans = Geist({ variable: '--font-geist-sans', subsets: ['latin'] });
@@ -28,13 +29,15 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="es-AR" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
-        <NextIntlClientProvider locale="es-AR" messages={messages}>
-          <AuthProvider>
-            <AppShell>
-              <RouteGuard>{children}</RouteGuard>
-            </AppShell>
-          </AuthProvider>
-        </NextIntlClientProvider>
+        <SerwistProvider swUrl="/serwist/sw.js">
+          <NextIntlClientProvider locale="es-AR" messages={messages}>
+            <AuthProvider>
+              <AppShell>
+                <RouteGuard>{children}</RouteGuard>
+              </AppShell>
+            </AuthProvider>
+          </NextIntlClientProvider>
+        </SerwistProvider>
       </body>
     </html>
   );
