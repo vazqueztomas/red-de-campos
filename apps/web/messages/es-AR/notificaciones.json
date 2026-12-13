@@ -1,1 +1,29 @@
-{}
+{
+  "bell": {
+    "label": "Notificaciones",
+    "labelUnread": "Notificaciones ({count} sin leer)"
+  },
+  "title": "Notificaciones",
+  "loading": "Cargando…",
+  "loadError": "No se pudieron cargar las notificaciones.",
+  "empty": "No tenés notificaciones.",
+  "markAll": "Marcar todas como leídas",
+  "markOne": "Marcar como leída",
+  "onlyUnread": "Solo sin leer",
+  "types": {
+    "access_requested": "{solicitanteNombre} pidió acceso a {campoName}.",
+    "access_decided_approve": "Te aprobaron el acceso a {campoName} como {role}.",
+    "access_decided_reject": "Rechazaron tu solicitud de acceso a {campoName}.",
+    "access_updated": "Cambió tu acceso a {campoName}: ahora sos {role}.",
+    "access_revoked": "Te quitaron el acceso a {campoName}.",
+    "access_granted": "{invitadoPorNombre} te dio acceso a {campoName} como {role}.",
+    "invitation_accepted": "{nombre} aceptó tu invitación a {campoName}.",
+    "access_expiring": "Tu acceso a {campoName} vence pronto.",
+    "unknown": "Tenés un aviso nuevo."
+  },
+  "roles": {
+    "responsable": "responsable",
+    "editor": "editor",
+    "lector": "lector"
+  }
+}

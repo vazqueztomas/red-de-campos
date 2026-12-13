@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useAuth } from '@/features/auth/auth-provider';
 import { EmailVerificationBanner } from '@/features/auth/email-verification-banner';
+import { NotificationBell } from '@/features/notificaciones/bell';
 import { paths } from '@/lib/routes';
 
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -17,6 +18,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </Link>
         <nav className="flex gap-4 text-sm">
           <Link href={paths.buscar()}>{t('nav.search')}</Link>
+          <NotificationBell />
           {status === 'anonymous' && <Link href={paths.login()}>{t('nav.login')}</Link>}
         </nav>
       </header>

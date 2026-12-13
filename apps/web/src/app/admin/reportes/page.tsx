@@ -1,5 +1,5 @@
-import { PendingPage } from '@/components/pending-page';
+import { ReportesScreen } from '@/features/admin/reportes-screen';
 
 export default function Page() {
-  return <PendingPage route="adminReportes" />;
+  return <ReportesScreen />;
 }

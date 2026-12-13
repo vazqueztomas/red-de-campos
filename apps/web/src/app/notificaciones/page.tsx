@@ -1,5 +1,5 @@
-import { PendingPage } from '@/components/pending-page';
+import { NotificacionesList } from '@/features/notificaciones/notificaciones-list';
 
 export default function Page() {
-  return <PendingPage route="notificaciones" />;
+  return <NotificacionesList />;
 }

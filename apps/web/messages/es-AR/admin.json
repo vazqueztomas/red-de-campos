@@ -1,1 +1,35 @@
-{}
+{
+  "reportes": {
+    "title": "Reportes",
+    "loading": "Cargando…",
+    "loadError": "No se pudieron cargar los reportes.",
+    "genericError": "No se pudo completar la acción. Probá de nuevo.",
+    "empty": "No hay reportes en este estado.",
+    "filter": {
+      "abierto": "Abiertos",
+      "resuelto": "Resueltos",
+      "descartado": "Descartados"
+    },
+    "tipo": {
+      "es_mio": "Es mío",
+      "falso": "Falso",
+      "duplicado": "Duplicado",
+      "otro": "Otro"
+    },
+    "campo": "Campo: {name}",
+    "hidden": "Oculto",
+    "reportedBy": "Reportó {nombre}",
+    "nota": "Nota (opcional)",
+    "transferLabel": "ID del usuario que será responsable",
+    "useReporter": "Usar al reportante",
+    "transfer": "Transferir responsable y resolver",
+    "hide": "Ocultar campo y resolver",
+    "resolve": "Resolver sin acción",
+    "discard": "Descartar",
+    "updated": "Reporte actualizado.",
+    "errors": {
+      "not_found": "No se encontró el reporte o el usuario indicado.",
+      "forbidden": "Solo para administradores."
+    }
+  }
+}
