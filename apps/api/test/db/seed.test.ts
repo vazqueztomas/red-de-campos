@@ -65,7 +65,7 @@ describe('seed de desarrollo', () => {
       expect(c1.campos).toBe(5);
       expect(c1.suelo).toBe(2);
       expect(c1.requests).toBe(1);
-      expect(c1.members).toBe(5 + 1); // 5 responsables + 1 acceso del muestreador
+      expect(c1.members).toBe(5 + 2); // 5 responsables + 2 accesos del muestreador (El Ombú, La Esperanza)
       expect(c1.lluvias).toBeGreaterThan(100);
       expect(c1.cultivos).toBeGreaterThan(10);
 
