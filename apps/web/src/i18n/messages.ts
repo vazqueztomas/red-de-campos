@@ -11,6 +11,7 @@ import invitar from '../../messages/es-AR/invitar.json';
 import lluvias from '../../messages/es-AR/lluvias.json';
 import notificaciones from '../../messages/es-AR/notificaciones.json';
 import novedades from '../../messages/es-AR/novedades.json';
+import opiniones from '../../messages/es-AR/opiniones.json';
 import outbox from '../../messages/es-AR/outbox.json';
 import recorrido from '../../messages/es-AR/recorrido.json';
 import search from '../../messages/es-AR/search.json';
@@ -36,6 +37,7 @@ export const messages = {
   admin,
   notificaciones,
   invitar,
+  opiniones,
   outbox,
   demo,
   superadmin,

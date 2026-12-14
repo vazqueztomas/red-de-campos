@@ -65,6 +65,10 @@ const FAQ = [
     a: 'Nada. Tranquera es gratis en esta etapa, para responsables y para profesionales.',
   },
   {
+    q: '¿Cómo te cuento qué mejorar?',
+    a: 'Desde “Tu opinión”, al pie de cada pantalla: elegís una carita, nos escribís si querés y listo. Podés hacerlo sin cuenta y sin señal; se envía sola cuando vuelve la conexión. Leemos todo.',
+  },
+  {
     q: '¿Tengo que instalar algo?',
     a: 'No hace falta. Se abre desde el navegador del celular o la computadora, y si querés la agregás a la pantalla de inicio para usarla como una app.',
   },
@@ -588,6 +592,9 @@ export function Landing() {
             </Link>
             <Link href="/privacidad" className="underline">
               Privacidad
+            </Link>
+            <Link href="/opiniones?desde=landing" className="underline">
+              Tu opinión
             </Link>
           </nav>
           <p className="text-fondo/80">© 2026 Tranquera</p>

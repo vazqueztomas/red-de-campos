@@ -31,6 +31,9 @@ Esta política se aplica junto con los [Términos y Condiciones](./terminos-y-co
 - Eventos de uso (búsqueda realizada, ficha vista, acceso solicitado o aprobado, lluvia o análisis cargado), asociados a tu usuario y, cuando corresponde, al campo. Solo se guarda el tipo de evento y la fecha: no el texto que buscaste ni tu ubicación.
 - Si usás "cerca de mí", la ubicación de tu dispositivo se usa **solo en el momento** para ordenar la búsqueda por distancia. No la guardamos en la base de datos.
 
+**Opiniones que nos mandás**
+- Si usás "Tu opinión": el puntaje, el tipo (idea, problema, elogio u otro), el texto que escribas (opcional), si aceptás que te contactemos y, en ese caso, el medio de contacto que indiques, la pantalla y la versión de la app desde donde la enviaste y la fecha. Si tenés sesión, la opinión queda asociada a tu cuenta; si no, es anónima. Solo la ve el equipo de Tranquera. Pedimos que no incluyas datos sensibles en el texto.
+
 **Datos técnicos**
 - Dirección IP, para seguridad y límites de uso (por ejemplo, intentos de inicio de sesión). El servidor registra cada pedido en sus logs técnicos (fecha, ruta, IP y resultado). El navegador o dispositivo de cada sesión se guarda junto con la sesión. [COMPLETAR: definir cuánto tiempo conserva los logs el proveedor de alojamiento.]
 
@@ -132,7 +135,7 @@ Aplicamos medidas técnicas y organizativas razonables: conexiones cifradas (HTT
 
 ## 11. Dispositivo y almacenamiento local
 
-Para funcionar sin señal, la aplicación guarda en tu dispositivo una copia de las fichas de campos que abriste y de las lluvias pendientes de envío. Esa copia se borra al cerrar sesión o al perder el acceso. Si compartís el dispositivo, cerrá sesión. Usamos una sola cookie, la de sesión, necesaria para el funcionamiento (httpOnly, segura, dura hasta 30 días o hasta cerrar sesión). Hoy no usamos cookies de publicidad ni analítica de terceros. [COMPLETAR: si se agregan, sumar el aviso y el consentimiento correspondientes.]
+Para funcionar sin señal, la aplicación guarda en tu dispositivo una copia de las fichas de campos que abriste y de las lluvias y opiniones pendientes de envío. Esa copia se borra al cerrar sesión o al perder el acceso. Si compartís el dispositivo, cerrá sesión. Usamos una sola cookie, la de sesión, necesaria para el funcionamiento (httpOnly, segura, dura hasta 30 días o hasta cerrar sesión). Hoy no usamos cookies de publicidad ni analítica de terceros. [COMPLETAR: si se agregan, sumar el aviso y el consentimiento correspondientes.]
 
 ## 12. Menores de edad
 

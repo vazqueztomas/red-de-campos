@@ -1,5 +1,7 @@
+import { sql } from 'drizzle-orm';
 import {
   boolean,
+  check,
   index,
   integer,
   jsonb,
@@ -64,3 +66,31 @@ export const cronRuns = pgTable('cron_runs', {
   ok: boolean('ok').notNull(),
   result: jsonb('result').$type<Record<string, unknown>>().notNull().default({}),
 });
+
+/**
+ * Opiniones de quienes usan la app (con o sin sesión). Datos mínimos: puntaje, tipo, texto
+ * opcional, si acepta ser contactado y desde qué pantalla/versión se envió. `client_id` hace
+ * idempotente el reenvío desde la cola sin conexión.
+ */
+export const opiniones = pgTable(
+  'opiniones',
+  {
+    id: pk(),
+    clientId: uuid('client_id').notNull().unique(),
+    userId: uuid('user_id').references(() => users.id, { onDelete: 'set null' }),
+    puntaje: integer('puntaje').notNull(),
+    /** 'idea' | 'problema' | 'elogio' | 'otro' */
+    tipo: text('tipo').notNull(),
+    mensaje: text('mensaje'),
+    contactoOk: boolean('contacto_ok').notNull().default(false),
+    contacto: text('contacto'),
+    pantalla: text('pantalla'),
+    version: text('version'),
+    leidaAt: timestamp('leida_at', { withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index('opiniones_created_idx').on(t.createdAt),
+    check('opiniones_puntaje_check', sql`${t.puntaje} BETWEEN 1 AND 5`),
+  ],
+);

@@ -1,0 +1,46 @@
+{
+  "titulo": "Tu opinión",
+  "intro": "Tranquera es nueva y la hacemos con quienes la usan. Contanos qué te parece. Tarda un minuto y no es obligatorio.",
+  "puntaje": {
+    "label": "¿Qué tal te resulta la app?",
+    "1": "Muy mal",
+    "2": "Mal",
+    "3": "Más o menos",
+    "4": "Bien",
+    "5": "Muy bien"
+  },
+  "tipo": {
+    "label": "¿Qué querés contarnos?",
+    "idea": "Una idea",
+    "problema": "Un problema",
+    "elogio": "Algo que me gusta",
+    "otro": "Otra cosa"
+  },
+  "mensaje": {
+    "label": "Contanos con tus palabras (opcional)",
+    "placeholder": "Por ejemplo: me gustaría poder cargar lluvias de varios campos juntos.",
+    "restan": "Te quedan {n} caracteres"
+  },
+  "contacto": {
+    "ok": "Pueden contactarme por esto",
+    "label": "¿Cómo te contactamos? (email o teléfono)",
+    "conSesion": "Te vamos a escribir al email de tu cuenta."
+  },
+  "privacidad": "Guardamos tu opinión y la pantalla desde donde la mandaste. Si tenés sesión, también tu cuenta. Más en la <link>política de privacidad</link>.",
+  "enviar": "Enviar opinión",
+  "enviando": "Enviando…",
+  "faltaPuntaje": "Elegí una carita para enviar.",
+  "error": "No pudimos enviar tu opinión. Probá de nuevo en un rato.",
+  "muchas": "Mandaste varias opiniones seguidas. Probá de nuevo más tarde.",
+  "gracias": {
+    "titulo": "¡Gracias!",
+    "texto": "Leemos todas las opiniones y nos ayudan a mejorar la app.",
+    "volver": "Volver al inicio",
+    "otra": "Mandar otra"
+  },
+  "offline": {
+    "titulo": "Guardamos tu opinión",
+    "texto": "No hay señal ahora. Se envía sola apenas vuelva la conexión."
+  },
+  "link": "Opiniones"
+}

@@ -8,6 +8,8 @@ import { useAuth } from '@/features/auth/auth-provider';
 import { EmailVerificationBanner } from '@/features/auth/email-verification-banner';
 import { DemoBanner } from '@/features/demo/demo-banner';
 import { NotificationBell } from '@/features/notificaciones/bell';
+import { OpinionLink } from '@/features/opiniones/opinion-link';
+import { OpinionesSync } from '@/features/opiniones/opiniones-sync';
 import { OutboxIndicator } from '@/features/outbox/outbox-indicator';
 import { ImpersonationBanner } from '@/features/superadmin/impersonation-banner';
 import { api } from '@/lib/api';
@@ -57,7 +59,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <ImpersonationBanner />
       <EmailVerificationBanner />
       <OutboxIndicator />
+      <OpinionesSync />
       <div className="flex-1">{children}</div>
+      {!landing && (
+        <footer className="flex flex-wrap items-center justify-center gap-x-4 border-t border-linea px-4 py-1 text-sm text-tinta-2 [&>a]:flex [&>a]:min-h-11 [&>a]:items-center [&>a]:underline">
+          <OpinionLink />
+        </footer>
+      )}
     </div>
   );
 }
