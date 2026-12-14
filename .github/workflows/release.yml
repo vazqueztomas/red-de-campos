@@ -24,6 +24,14 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      # Primera vez: sin tags, semantic-release publicaría 1.0.0. Se fija la base 0.0.0 en el commit
+      # anterior al push (la beta arranca en 0.1.0). Con tags existentes no hace nada.
+      - name: Tag base v0.0.0
+        run: |
+          if [ -z "$(git tag -l 'v*')" ]; then
+            git tag v0.0.0 "${{ github.event.before }}"
+            git push origin v0.0.0
+          fi
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
