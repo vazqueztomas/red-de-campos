@@ -30,6 +30,62 @@ export const RecorridoCamposQuery = z.object({
 });
 export type RecorridoCamposQuery = z.infer<typeof RecorridoCamposQuery>;
 
+/** Máximo de campos por recorrido: acota el costo del ruteo y el tamaño de la matriz. */
+export const MAX_PARADAS = 12;
+
+export const LatLngInput = z.object({
+  lat: z.number().min(-90).max(90),
+  lng: z.number().min(-180).max(180),
+});
+
+/** Cuerpo de `POST /v1/me/recorrido/datos`: los campos elegidos y, si hay, el punto de salida. */
+export const RecorridoDatosInput = z.object({
+  campoIds: z.array(UuidSchema).min(1).max(MAX_PARADAS),
+  inicio: LatLngInput.optional(),
+});
+export type RecorridoDatosInput = z.infer<typeof RecorridoDatosInput>;
+
+export const INICIO_ID = 'inicio';
+
+export const FuenteRuta = z.enum(['arcgis', 'estimado']);
+export type FuenteRuta = z.infer<typeof FuenteRuta>;
+
+/** Distancia y tiempo de ruta de un punto al otro (ids de campo, o `inicio`). */
+export const RecorridoParDto = z.object({
+  desde: z.string(),
+  hasta: z.string(),
+  km: z.number(),
+  minutos: z.number(),
+  /** `arcgis`: por calles y caminos. `estimado`: línea recta con margen, no es una ruta real. */
+  fuente: FuenteRuta,
+});
+export type RecorridoParDto = z.infer<typeof RecorridoParDto>;
+
+export const PronosticoFuenteDto = z.object({
+  nombre: z.string(),
+  url: z.string(),
+  licencia: z.string(),
+});
+export type PronosticoFuenteDto = z.infer<typeof PronosticoFuenteDto>;
+
+export const PronosticoCampoDto = z.object({
+  campoId: UuidSchema,
+  /** Lluvia prevista en los próximos 3 / 7 días (null si el pronóstico no cubre el período). */
+  mm3d: z.number().nullable(),
+  mm7d: z.number().nullable(),
+});
+export type PronosticoCampoDto = z.infer<typeof PronosticoCampoDto>;
+
+export const RecorridoDatosDto = z.object({
+  pares: z.array(RecorridoParDto),
+  /** Nombre del servicio de rutas usado, o null si no hay (todo es estimado). */
+  rutasProveedor: z.string().nullable(),
+  /** null = no hay pronóstico disponible (apagado o falló). */
+  pronosticoFuente: PronosticoFuenteDto.nullable(),
+  pronostico: z.array(PronosticoCampoDto),
+});
+export type RecorridoDatosDto = z.infer<typeof RecorridoDatosDto>;
+
 export interface Punto {
   lat: number;
   lng: number;
@@ -41,7 +97,21 @@ export interface Parada extends Punto {
   mm?: number | null;
   /** Días hasta que vence mi acceso (null o ausente = no vence). */
   venceEnDias?: number | null;
+  /** Lluvia prevista en los próximos 3 días, en mm (null = sin pronóstico). */
+  pronosticoMm?: number | null;
 }
+
+/** Distancia y tiempo entre dos puntos del recorrido. */
+export interface Enlace {
+  km: number;
+  minutos: number;
+  fuente: FuenteRuta;
+}
+
+type ConId = Punto & { id: string };
+
+/** Calcula el enlace entre dos puntos (con ruteo real si hay datos; si no, estimado). */
+export type EnlaceFn = (a: ConId, b: ConId) => Enlace;
 
 export interface PlanOpts {
   /** Desde dónde sale la persona (ubicación actual o punto fijo). Sin esto se elige la mejor primera parada. */
@@ -50,13 +120,22 @@ export interface PlanOpts {
   mojadoMm?: number;
   /** Un acceso que vence dentro de estos días va primero. Default 7. */
   urgenteDias?: number;
+  /** Con esta lluvia prevista (mm en 3 días) un campo seco se visita antes que los demás. Default 10. */
+  lluviaProximaMm?: number;
+  /** Enlaces reales (ruteo); sin esto se estiman en línea recta. */
+  enlace?: EnlaceFn;
 }
+
+/** Por qué un campo quedó en su lugar (para explicarlo en palabras simples). */
+export type Motivo = 'vence' | 'antes_de_llover' | 'mojado' | null;
 
 export interface Tramo {
   id: string;
-  /** Distancia desde la parada anterior (o desde el inicio), en km de ruta estimados. */
+  /** Distancia desde la parada anterior (o desde el inicio). */
   km: number;
   minutos: number;
+  /** De dónde sale el dato: ruteo real o estimación en línea recta. */
+  fuente: FuenteRuta;
 }
 
 export interface Plan {
@@ -64,12 +143,14 @@ export interface Plan {
   tramos: Tramo[];
   totalKm: number;
   totalMinutos: number;
+  motivos: Record<string, Motivo>;
 }
 
 export const FACTOR_RODEO = 1.3;
 export const VELOCIDAD_KMH = 60;
 export const MOJADO_MM_DEFAULT = 20;
 export const URGENTE_DIAS_DEFAULT = 7;
+export const LLUVIA_PROXIMA_MM_DEFAULT = 10;
 
 const R_KM = 6371;
 const rad = (d: number) => (d * Math.PI) / 180;
@@ -88,24 +169,32 @@ export const rutaKm = (a: Punto, b: Punto) => haversineKm(a, b) * FACTOR_RODEO;
 
 export const minutosPara = (km: number) => Math.round((km / VELOCIDAD_KMH) * 60);
 
+/** Enlace estimado: línea recta con margen por los caminos y velocidad media rural. */
+export const enlaceEstimado: EnlaceFn = (a, b) => {
+  const km = rutaKm(a, b);
+  return { km, minutos: minutosPara(km), fuente: 'estimado' };
+};
+
 const r1 = (n: number) => Math.round(n * 10) / 10;
 
-function largo(path: Punto[]): number {
+type Costo = (a: ConId, b: ConId) => number;
+
+function largo(path: ConId[], costo: Costo): number {
   let s = 0;
-  for (let i = 1; i < path.length; i++) s += haversineKm(path[i - 1]!, path[i]!);
+  for (let i = 1; i < path.length; i++) s += costo(path[i - 1]!, path[i]!);
   return s;
 }
 
 /** Vecino más cercano desde `desde` (punto fijo, no entra en el resultado) + mejora 2-opt. */
-function ordenarDesde(desde: Punto, pts: Parada[]): Parada[] {
+function ordenarDesde(desde: ConId, pts: Parada[], costo: Costo): Parada[] {
   const rest = [...pts];
   const path: Parada[] = [];
-  let cur = desde;
+  let cur: ConId = desde;
   while (rest.length) {
     let best = 0;
     let bestD = Number.POSITIVE_INFINITY;
     rest.forEach((p, i) => {
-      const d = haversineKm(cur, p);
+      const d = costo(cur, p);
       if (d < bestD) {
         bestD = d;
         best = i;
@@ -115,21 +204,21 @@ function ordenarDesde(desde: Punto, pts: Parada[]): Parada[] {
     path.push(next!);
     cur = next!;
   }
-  return dosOpt(desde, path);
+  return dosOpt(desde, path, costo);
 }
 
-function dosOpt(desde: Punto, path: Parada[]): Parada[] {
+function dosOpt(desde: ConId, path: Parada[], costo: Costo): Parada[] {
   const n = path.length;
   if (n < 3) return path;
   let best = [...path];
-  let bestLen = largo([desde, ...best]);
+  let bestLen = largo([desde, ...best], costo);
   let improved = true;
   while (improved) {
     improved = false;
     for (let i = 0; i < n - 1; i++) {
       for (let j = i + 1; j < n; j++) {
         const cand = [...best.slice(0, i), ...best.slice(i, j + 1).reverse(), ...best.slice(j + 1)];
-        const len = largo([desde, ...cand]);
+        const len = largo([desde, ...cand], costo);
         if (len < bestLen - 1e-9) {
           best = cand;
           bestLen = len;
@@ -142,14 +231,14 @@ function dosOpt(desde: Punto, path: Parada[]): Parada[] {
 }
 
 /** Sin punto de partida: prueba cada parada como primera y se queda con el recorrido más corto. */
-function ordenarLibre(pts: Parada[]): Parada[] {
+function ordenarLibre(pts: Parada[], costo: Costo): Parada[] {
   if (pts.length <= 1) return pts;
   let best: Parada[] = pts;
   let bestLen = Number.POSITIVE_INFINITY;
   for (const first of pts) {
     const resto = pts.filter((p) => p !== first);
-    const cand = [first, ...ordenarDesde(first, resto)];
-    const len = largo(cand);
+    const cand = [first, ...ordenarDesde(first, resto, costo)];
+    const len = largo(cand, costo);
     if (len < bestLen) {
       bestLen = len;
       best = cand;
@@ -159,51 +248,85 @@ function ordenarLibre(pts: Parada[]): Parada[] {
 }
 
 /**
- * Orden sugerido de visita. Reglas, en este orden:
- * 1. Primero los campos cuyo acceso vence pronto (si no, se pierde la oportunidad).
- * 2. Después los secos (poca o ninguna lluvia reciente), encadenados por cercanía.
- * 3. Al final los mojados (lluvia reciente ≥ `mojadoMm`): el suelo está húmedo y conviene dar tiempo.
- * Dentro de cada grupo se minimiza la distancia total (vecino más cercano + 2-opt).
+ * Orden sugerido de visita. Grupos, en este orden:
+ * 1. Accesos que vencen pronto (si no, se pierde la oportunidad).
+ * 2. Secos con lluvia prevista en los próximos 3 días: conviene ir antes de que llueva.
+ * 3. Secos sin lluvia prevista.
+ * 4. Mojados (lluvia reciente ≥ `mojadoMm`): el suelo está húmedo y conviene dar tiempo.
+ * Dentro de cada grupo se minimiza el recorrido (vecino más cercano + 2-opt) según `opts.enlace`
+ * (rutas reales) o, sin eso, en línea recta.
  */
 export function planificarRecorrido(paradas: Parada[], opts: PlanOpts = {}): Plan {
   const mojadoMm = opts.mojadoMm ?? MOJADO_MM_DEFAULT;
   const urgenteDias = opts.urgenteDias ?? URGENTE_DIAS_DEFAULT;
+  const lluviaProxima = opts.lluviaProximaMm ?? LLUVIA_PROXIMA_MM_DEFAULT;
+  const enlace = opts.enlace ?? enlaceEstimado;
+  const costo: Costo = (a, b) => enlace(a, b).km;
+
   const urgentes: Parada[] = [];
+  const antes: Parada[] = [];
   const secos: Parada[] = [];
   const mojados: Parada[] = [];
+  const motivos: Record<string, Motivo> = {};
   for (const p of paradas) {
-    if (p.venceEnDias != null && p.venceEnDias <= urgenteDias) urgentes.push(p);
-    else if ((p.mm ?? 0) >= mojadoMm) mojados.push(p);
-    else secos.push(p);
+    if (p.venceEnDias != null && p.venceEnDias <= urgenteDias) {
+      urgentes.push(p);
+      motivos[p.id] = 'vence';
+    } else if ((p.mm ?? 0) >= mojadoMm) {
+      mojados.push(p);
+      motivos[p.id] = 'mojado';
+    } else if ((p.pronosticoMm ?? 0) >= lluviaProxima) {
+      antes.push(p);
+      motivos[p.id] = 'antes_de_llover';
+    } else {
+      secos.push(p);
+      motivos[p.id] = null;
+    }
   }
 
+  const inicio: ConId | null = opts.inicio ? { ...opts.inicio, id: INICIO_ID } : null;
   const orden: Parada[] = [];
-  let pos: Punto | null = opts.inicio ?? null;
-  for (const grupo of [urgentes, secos, mojados]) {
+  let pos: ConId | null = inicio;
+  for (const grupo of [urgentes, antes, secos, mojados]) {
     if (!grupo.length) continue;
-    const sub = pos ? ordenarDesde(pos, grupo) : ordenarLibre(grupo);
+    const sub = pos ? ordenarDesde(pos, grupo, costo) : ordenarLibre(grupo, costo);
     orden.push(...sub);
     pos = sub[sub.length - 1] ?? pos;
   }
-  return medirOrden(orden, opts.inicio ?? null);
+  return { ...medirOrden(orden, opts.inicio ?? null, enlace), motivos };
 }
 
 /** Calcula tramos y totales de un orden dado (también sirve después de reordenar a mano). */
-export function medirOrden(orden: Parada[], inicio: Punto | null = null): Plan {
+export function medirOrden(
+  orden: Parada[],
+  inicio: Punto | null = null,
+  enlace: EnlaceFn = enlaceEstimado,
+): Omit<Plan, 'motivos'> {
   const tramos: Tramo[] = [];
-  let prev: Punto | null = inicio;
+  let prev: ConId | null = inicio ? { ...inicio, id: INICIO_ID } : null;
   let totalKm = 0;
+  let totalMin = 0;
   for (const p of orden) {
-    const km = prev ? rutaKm(prev, p) : 0;
-    tramos.push({ id: p.id, km: r1(km), minutos: minutosPara(km) });
-    totalKm += km;
+    const e: Enlace = prev ? enlace(prev, p) : { km: 0, minutos: 0, fuente: 'estimado' };
+    tramos.push({ id: p.id, km: r1(e.km), minutos: Math.round(e.minutos), fuente: e.fuente });
+    totalKm += e.km;
+    totalMin += e.minutos;
     prev = p;
   }
   return {
     orden: orden.map((p) => p.id),
     tramos,
     totalKm: r1(totalKm),
-    totalMinutos: minutosPara(totalKm),
+    totalMinutos: Math.round(totalMin),
+  };
+}
+
+/** Arma el cálculo de enlaces con los pares que mandó el servidor; los que falten se estiman. */
+export function enlaceDesdePares(pares: RecorridoParDto[]): EnlaceFn {
+  const m = new Map(pares.map((p) => [`${p.desde}>${p.hasta}`, p]));
+  return (a, b) => {
+    const p = m.get(`${a.id}>${b.id}`);
+    return p ? { km: p.km, minutos: p.minutos, fuente: p.fuente } : enlaceEstimado(a, b);
   };
 }
 

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  enlaceDesdePares,
   haversineKm,
   linkGoogleMaps,
   medirOrden,
@@ -78,6 +79,69 @@ describe('planificarRecorrido', () => {
   it('lista vacía y una sola parada', () => {
     expect(planificarRecorrido([]).orden).toEqual([]);
     expect(planificarRecorrido([A]).orden).toEqual(['A']);
+  });
+});
+
+describe('planificarRecorrido con pronóstico', () => {
+  const inicio = { lat: -33.9, lng: -59.9 };
+  const A = at('A', -60.0);
+  const B = at('B', -60.2);
+  const C = at('C', -60.4);
+
+  it('los secos con lluvia prevista se visitan antes que los demás, aunque estén más lejos', () => {
+    const plan = planificarRecorrido([A, B, { ...C, pronosticoMm: 25 }], { inicio });
+    expect(plan.orden).toEqual(['C', 'B', 'A']);
+    expect(plan.motivos.C).toBe('antes_de_llover');
+    expect(plan.motivos.A).toBeNull();
+  });
+
+  it('una lluvia prevista chica no cambia el orden', () => {
+    const plan = planificarRecorrido([A, B, { ...C, pronosticoMm: 3 }], { inicio });
+    expect(plan.orden).toEqual(['A', 'B', 'C']);
+  });
+
+  it('mojado manda sobre pronóstico: queda al final', () => {
+    const plan = planificarRecorrido([{ ...A, mm: 40, pronosticoMm: 30 }, B, C], { inicio });
+    expect(plan.orden.at(-1)).toBe('A');
+    expect(plan.motivos.A).toBe('mojado');
+  });
+
+  it('el vencimiento manda sobre el pronóstico', () => {
+    const plan = planificarRecorrido([{ ...A, venceEnDias: 1 }, { ...C, pronosticoMm: 30 }, B], {
+      inicio,
+    });
+    expect(plan.orden[0]).toBe('A');
+    expect(plan.motivos.A).toBe('vence');
+  });
+});
+
+describe('planificarRecorrido con rutas reales', () => {
+  const inicio = { lat: -33.9, lng: -59.9 };
+  const A = at('A', -60.0);
+  const B = at('B', -60.2);
+  const C = at('C', -60.4);
+
+  it('usa los km por camino, no la línea recta', () => {
+    // En línea recta A→B→C; por caminos, de inicio se llega muy rápido a C y B queda lejos de A.
+    const pares = [
+      { desde: 'inicio', hasta: 'A', km: 90, minutos: 100, fuente: 'arcgis' as const },
+      { desde: 'inicio', hasta: 'B', km: 80, minutos: 90, fuente: 'arcgis' as const },
+      { desde: 'inicio', hasta: 'C', km: 10, minutos: 12, fuente: 'arcgis' as const },
+      { desde: 'C', hasta: 'A', km: 70, minutos: 80, fuente: 'arcgis' as const },
+      { desde: 'C', hasta: 'B', km: 15, minutos: 18, fuente: 'arcgis' as const },
+      { desde: 'B', hasta: 'A', km: 12, minutos: 15, fuente: 'arcgis' as const },
+      { desde: 'A', hasta: 'B', km: 12, minutos: 15, fuente: 'arcgis' as const },
+    ];
+    const plan = planificarRecorrido([A, B, C], { inicio, enlace: enlaceDesdePares(pares) });
+    expect(plan.orden).toEqual(['C', 'B', 'A']);
+    expect(plan.totalKm).toBe(37);
+    expect(plan.totalMinutos).toBe(45);
+    expect(plan.tramos.every((t) => t.fuente === 'arcgis')).toBe(true);
+  });
+
+  it('los pares que faltan se estiman y se marcan como estimados', () => {
+    const plan = planificarRecorrido([A, B], { inicio, enlace: enlaceDesdePares([]) });
+    expect(plan.tramos.every((t) => t.fuente === 'estimado')).toBe(true);
   });
 });
 
