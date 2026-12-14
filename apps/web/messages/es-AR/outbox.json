@@ -18,5 +18,6 @@
     "reemplazar": "Reemplazar",
     "descartar": "Descartar"
   },
-  "guardadaOffline": "Sin conexión: la lluvia quedó pendiente de envío y se enviará sola cuando vuelva internet."
+  "guardadaOffline": "Sin conexión: la lluvia quedó pendiente de envío y se enviará sola cuando vuelva internet.",
+  "enviadaDespues": "Listo: la lluvia pendiente ya se envió."
 }

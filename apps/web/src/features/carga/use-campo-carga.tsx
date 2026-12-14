@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { type ReactNode, useEffect, useState } from 'react';
 import { ApiError, api } from '@/lib/api';
+import { leerFicha } from '@/lib/offline/fichas';
 import { paths } from '@/lib/routes';
 
 export type CampoRol = 'responsable' | 'editor' | 'lector';
@@ -17,6 +18,26 @@ type State =
 
 const ROLES = ['responsable', 'editor', 'lector'];
 
+/**
+ * Sin conexión: arma el campo y el rol desde la ficha guardada en IndexedDB (la última que se abrió
+ * con red). Si el acceso ya venció según esa copia, no se usa: el servidor lo rechazaría igual.
+ */
+export async function campoDesdeFichaLocal(
+  campoId: string,
+  now = new Date(),
+): Promise<{ campo: CampoCarga; rol: CampoRol } | null> {
+  const copia = await leerFicha(campoId);
+  const data = copia?.data as
+    | { campo?: FullCampo; role?: string; expiresAt?: string | null }
+    | undefined;
+  if (!data?.campo || !data.role || !ROLES.includes(data.role)) return null;
+  if (data.expiresAt && new Date(data.expiresAt).getTime() <= now.getTime()) return null;
+  return {
+    campo: { ...data.campo, access: data.role },
+    rol: data.role as CampoRol,
+  };
+}
+
 /** Carga el campo y el rol del usuario (`access`). */
 export function useCampoCarga(campoId: string): State {
   const [state, setState] = useState<State>({ status: 'loading' });
@@ -28,8 +49,16 @@ export function useCampoCarga(campoId: string): State {
         const rol = ROLES.includes(campo.access) ? (campo.access as CampoRol) : null;
         setState({ status: 'ready', campo, rol });
       })
-      .catch((e) => {
-        if (alive) setState({ status: 'error', code: e instanceof ApiError ? e.code : 'unknown' });
+      .catch(async (e) => {
+        const code = e instanceof ApiError ? e.code : 'unknown';
+        if (code === 'network_error') {
+          const local = await campoDesdeFichaLocal(campoId);
+          if (local) {
+            if (alive) setState({ status: 'ready', ...local });
+            return;
+          }
+        }
+        if (alive) setState({ status: 'error', code });
       });
     return () => {
       alive = false;

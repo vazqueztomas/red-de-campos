@@ -5,8 +5,10 @@ import { useTranslations } from 'next-intl';
 import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { btnPrimary, btnSecondary, inputCls } from '@/features/campo-form/ui';
 import { OutboxLista } from '@/features/outbox/outbox-lista';
+import { useOutbox } from '@/features/outbox/use-outbox';
 import { api } from '@/lib/api';
 import { errorMessage } from '@/lib/error-message';
+import { leerFicha } from '@/lib/offline/fichas';
 import { enqueueLluvia } from '@/lib/offline/outbox';
 import { paths } from '@/lib/routes';
 import {
@@ -45,16 +47,31 @@ function LluviaFormulario({ campoId }: { campoId: string }) {
   } | null>(null);
   // El id se genera una vez por lluvia: reintentar el mismo envío no la duplica.
   const lluviaId = useRef(nuevoLluviaId());
+  const enCola = useOutbox(campoId);
+  // `useOutbox` arranca vacío: hasta que no vio el item encolado no se puede decir que se envió.
+  const [colaLeida, setColaLeida] = useState(false);
 
   useEffect(() => {
     let alive = true;
     api<{ pluviometros: Pluviometro[] }>(`/campos/${campoId}/pluviometros`)
       .then((r) => alive && setPluviometros(r.pluviometros))
-      .catch(() => {});
+      .catch(async () => {
+        // Sin conexión: los pluviómetros salen de la ficha guardada.
+        const copia = await leerFicha(campoId);
+        const lista = (copia?.data as { pluviometros?: { id: string; name: string }[] } | undefined)
+          ?.pluviometros;
+        if (alive && lista) {
+          setPluviometros(lista.map((p) => ({ id: p.id, name: p.name, campoId, location: null })));
+        }
+      });
     return () => {
       alive = false;
     };
   }, [campoId]);
+
+  useEffect(() => {
+    if (pendiente && enCola.some((i) => i.id === pendiente.lluviaId)) setColaLeida(true);
+  }, [pendiente, enCola]);
 
   async function enviar(envio: SubmitLluviaInput) {
     setBusy(true);
@@ -116,16 +133,20 @@ function LluviaFormulario({ campoId }: { campoId: string }) {
     lluviaId.current = nuevoLluviaId();
     setGuardada(null);
     setPendiente(null);
+    setColaLeida(false);
     setMm('');
     setNota('');
   }
 
   if (pendiente) {
+    // Mientras siga en la cola está pendiente; cuando se envió, ya no figura y se avisa.
+    const sigueEnCola = enCola.some((i) => i.id === pendiente.lluviaId);
     return (
       <section className="space-y-3" data-testid="lluvia-pendiente">
         <h1 className="text-xl font-semibold">{t('nueva.titulo')}</h1>
-        <p role="status">
-          {tOutbox('guardadaOffline')} {pendiente.mm} mm · {pendiente.fecha}
+        <p role="status" data-testid={sigueEnCola ? 'lluvia-en-cola' : 'lluvia-enviada'}>
+          {sigueEnCola || !colaLeida ? tOutbox('guardadaOffline') : tOutbox('enviadaDespues')}{' '}
+          {pendiente.mm} mm · {pendiente.fecha}
         </p>
         <OutboxLista campoId={campoId} />
         <div className="flex gap-3">

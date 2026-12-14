@@ -81,7 +81,7 @@ const FAQ = [
   },
   {
     q: '¿Qué pasa si no hay señal en el campo?',
-    a: 'Las fichas que abriste quedan guardadas en el celular y se ven sin conexión, con la fecha de la última actualización. Las lluvias que cargás sin señal quedan en espera y se envían solas cuando vuelve la conexión.',
+    a: 'Las fichas que abriste quedan guardadas en el celular y se ven sin conexión, con la fecha de la última actualización. Con la ficha abierta antes, podés cargar una lluvia aunque no haya señal: queda en espera y se envían solas cuando vuelve la conexión.',
   },
   {
     q: '¿Cómo invito a alguien a mi campo?',
