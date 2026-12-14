@@ -21,11 +21,13 @@ const IdParams = z.object({ id: UuidSchema });
 export const PUBLICO_ULTIMAS_LLUVIAS = 10;
 
 /**
- * Entre las series por pluviómetro se muestra la del campo (sin pluviómetro) o, si no hay, la
- * primera: nunca el nombre del pluviómetro ni más de una serie, para no filtrar de más.
+ * Una sola serie "del campo", sin nombre de pluviómetro: la de lluvias sin pluviómetro si tiene
+ * datos; si no, la primera serie con datos (el pluviómetro que más tarde se cargó no importa);
+ * si ninguna tiene, la primera.
  */
 function principal(series: AcumuladosCampana[]): AcumuladosCampana {
-  return series.find((s) => s.pluviometroId === null) ?? series[0]!;
+  const conDatos = series.filter((s) => s.total.mmTotal > 0);
+  return conDatos.find((s) => s.pluviometroId === null) ?? conDatos[0] ?? series[0]!;
 }
 
 function publica(s: AcumuladosCampana): PublicoLluviasCampana {

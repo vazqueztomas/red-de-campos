@@ -3,7 +3,7 @@
 import type { CampoDatosPublicos, PublicoLluviasCampana } from '@campos/shared/campos';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
-import { formatDate } from '@/features/accesos/dates';
+import { fmtFecha } from '@/features/clima/api';
 import { LluviaChart } from '@/features/ficha/lluvia-chart';
 import { api } from '@/lib/api';
 
@@ -68,7 +68,7 @@ function Contenido({ data }: { data: CampoDatosPublicos }) {
             <p className="font-display text-lg font-bold tabular-nums">
               {t('total', { mm: mm(actual.total.mmTotal), dias: actual.total.diasConLluvia })}
             </p>
-            <LluviaChart series={serie(actual)} campana={actual.campana} />
+            <LluviaChart series={serie(actual)} campana={actual.campana} sinNombre />
             {anterior.total.mmTotal > 0 && (
               <p className="text-sm text-tinta-2">
                 {t('anterior', { campana: anterior.campana, mm: mm(anterior.total.mmTotal) })}
@@ -83,7 +83,7 @@ function Contenido({ data }: { data: CampoDatosPublicos }) {
           <ul className="text-sm">
             {ultimas.map((l) => (
               <li key={l.fecha} className="flex justify-between border-b py-1 tabular-nums">
-                <span>{formatDate(l.fecha)}</span>
+                <span>{fmtFecha(l.fecha)}</span>
                 <span>{mm(l.mm)} mm</span>
               </li>
             ))}
