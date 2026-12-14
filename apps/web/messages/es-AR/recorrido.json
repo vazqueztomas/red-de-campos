@@ -1,0 +1,46 @@
+{
+  "title": "Planificar recorrido",
+  "intro": "Elegí los campos que tenés que visitar y te sugerimos en qué orden ir, para viajar lo menos posible.",
+  "cargando": "Cargando tus campos…",
+  "error": "No pudimos cargar tus campos.",
+  "vacio": "Todavía no tenés campos para recorrer. Cuando te den acceso a un campo, aparece acá.",
+  "paso1": "1. Elegí los campos",
+  "todos": "Elegir todos",
+  "ninguno": "Sacar todos",
+  "seleccionados": "{n, plural, =0 {Ningún campo elegido} one {# campo elegido} other {# campos elegidos}}",
+  "lluvia": "Llovió {mm} mm en los últimos {dias} días",
+  "sinLluvia": "Sin lluvia cargada en los últimos {dias} días",
+  "vence": "{days, plural, =0 {Tu acceso vence hoy} one {Tu acceso vence en # día} other {Tu acceso vence en # días}}",
+  "paso2": "2. Desde dónde salís",
+  "inicio": {
+    "libre": "No sé, elegí vos el mejor comienzo",
+    "ubicacion": "Desde donde estoy ahora",
+    "buscando": "Buscando tu ubicación…",
+    "listo": "Salís desde tu ubicación actual.",
+    "error": "No pudimos ver dónde estás. Revisá el permiso de ubicación o elegí otra opción."
+  },
+  "armar": "Armar recorrido",
+  "elegiAlMenos": "Elegí al menos un campo.",
+  "resultado": {
+    "titulo": "Tu recorrido",
+    "total": "{km} km · aprox. {tiempo} de viaje en total",
+    "aviso": "Distancias estimadas en línea recta con un margen por los caminos. No tienen en cuenta el estado de los caminos.",
+    "tramo": "{km} km · {tiempo}",
+    "primero": "Salida",
+    "subir": "Subir {nombre}",
+    "bajar": "Bajar {nombre}",
+    "reordenado": "Cambiaste el orden a mano.",
+    "volver": "Volver a la sugerencia",
+    "googleMaps": "Abrir en Google Maps",
+    "mapa": "Mapa del recorrido"
+  },
+  "motivo": {
+    "vence": "Primero: tu acceso vence en {days, plural, =0 {menos de un día} one {# día} other {# días}}.",
+    "mojado": "Al final: llovió {mm} mm hace poco, conviene dejar que el suelo se oree.",
+    "cerca": "Queda cerca del anterior."
+  },
+  "tiempo": {
+    "min": "{m} min",
+    "horas": "{h} h {m} min"
+  }
+}

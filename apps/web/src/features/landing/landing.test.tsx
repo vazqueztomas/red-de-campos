@@ -23,6 +23,12 @@ describe('Landing', () => {
     expect(screen.getByRole('heading', { name: 'Si sos responsable del campo' })).toBeTruthy();
     expect(screen.getAllByRole('img').length).toBeGreaterThan(3);
   });
+
+  it('muestra la planificación de recorridos como función disponible, no como próximamente', () => {
+    renderEs(<Landing />);
+    expect(screen.getByRole('heading', { name: /Planificá el viaje/ })).toBeTruthy();
+    expect(screen.getByRole('img', { name: /Ejemplo de recorrido de muestreo/ })).toBeTruthy();
+  });
 });
 
 describe('HomeGate', () => {

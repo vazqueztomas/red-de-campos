@@ -10,6 +10,7 @@ import {
   MockLluvia,
   MockLotes,
   MockNovedad,
+  MockRecorrido,
   MockSolicitud,
   MockSuelo,
 } from './mockups';
@@ -53,8 +54,8 @@ const PASOS_PROFESIONAL = [
     d: 'Si el responsable te mandó un link, lo tocás, creás tu cuenta y ya estás adentro. Si no, le escribís un mensaje corto desde la ficha y te avisamos cuando lo apruebe.',
   },
   {
-    t: 'Consultá todo en el lote',
-    d: 'Lluvias, lotes, suelo y novedades, también sin señal: la ficha queda guardada en tu celular.',
+    t: 'Planificá el viaje y consultá todo en el lote',
+    d: 'Armás el recorrido entre varios campos, y en el lote ves lluvias, suelo y novedades, también sin señal: la ficha queda guardada en tu celular.',
   },
 ];
 
@@ -424,6 +425,17 @@ export function Landing() {
                 'Si cargás sin señal, se envía sola al volver la conexión.',
               ]}
               visual={<MockLluvia />}
+            />
+            <Funcion
+              eyebrow="Recorridos"
+              title="Planificá el viaje: a qué campo ir primero y a cuál después"
+              text="Elegís los campos que tenés que visitar (por ejemplo, para un muestreo de suelo) y Tranquera te sugiere el orden para viajar lo menos posible."
+              bullets={[
+                'Sale desde donde estás o desde el mejor comienzo, y suma kilómetros y tiempo estimados.',
+                'Pone primero los accesos que vencen pronto y deja para el final los campos donde llovió mucho.',
+                'Cambiás el orden a mano con un toque y abrís el recorrido en Google Maps.',
+              ]}
+              visual={<MockRecorrido />}
             />
           </div>
 

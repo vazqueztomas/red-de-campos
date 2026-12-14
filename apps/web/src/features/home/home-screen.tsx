@@ -261,19 +261,28 @@ export function HomeScreen({ now }: { now?: Date }) {
 
   return (
     <main className="mx-auto max-w-2xl p-4">
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
           <h1 className="text-2xl">{t('title')}</h1>
           {user?.nombre && (
             <p className="truncate text-sm text-tinta-2">{t('saludo', { nombre: user.nombre })}</p>
           )}
         </div>
-        <Link
-          href={paths.buscar()}
-          className="inline-flex min-h-12 shrink-0 items-center rounded border-[1.5px] border-linea-fuerte bg-superficie px-4 font-semibold"
-        >
-          {t('search.cta')}
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link
+            href={paths.recorrido()}
+            data-testid="planificar-recorrido"
+            className="inline-flex min-h-12 shrink-0 items-center rounded border-[1.5px] border-linea-fuerte bg-superficie px-4 font-semibold"
+          >
+            {t('recorrido.cta')}
+          </Link>
+          <Link
+            href={paths.buscar()}
+            className="inline-flex min-h-12 shrink-0 items-center rounded border-[1.5px] border-linea-fuerte bg-superficie px-4 font-semibold"
+          >
+            {t('search.cta')}
+          </Link>
+        </div>
       </div>
       {error && (
         <div role="alert" className="mt-4 rounded border border-peligro p-3 text-sm">

@@ -44,6 +44,7 @@ export const ROUTES = {
   sueloNuevo: { pattern: '/campos/[id]/suelo/nuevo', access: 'auth', task: '8.7' },
   novedadNueva: { pattern: '/campos/[id]/novedades/nueva', access: 'auth', task: '8.7' },
   notificaciones: { pattern: '/notificaciones', access: 'auth', task: '8.9' },
+  recorrido: { pattern: '/recorrido', access: 'auth', task: 'recorrido' },
   adminReportes: { pattern: '/admin/reportes', access: 'admin', task: '8.9' },
   offline: { pattern: '/~offline', access: 'public', task: '9.1' },
   // Modo demo: la API devuelve 404 a quien no esté habilitado (DEMO_MODE + DEMO_ALLOWED_EMAILS).
@@ -78,6 +79,7 @@ export const paths = {
   cultivoNuevo: (id: string, loteId: string) => `/campos/${id}/lotes/${loteId}/cultivos/nuevo`,
   sueloNuevo: (id: string) => `/campos/${id}/suelo/nuevo`,
   novedadNueva: (id: string) => `/campos/${id}/novedades/nueva`,
+  recorrido: () => '/recorrido',
   demo: () => '/demo',
   superadmin: () => '/admin',
   superadminUsuarios: () => '/admin/usuarios',
