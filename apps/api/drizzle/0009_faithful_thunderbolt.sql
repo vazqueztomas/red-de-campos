@@ -1,0 +1,2 @@
+ALTER TABLE "campos" ADD COLUMN "datos_publicos" text DEFAULT 'nada' NOT NULL;--> statement-breakpoint
+ALTER TABLE "campos" ADD CONSTRAINT "campos_datos_publicos_check" CHECK ("campos"."datos_publicos" IN ('nada', 'lluvias', 'basicos'));

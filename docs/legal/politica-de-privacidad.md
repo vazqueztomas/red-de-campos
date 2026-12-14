@@ -53,7 +53,7 @@ No pedimos datos sensibles en el sentido de la Ley 25.326 (origen racial, opinio
 
 - Cuando creás un campo, marcás su punto exacto en el mapa. Esa **ubicación exacta es privada**.
 - Para que el campo pueda aparecer en búsquedas sin revelar dónde está, generamos una **ubicación aproximada (~5 km)**: el punto real se desplaza al azar una distancia de entre 1 y 3 km y **queda fijo** desde la creación. Se fija a propósito: si cambiara en cada consulta, se podría promediar el resultado para descubrir el punto real. Las distancias de la búsqueda se muestran redondeadas a 5 km y el mapa muestra círculos aproximados.
-- La ubicación exacta, las indicaciones de cómo llegar y los contactos **solo los ve quien tiene un acceso vigente** otorgado por el responsable, porque un campo es un lugar de trabajo y de bienes (maquinaria, insumos, cosecha) y no queremos facilitar visitas o robos por parte de desconocidos. Quien no tiene permiso ve únicamente la ficha pública.
+- La ubicación exacta, las indicaciones de cómo llegar y los contactos **solo los ve quien tiene un acceso vigente** otorgado por el responsable, porque un campo es un lugar de trabajo y de bienes (maquinaria, insumos, cosecha) y no queremos facilitar visitas o robos por parte de desconocidos. Quien no tiene permiso ve únicamente la ficha pública. **Excepción que decide el responsable:** puede elegir que cualquier usuario registrado vea, sin necesitar invitación ni acceso, las **lluvias** del campo (acumulados de la campaña y las últimas lluvias cargadas, sin notas) o las lluvias y los **cultivos de la campaña** (solo sus nombres). Por defecto no se comparte nada de esto, y el responsable puede cambiarlo o quitarlo cuando quiera. Aun así, nunca se muestran la ubicación exacta, los lotes, los análisis de suelo ni las novedades.
 - Tenemos controles para verificar que los servicios abiertos no devuelvan la ubicación exacta.
 - La superficie se muestra en rangos (<100, 100–500, 500–1000, 1000–5000 y >5000 ha) para quien no tiene acceso.
 - Podés marcar el campo como **oculto en la búsqueda**.
@@ -62,7 +62,7 @@ No pedimos datos sensibles en el sentido de la Ley 25.326 (origen racial, opinio
 
 | Quién | Qué ve |
 |---|---|
-| Cualquier usuario registrado | Ficha pública (nombre, localidad, provincia y partido, ubicación aproximada, superficie en rango, y tu nombre solo si lo permitís). Si el campo no está oculto. |
+| Cualquier usuario registrado | Ficha pública (nombre, localidad, provincia y partido, ubicación aproximada, superficie en rango, y tu nombre solo si lo permitís), y además las lluvias o los cultivos de la campaña solo si el responsable eligió compartirlos. Si el campo no está oculto. |
 | Lector con acceso vigente | Ficha completa: ubicación exacta, lotes, lluvias, análisis de suelo y PDF, novedades y contacto. Puede crear novedades. |
 | Editor con acceso vigente | Lo mismo que el lector, y además carga y edita lluvias, lotes, análisis y novedades. |
 | Responsable | Todo lo anterior, más la gestión del campo y los accesos. Ve quién pidió acceso, con su nombre, actividad, empresa y mensaje. |

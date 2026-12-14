@@ -63,6 +63,40 @@ describe('ficha pública', () => {
     expect(screen.getByRole('button', { name: 'Solicitar acceso' })).toBeTruthy();
   });
 
+  it('muestra lluvias y cultivos solo si el responsable los comparte', async () => {
+    const mes = (periodo: string, mmTotal: number) => ({ periodo, mmTotal, diasConLluvia: 1 });
+    const serie = (campana: string, mm: number) => ({
+      campana,
+      total: { mmTotal: mm, diasConLluvia: 3 },
+      meses: [mes('2026-07', mm)],
+    });
+    apiMock.mockImplementation(async (path: string) =>
+      path.endsWith('/publico')
+        ? {
+            nivel: 'basicos',
+            lluvias: {
+              actual: serie('2026/27', 55.5),
+              anterior: serie('2025/26', 700),
+              ultimas: [{ fecha: '2026-12-05', mm: 35.5 }],
+            },
+            cultivos: ['maíz', 'soja'],
+          }
+        : { ...PUB, access: 'none', datosPublicos: 'basicos' },
+    );
+    renderIntl(<FichaPublicaPage id="c1" />);
+    const bloque = await screen.findByTestId('datos-publicos');
+    expect(await within(bloque).findByText('55,5 mm en 3 días con lluvia')).toBeTruthy();
+    expect(within(bloque).getByText('soja')).toBeTruthy();
+    expect(within(bloque).getByText('35,5 mm')).toBeTruthy();
+    cleanup();
+    apiMock.mockReset();
+    apiMock.mockResolvedValueOnce({ ...PUB, access: 'none', datosPublicos: 'nada' });
+    renderIntl(<FichaPublicaPage id="c1" />);
+    await screen.findByRole('heading', { name: 'La Unión' });
+    expect(screen.queryByTestId('datos-publicos')).toBeNull();
+    expect(apiMock).toHaveBeenCalledTimes(1);
+  });
+
   it('"Ver contacto" solo si el responsable lo comparte con cualquier cuenta', async () => {
     apiMock.mockResolvedValueOnce({ ...PUB, access: 'none', contactoDisponible: true });
     renderIntl(<FichaPublicaPage id="c1" />);

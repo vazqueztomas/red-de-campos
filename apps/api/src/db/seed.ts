@@ -277,6 +277,7 @@ export async function runSeed(db: Db, opts: { now?: Date } = {}): Promise<SeedRe
       contacto: { nombre: u.responsable.nombre, telefono: '+54 9 11 5555-0000' },
       // El primero comparte el contacto con cualquier cuenta (para probar los botones).
       contactoVisibilidad: idx === 0 ? 'cuentas' : 'miembros',
+      datosPublicos: idx === 0 ? 'basicos' : idx === 1 ? 'lluvias' : 'nada',
       showResponsableName: idx % 2 === 0,
       hidden: false,
       modoLotes: cfg.modoLotes,

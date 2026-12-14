@@ -9,6 +9,35 @@ import { z } from 'zod';
 export const ContactoVisibilidad = z.enum(['nadie', 'miembros', 'cuentas']);
 export type ContactoVisibilidad = z.infer<typeof ContactoVisibilidad>;
 
+/**
+ * Qué muestra el campo a quien todavía no tiene acceso (sin invitación ni solicitud). Lo elige el
+ * responsable; por defecto no se muestra nada.
+ * - `nada` (default): solo la ficha pública de siempre.
+ * - `lluvias`: además, las lluvias (acumulados de la campaña y las últimas cargadas).
+ * - `basicos`: lluvias y los cultivos de la campaña actual (solo nombres, sin lotes ni análisis).
+ */
+export const DatosPublicos = z.enum(['nada', 'lluvias', 'basicos']);
+export type DatosPublicos = z.infer<typeof DatosPublicos>;
+
+/** Serie de lluvias de una campaña (12 meses) sin identificar el pluviómetro. */
+export interface PublicoLluviasCampana {
+  campana: string;
+  total: { mmTotal: number; diasConLluvia: number };
+  meses: { periodo: string; mmTotal: number; diasConLluvia: number }[];
+}
+
+/** Respuesta de `GET /campos/:id/publico` (solo si el responsable eligió compartir algo). */
+export interface CampoDatosPublicos {
+  nivel: Exclude<DatosPublicos, 'nada'>;
+  lluvias: {
+    actual: PublicoLluviasCampana;
+    anterior: PublicoLluviasCampana;
+    ultimas: { fecha: string; mm: number }[];
+  };
+  /** Solo con `basicos`: cultivos de la campaña actual, sin repetir. */
+  cultivos?: string[];
+}
+
 /** Respuesta de `GET /campos/:id/contacto`. */
 export interface CampoContacto {
   nombre: string | null;
@@ -34,6 +63,7 @@ export const CreateCampoInput = z.object({
     })
     .optional(),
   contactoVisibilidad: ContactoVisibilidad.default('miembros'),
+  datosPublicos: DatosPublicos.default('nada'),
   showResponsableName: z.boolean().default(false),
   hidden: z.boolean().default(false),
   modoLotes: z.boolean().default(false),
@@ -82,6 +112,8 @@ export interface PublicCampo {
    * hay teléfono. El número no viene acá: se pide con `GET /campos/:id/contacto`.
    */
   contactoDisponible?: boolean;
+  /** Solo en `GET /campos/:id`: qué datos más puede pedir con `GET /campos/:id/publico`. */
+  datosPublicos?: DatosPublicos;
 }
 
 /** Ficha completa: solo con acceso vigente. */
@@ -101,6 +133,7 @@ export interface FullCampo {
   contactoNombre: string | null;
   contactoTelefono: string | null;
   contactoVisibilidad: ContactoVisibilidad;
+  datosPublicos: DatosPublicos;
   showResponsableName: boolean;
   hidden: boolean;
   modoLotes: boolean;
@@ -138,6 +171,7 @@ export const UpdateCampoInput = z
       })
       .optional(),
     contactoVisibilidad: ContactoVisibilidad,
+    datosPublicos: DatosPublicos,
     showResponsableName: z.boolean(),
     hidden: z.boolean(),
     modoLotes: z.boolean(),
