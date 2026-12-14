@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { type EstadoInicio, primerosPasos, proximaAccion } from './guia';
+import { mmDelMes } from './resumen';
 import type { CampoResumen, MiCampo } from './types';
 
 const NOW = new Date('2026-12-13T12:00:00Z');
@@ -32,6 +33,9 @@ const estado = (
 describe('proximaAccion', () => {
   it('sin campos: crear el campo', () => {
     expect(proximaAccion(estado([], {})).kind).toBe('crearCampo');
+  });
+  it('profesional sin campos: buscar un campo', () => {
+    expect(proximaAccion({ ...estado([], {}), profesional: true }).kind).toBe('buscarCampo');
   });
   it('lo sin enviar va antes que todo', () => {
     const a = proximaAccion(estado([campo('1')], { '1': res({ solicitudesPendientes: 2 }) }, 2));
@@ -94,5 +98,22 @@ describe('primerosPasos', () => {
     expect(
       primerosPasos({ items: [campo('1')], resumenes: { '1': res({ invito: null }) } }),
     ).toBeNull();
+  });
+});
+
+describe('mmDelMes', () => {
+  it('suma las cargas de pluviómetros y de la serie sin pluviómetro, sin mezclarlas', () => {
+    expect(
+      mmDelMes(
+        [
+          { fecha: '2026-12-01', mm: 30, pluviometroId: 'qa' },
+          { fecha: '2026-12-13', mm: 12.5, pluviometroId: 'qa' },
+          { fecha: '2026-12-05', mm: 8, pluviometroId: null },
+          { fecha: '2026-11-30', mm: 50, pluviometroId: 'qa' },
+        ],
+        '2026-12',
+      ),
+    ).toBe(42.5);
+    expect(mmDelMes([], '2026-12')).toBe(0);
   });
 });

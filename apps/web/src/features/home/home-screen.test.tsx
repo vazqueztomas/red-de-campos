@@ -16,9 +16,10 @@ vi.mock('@/lib/api', () => ({
   },
 }));
 vi.mock('@/features/auth/auth-provider', () => ({
-  useAuth: () => ({ status: 'authenticated', user: { nombre: 'Tomás' } }),
+  useAuth: () => ({ status: 'authenticated', user: { nombre: 'Tomás', actividad } }),
 }));
 vi.mock('@/features/outbox/use-outbox', () => ({ useOutbox: () => outboxItems }));
+let actividad = 'productor';
 let outboxItems: { campoId: string }[] = [];
 
 const NOW = new Date('2026-12-13T12:00:00Z');
@@ -42,8 +43,13 @@ function router(items: unknown[], over: Record<string, unknown> = {}): Handler {
         return value;
       }
     }
-    if (path.endsWith('/lluvias')) return { lluvias: [{ fecha: '2026-12-12', mm: 12.5 }] };
-    if (path.endsWith('/acumulados')) return { meses: [{ periodo: '2026-12', mmTotal: 40 }] };
+    if (path.endsWith('/lluvias'))
+      return {
+        lluvias: [
+          { fecha: '2026-12-12', mm: 12.5, pluviometroId: 'p1' },
+          { fecha: '2026-12-01', mm: 27.5, pluviometroId: 'p1' },
+        ],
+      };
     if (path.endsWith('/clima/resumen')) return { diasDesdeLluviaFuerte: 3 };
     if (path.endsWith('/analisis-suelo')) return { analisis: [{ fecha: '2026-06-01' }] };
     if (path.endsWith('/access-requests')) return { items: [] };
@@ -66,6 +72,7 @@ beforeEach(() => {
   handler = () => ({});
   failAll = false;
   outboxItems = [];
+  actividad = 'productor';
   localStorage.clear();
 });
 afterEach(cleanup);
@@ -102,19 +109,48 @@ describe('HomeScreen', () => {
     await setup();
     const datos = screen.getByTestId('campo-datos').textContent ?? '';
     expect(datos).toContain('12,5 mm');
-    expect(datos).toContain('40 mm');
+    // Las lluvias están en un pluviómetro (no en la serie "sin pluviómetro"): igual se suman.
+    expect(datos).toContain('Este mes40 mm');
     expect(datos).toContain('hace 3 días');
     expect(datos).toContain('del ');
     expect(screen.getByText('Hola, Tomás')).toBeTruthy();
   });
 
+  it('con varios pluviómetros toma el que más acumuló y lo aclara', async () => {
+    handler = router([item('1', 'La Esperanza', 'responsable', null)], {
+      '/lluvias': {
+        lluvias: [
+          { fecha: '2026-12-13', mm: 12.5, pluviometroId: 'a' },
+          { fecha: '2026-12-01', mm: 30, pluviometroId: 'a' },
+          { fecha: '2026-12-05', mm: 10, pluviometroId: 'b' },
+          { fecha: '2026-11-20', mm: 99, pluviometroId: 'b' },
+        ],
+      },
+    });
+    await setup();
+    const datos = screen.getByTestId('campo-datos').textContent ?? '';
+    expect(datos).toContain('pluviómetro con más lluvia)42,5 mm');
+  });
+
   it('usuario nuevo: propone cargar el campo y muestra los primeros pasos', async () => {
     handler = router([]);
     await setup();
-    expect(screen.getByText('Todavía no cargaste ningún campo.')).toBeTruthy();
     expect(screen.getByTestId('proxima-accion').dataset.kind).toBe('crearCampo');
-    expect(screen.getByTestId('crear-primer-campo')).toBeTruthy();
+    // Sin campos no se repite la invitación a cargar uno: ni botón extra ni sección vacía.
+    expect(screen.queryByTestId('crear-primer-campo')).toBeNull();
+    expect(screen.queryByTestId('mis-campos')).toBeNull();
+    expect(screen.getAllByText('Cargar mi campo')).toHaveLength(1);
     expect(screen.getByTestId('primeros-pasos').textContent).toContain('0 de 4 listos');
+  });
+
+  it('profesional sin campos: propone buscar un campo y no cargar el suyo', async () => {
+    actividad = 'agronomo';
+    handler = router([]);
+    await setup();
+    const a = screen.getByTestId('proxima-accion');
+    expect(a.dataset.kind).toBe('buscarCampo');
+    expect(a.textContent).not.toContain('Cargar mi campo');
+    expect(screen.queryByTestId('primeros-pasos')).toBeNull();
   });
 
   it('prioriza responder solicitudes de acceso', async () => {

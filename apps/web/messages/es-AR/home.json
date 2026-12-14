@@ -92,6 +92,8 @@
   },
   "pasos": {
     "titulo": "Primeros pasos",
+    "hecho": "Hecho",
+    "pendiente": "Pendiente",
     "progreso": "{hechos} de {total} listos",
     "campo": "Cargar tu campo",
     "lluvia": "Anotar una lluvia",
@@ -105,6 +107,7 @@
     "ultimaLluviaValor": "{mm} mm · {fecha}",
     "sinLluvias": "Sin lluvias en 4 meses",
     "mes": "Este mes",
+    "mesVarios": "Este mes (pluviómetro con más lluvia)",
     "mesValor": "{mm} mm",
     "lluviaFuerte": "Última lluvia fuerte",
     "lluviaFuerteValor": "{days, plural, =0 {hoy} one {hace # día} other {hace # días}}",

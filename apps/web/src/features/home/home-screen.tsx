@@ -14,6 +14,8 @@ import { type Accion, primerosPasos, proximaAccion, puedeCargar } from './guia';
 import { cargarResumenCampo, MAX_RESUMENES } from './resumen';
 import { type CampoResumen, daysUntil, type HomeData, type MiCampo } from './types';
 
+const PROFESIONALES = new Set(['muestreador', 'agronomo', 'contratista']);
+
 const fmtMm = (mm: number) =>
   new Intl.NumberFormat('es-AR', { maximumFractionDigits: 1 }).format(mm);
 
@@ -81,7 +83,10 @@ function CampoCard({
             />
           )}
           {r.mesMm !== null && (
-            <Dato label={t('tarjeta.mes')} value={t('tarjeta.mesValor', { mm: fmtMm(r.mesMm) })} />
+            <Dato
+              label={r.variosPluviometros ? t('tarjeta.mesVarios') : t('tarjeta.mes')}
+              value={t('tarjeta.mesValor', { mm: fmtMm(r.mesMm) })}
+            />
           )}
           {r.diasDesdeLluviaFuerte !== null && (
             <Dato
@@ -251,8 +256,9 @@ export function HomeScreen({ now }: { now?: Date }) {
       sinEnviar: { n: outbox.length, campoId: outbox[0]?.campoId ?? null },
       hoy: hoyAr(clock),
       now: clock,
+      profesional: PROFESIONALES.has(String(user?.actividad ?? '')),
     }),
-    [items, resumenes, outbox, clock],
+    [items, resumenes, outbox, clock, user?.actividad],
   );
   const accion = items ? proximaAccion(estado) : null;
   const pasos = items ? primerosPasos(estado) : null;
@@ -350,7 +356,28 @@ export function HomeScreen({ now }: { now?: Date }) {
                   data-hecho={p.hecho}
                   className="flex min-h-11 items-center gap-3"
                 >
-                  <span aria-hidden="true">{p.hecho ? '✅' : '⬜'}</span>
+                  <span
+                    aria-hidden="true"
+                    className={`flex size-6 shrink-0 items-center justify-center rounded-full border-2 ${p.hecho ? 'border-cultivo bg-cultivo text-white' : 'border-linea-fuerte'}`}
+                  >
+                    {p.hecho && (
+                      <svg
+                        aria-hidden="true"
+                        viewBox="0 0 16 16"
+                        className="size-4"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <path d="M3 8.5l3.2 3.2L13 4.8" />
+                      </svg>
+                    )}
+                  </span>
+                  <span className="sr-only">
+                    {p.hecho ? t('pasos.hecho') : t('pasos.pendiente')}:{' '}
+                  </span>
                   <span className={p.hecho ? 'text-tinta-2 line-through' : 'font-semibold'}>
                     {t(`pasos.${p.id}`)}
                   </span>
@@ -360,16 +387,7 @@ export function HomeScreen({ now }: { now?: Date }) {
           </ul>
         </section>
       )}
-      {items && items.length === 0 && (
-        <Link
-          href="/campos/nuevo"
-          data-testid="crear-primer-campo"
-          className="mt-6 flex min-h-16 items-center justify-center rounded bg-cultivo px-4 text-lg font-bold text-white"
-        >
-          {t('misCampos.createPrimary')}
-        </Link>
-      )}
-      {items && (
+      {items && items.length > 0 && (
         <>
           <Section
             testId="mis-campos"

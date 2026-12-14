@@ -26,6 +26,8 @@ export interface EstadoInicio {
   sinEnviar: { n: number; campoId: string | null };
   hoy: string;
   now: Date;
+  /** Muestreador, agrónomo o contratista: viene a consultar campos, no a cargar el suyo. */
+  profesional?: boolean;
 }
 
 export const puedeCargar = (c: MiCampo) => c.role === 'responsable' || c.role === 'editor';
@@ -50,7 +52,11 @@ export function proximaAccion(e: EstadoInicio): Accion {
     const n = e.resumenes[c.id]?.solicitudesPendientes ?? 0;
     if (n > 0) return { kind: 'solicitudes', n, campo: c.name, href: paths.campoAccesos(c.id) };
   }
-  if (e.items.length === 0) return { kind: 'crearCampo', href: '/campos/nuevo' };
+  if (e.items.length === 0) {
+    return e.profesional
+      ? { kind: 'buscarCampo', href: paths.buscar() }
+      : { kind: 'crearCampo', href: '/campos/nuevo' };
+  }
 
   const porVencer = e.items
     .map((c) => ({ c, days: daysUntil(c.expiresAt, e.now) }))
@@ -110,10 +116,12 @@ export interface Paso {
  * Primeros pasos para quien carga su propio campo. `null` si no corresponde (solo tiene acceso a
  * campos ajenos), si ya está todo hecho o si falta un dato por consultar (no se afirma lo que no se sabe).
  */
-export function primerosPasos(e: Pick<EstadoInicio, 'items' | 'resumenes'>): Paso[] | null {
+export function primerosPasos(
+  e: Pick<EstadoInicio, 'items' | 'resumenes' | 'profesional'>,
+): Paso[] | null {
   const propios = e.items.filter((c) => c.role === 'responsable');
   if (propios.length === 0) {
-    return e.items.length === 0
+    return e.items.length === 0 && !e.profesional
       ? [
           { id: 'campo', hecho: false, href: '/campos/nuevo' },
           { id: 'lluvia', hecho: false, href: '/campos/nuevo' },
