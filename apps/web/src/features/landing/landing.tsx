@@ -469,6 +469,10 @@ export function Landing() {
               visual={<MockAviso />}
             />
             <Tarjeta
+              title="Un inicio que te dice qué hacer"
+              text="Al entrar ves lo próximo para hacer: cargar la lluvia, responder a quien pidió acceso o sumar un análisis de suelo. Cada campo muestra su última lluvia, lo acumulado del mes y cuándo cayó la última lluvia fuerte, y si recién empezás hay una lista de primeros pasos."
+            />
+            <Tarjeta
               title="Hecho para señal débil"
               text="Las fichas que abriste se ven sin conexión, con la hora de la última actualización. Pantallas livianas, letra grande y alto contraste para leer a pleno sol."
             />

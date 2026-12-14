@@ -1,9 +1,11 @@
 import { getDb } from './db';
+import { clearCachedHome } from './home-cache';
 import { clearCachedMe } from './me-cache';
 import { setAuthBlocked } from './outbox';
 
 export type { OutboxItem, OutboxStatus } from './db';
 export { getDb } from './db';
+export * from './home-cache';
 export * from './me-cache';
 export * from './outbox';
 
@@ -13,6 +15,7 @@ export * from './outbox';
  */
 export async function clearOfflineData(): Promise<void> {
   clearCachedMe();
+  clearCachedHome();
   const db = getDb();
   await db.transaction('rw', db.tables, async () => {
     await Promise.all(db.tables.map((t) => t.clear()));

@@ -6,14 +6,20 @@ import { LOCALE, messages } from '@/i18n/messages';
 import { HomeScreen } from './home-screen';
 import { daysUntil } from './types';
 
-const apiMock = vi.fn();
-let failNext = false;
+type Handler = (path: string, opts?: { query?: Record<string, unknown> }) => unknown;
+let handler: Handler = () => ({});
+let failAll = false;
 vi.mock('@/lib/api', () => ({
-  api: async (...a: unknown[]) => {
-    if (failNext) throw new Error('x');
-    return apiMock(...a);
+  api: async (path: string, opts?: { query?: Record<string, unknown> }) => {
+    if (failAll) throw new Error('x');
+    return handler(path, opts);
   },
 }));
+vi.mock('@/features/auth/auth-provider', () => ({
+  useAuth: () => ({ status: 'authenticated', user: { nombre: 'Tomás' } }),
+}));
+vi.mock('@/features/outbox/use-outbox', () => ({ useOutbox: () => outboxItems }));
+let outboxItems: { campoId: string }[] = [];
 
 const NOW = new Date('2026-12-13T12:00:00Z');
 const item = (id: string, name: string, role: string, expiresAt: string | null) => ({
@@ -25,6 +31,28 @@ const item = (id: string, name: string, role: string, expiresAt: string | null) 
   expiresAt,
 });
 
+/** Responde cada endpoint; `over` pisa respuestas puntuales por sufijo de ruta. */
+function router(items: unknown[], over: Record<string, unknown> = {}): Handler {
+  return (path) => {
+    if (path === '/me/campos') return { items };
+    if (path === '/notifications') return { items: [], unreadCount: over.unread ?? 0 };
+    for (const [suffix, value] of Object.entries(over)) {
+      if (path.endsWith(suffix)) {
+        if (value instanceof Error) throw value;
+        return value;
+      }
+    }
+    if (path.endsWith('/lluvias')) return { lluvias: [{ fecha: '2026-12-12', mm: 12.5 }] };
+    if (path.endsWith('/acumulados')) return { meses: [{ periodo: '2026-12', mmTotal: 40 }] };
+    if (path.endsWith('/clima/resumen')) return { diasDesdeLluviaFuerte: 3 };
+    if (path.endsWith('/analisis-suelo')) return { analisis: [{ fecha: '2026-06-01' }] };
+    if (path.endsWith('/access-requests')) return { items: [] };
+    if (path.endsWith('/members')) return { members: [{}, {}] };
+    if (path.endsWith('/invite-links')) return { links: [] };
+    return {};
+  };
+}
+
 async function setup() {
   render(
     <NextIntlClientProvider locale={LOCALE} messages={messages}>
@@ -35,8 +63,10 @@ async function setup() {
 }
 
 beforeEach(() => {
-  apiMock.mockReset();
-  failNext = false;
+  handler = () => ({});
+  failAll = false;
+  outboxItems = [];
+  localStorage.clear();
 });
 afterEach(cleanup);
 
@@ -50,33 +80,88 @@ describe('daysUntil', () => {
 
 describe('HomeScreen', () => {
   it('separa mis campos de los campos con acceso y muestra el badge de vencimiento', async () => {
-    apiMock.mockResolvedValue({
-      items: [
-        item('1', 'La Esperanza', 'responsable', null),
-        item('2', 'El Ombú', 'lector', '2026-12-18T12:00:00Z'),
-      ],
-    });
+    handler = router([
+      item('1', 'La Esperanza', 'responsable', null),
+      item('2', 'El Ombú', 'lector', '2026-12-18T12:00:00Z'),
+    ]);
     await setup();
-    expect(apiMock).toHaveBeenCalledWith('/me/campos');
     const mis = screen.getByTestId('mis-campos');
     const acc = screen.getByTestId('campos-con-acceso');
     expect(mis.textContent).toContain('La Esperanza');
     expect(mis.textContent).not.toContain('El Ombú');
     expect(acc.textContent).toContain('El Ombú');
     expect(acc.textContent).toContain('Lector');
-    expect(screen.getAllByTestId('expiry-badge')).toHaveLength(1);
     expect(screen.getByTestId('expiry-badge').textContent).toBe('vence en 5 días');
+    // El lector no ve el atajo de cargar lluvia; el responsable sí.
+    expect(mis.textContent).toContain('Cargar lluvia');
+    expect(acc.textContent).not.toContain('Cargar lluvia');
   });
 
-  it('muestra estados vacíos', async () => {
-    apiMock.mockResolvedValue({ items: [] });
+  it('muestra en la tarjeta la última lluvia, el mes y el análisis de suelo', async () => {
+    handler = router([item('1', 'La Esperanza', 'responsable', null)]);
+    await setup();
+    const datos = screen.getByTestId('campo-datos').textContent ?? '';
+    expect(datos).toContain('12,5 mm');
+    expect(datos).toContain('40 mm');
+    expect(datos).toContain('hace 3 días');
+    expect(datos).toContain('del ');
+    expect(screen.getByText('Hola, Tomás')).toBeTruthy();
+  });
+
+  it('usuario nuevo: propone cargar el campo y muestra los primeros pasos', async () => {
+    handler = router([]);
     await setup();
     expect(screen.getByText('Todavía no cargaste ningún campo.')).toBeTruthy();
+    expect(screen.getByTestId('proxima-accion').dataset.kind).toBe('crearCampo');
+    expect(screen.getByTestId('crear-primer-campo')).toBeTruthy();
+    expect(screen.getByTestId('primeros-pasos').textContent).toContain('0 de 4 listos');
   });
 
-  it('muestra error', async () => {
-    // Rechazo creado dentro del código bajo prueba (no por el spy), para no dejarlo "sin manejar".
-    failNext = true;
+  it('prioriza responder solicitudes de acceso', async () => {
+    handler = router([item('1', 'La Esperanza', 'responsable', null)], {
+      '/access-requests': { items: [{}, {}] },
+    });
+    await setup();
+    const a = screen.getByTestId('proxima-accion');
+    expect(a.dataset.kind).toBe('solicitudes');
+    expect(a.textContent).toContain('2 personas pidieron acceso a La Esperanza');
+  });
+
+  it('avisa de lluvias sin enviar y de avisos sin leer', async () => {
+    outboxItems = [{ campoId: '1' }];
+    handler = router([item('1', 'La Esperanza', 'responsable', null)], { unread: 3 });
+    await setup();
+    expect(screen.getByTestId('proxima-accion').dataset.kind).toBe('sincronizar');
+    const avisos = screen.getByTestId('avisos').textContent ?? '';
+    expect(avisos).toContain('3 avisos sin leer');
+    expect(avisos).toContain('1 lluvia sin enviar');
+  });
+
+  it('sin datos de un endpoint no inventa nada: omite ese dato', async () => {
+    handler = router([item('1', 'La Esperanza', 'responsable', null)], {
+      '/clima/resumen': new Error('sin señal'),
+      '/analisis-suelo': new Error('sin señal'),
+    });
+    await setup();
+    const datos = screen.getByTestId('campo-datos').textContent ?? '';
+    expect(datos).not.toContain('Última lluvia fuerte');
+    expect(datos).not.toContain('Análisis de suelo');
+    expect(screen.queryByTestId('primeros-pasos')).toBeNull();
+  });
+
+  it('sin conexión muestra la última copia guardada', async () => {
+    handler = router([item('1', 'La Esperanza', 'responsable', null)]);
+    await setup();
+    cleanup();
+    failAll = true;
+    await setup();
+    expect(screen.getByTestId('aviso-offline')).toBeTruthy();
+    expect(screen.getByTestId('mis-campos').textContent).toContain('La Esperanza');
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('muestra error si no hay red ni copia guardada', async () => {
+    failAll = true;
     await setup();
     expect(screen.getByRole('alert').textContent).toContain('No pudimos cargar');
   });
