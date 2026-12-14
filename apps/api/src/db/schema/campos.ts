@@ -52,6 +52,11 @@ export const campos = pgTable(
      * con `GET /campos/:id/contacto`; nunca en la búsqueda ni en la ficha pública).
      */
     contactoVisibilidad: text('contacto_visibilidad').notNull().default('miembros'),
+    /**
+     * Qué ve quien aún no tiene acceso: 'nada' (default), 'lluvias' o 'basicos' (lluvias y
+     * cultivos de la campaña). Lo pide `GET /campos/:id/publico`.
+     */
+    datosPublicos: text('datos_publicos').notNull().default('nada'),
     showResponsableName: boolean('show_responsable_name').notNull().default(false),
     hidden: boolean('hidden').notNull().default(false),
     /** Oculto por el super admin: el responsable no puede volver a mostrarlo. */
@@ -74,6 +79,7 @@ export const campos = pgTable(
       'campos_contacto_visibilidad_check',
       sql`${t.contactoVisibilidad} IN ('nadie', 'miembros', 'cuentas')`,
     ),
+    check('campos_datos_publicos_check', sql`${t.datosPublicos} IN ('nada', 'lluvias', 'basicos')`),
     // búsqueda sin tildes: "La Union" encuentra "La Unión"
     index('campos_name_trgm').using('gin', sql`immutable_unaccent(${t.name}) gin_trgm_ops`),
     index('campos_localidad_trgm').using(

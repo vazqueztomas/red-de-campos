@@ -70,7 +70,7 @@ const FAQ = [
   },
   {
     q: '¿Quién ve la ubicación de mi campo?',
-    a: 'En la búsqueda y en la ficha pública solo se ve una zona aproximada (el punto se corre entre 1 y 3 km, siempre igual) y la superficie en rangos. La ubicación exacta (marcada con un pin en el mapa de la ficha, junto a los lotes), el cómo llegar (con un botón para abrirlo en el mapa del celular) y los contactos los ve solo quien tiene acceso. Además podés ocultar el campo de la búsqueda.',
+    a: 'En la búsqueda y en la ficha pública solo se ve una zona aproximada (el punto se corre entre 1 y 3 km, siempre igual) y la superficie en rangos. La ubicación exacta (marcada con un pin en el mapa de la ficha, junto a los lotes), el cómo llegar (con un botón para abrirlo en el mapa del celular) y los contactos los ve solo quien tiene acceso. Además podés ocultar el campo de la búsqueda. Y si querés, elegís mostrar las lluvias (o las lluvias y los cultivos de la campaña) a cualquier persona con cuenta, sin invitación: nunca la ubicación exacta, los lotes ni los análisis.',
   },
   {
     q: '¿Cómo me contacto con el responsable de un campo?',
@@ -335,7 +335,10 @@ export function Landing() {
         <section aria-label="Lo esencial" className="border-y border-tinta/10 bg-tinta text-fondo">
           <ul className="mx-auto grid max-w-6xl gap-6 px-4 py-8 sm:grid-cols-3 sm:px-6">
             {[
-              ['Vos aprobás cada acceso', 'Nadie ve los datos del campo sin tu permiso.'],
+              [
+                'Vos aprobás cada acceso',
+                'Por defecto nadie ve los datos del campo. Vos elegís si mostrar las lluvias.',
+              ],
               ['La ubicación exacta es privada', 'En público solo se muestra una zona aproximada.'],
               ['Funciona sin señal', 'Las fichas se guardan y las lluvias esperan a la conexión.'],
             ].map(([t, d]) => (
@@ -418,6 +421,7 @@ export function Landing() {
               bullets={[
                 'Varios pluviómetros por campo, cada uno con sus totales.',
                 'Historial de lluvias en la ficha del campo.',
+                'Si querés, mostrás las lluvias a cualquiera con cuenta, sin invitación. Vos elegís qué se ve y lo cambiás cuando quieras.',
                 'Si cargás sin señal, se envía sola al volver la conexión.',
               ]}
               visual={<MockLluvia />}

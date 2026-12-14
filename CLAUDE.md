@@ -83,6 +83,7 @@ En el entorno de la Ola 0 el daemon de Docker no corría (`docker info` falla), 
 - Lecturas de `geography`: `geoJson(col)` en el select (el driver devuelve EWKB); escritura con el `customType` (GeoJSON) o `makePoint(lng, lat)`.
 - Métricas: `app.track(userId, campoId, type)` (no bloqueante, no hace falta `await`). Notificaciones: `notify(tx, userId, type, payload, dedupeKey?)`.
 - Campos: usar `selectCampos(db)` / `getCampoRow(db, id)` (`modules/campos/queries.ts`) y los serializers `toPublicCampo` / `toFullCampo`. Nunca devolver una fila de `campos` cruda.
+- Datos públicos configurables: `campos.datos_publicos` (`nada` default | `lluvias` | `basicos`) lo elige el responsable; `GET /v1/campos/:id/publico` (`modules/campos-publicos`) devuelve solo lluvias (+ nombres de cultivos en `basicos`) a quien no tiene acceso, 403 `datos_no_publicos` con `nada`. Lista blanca: nunca ubicación exacta, lotes, análisis, novedades ni nombres de pluviómetros.
 - Migraciones: `pnpm db:generate` (drizzle-kit + `scripts/fix-geography.mjs`, que des-entrecomilla el tipo `geography(...)`). Solo el esquema genera migraciones.
 
 ## Helpers de test (`apps/api/test/`)

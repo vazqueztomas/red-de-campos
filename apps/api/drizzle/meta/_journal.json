@@ -64,6 +64,13 @@
       "when": 1797200531731,
       "tag": "0008_safe_jack_murdock",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797274133027,
+      "tag": "0009_faithful_thunderbolt",
+      "breakpoints": true
     }
   ]
 }

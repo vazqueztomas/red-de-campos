@@ -114,3 +114,13 @@ describe('visibilidad del contacto', () => {
     });
   });
 });
+
+describe('datos públicos', () => {
+  it('por defecto no se comparte nada y solo se manda en el PATCH si cambia', () => {
+    expect(EMPTY_FORM.datosPublicos).toBe('nada');
+    const base = { ...EMPTY_FORM, location: { lat: -33, lng: -60 } };
+    expect(buildUpdateInput(base, { ...base, datosPublicos: 'basicos' })).toEqual({
+      datosPublicos: 'basicos',
+    });
+  });
+});

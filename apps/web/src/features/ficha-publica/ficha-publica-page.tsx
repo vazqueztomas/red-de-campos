@@ -24,6 +24,7 @@ import { CompartirCampo } from '@/features/invitar/compartir-campo';
 import { SueloReferenciaBloque } from '@/features/suelo-referencia/suelo-referencia';
 import { ApiError } from '@/lib/api';
 import { paths } from '@/lib/routes';
+import { DatosPublicosBloque } from './datos-publicos';
 import { UbicacionMapa } from './ubicacion-mapa';
 
 /** Datos que muestra la ficha pública (sirve también si el usuario tiene acceso y vence pronto). */
@@ -197,6 +198,10 @@ export function FichaPublicaPage({ id }: { id: string }) {
           </div>
         )}
       </dl>
+
+      {ficha.datosPublicos && ficha.datosPublicos !== 'nada' && (
+        <DatosPublicosBloque campoId={id} />
+      )}
 
       <CondicionesPrevias campoId={id} />
       <SueloReferenciaBloque campoId={id} />
