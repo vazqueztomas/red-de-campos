@@ -88,6 +88,28 @@ describe('driver Vercel Blob (SDK mockeado)', () => {
     expect(issueSignedToken.mock.calls[0]![0]).toMatchObject({ operations: ['get'] });
   });
 
+  it('el token de lectura no lleva restricciones de subida (el SDK las rechaza sin put)', async () => {
+    const { storage, issueSignedToken } = setup();
+    await storage.getSignedUrl('k1', { method: 'GET' });
+    const arg = issueSignedToken.mock.calls[0]![0] as Record<string, unknown>;
+    expect(arg).not.toHaveProperty('allowedContentTypes');
+    expect(arg).not.toHaveProperty('maximumSizeInBytes');
+  });
+
+  it('el token de subida conserva tipos permitidos y tamaño máximo', async () => {
+    const { storage, issueSignedToken } = setup();
+    await storage.getSignedUrl('k1', {
+      method: 'PUT',
+      contentType: 'image/png',
+      sizeBytes: 10,
+    });
+    expect(issueSignedToken.mock.calls[0]![0]).toMatchObject({
+      operations: ['put'],
+      allowedContentTypes: expect.any(Array),
+      maximumSizeInBytes: expect.any(Number),
+    });
+  });
+
   it('cachea el token y pide otro cuando no le alcanza la vida', async () => {
     let t = NOW.getTime();
     const { storage, issueSignedToken } = setup(() => new Date(t));
