@@ -39,7 +39,7 @@ export const DEMO_PERSONAS: Record<
     nombre: 'Martín Demo',
     actividad: 'muestreador',
     descripcion:
-      'Muestreador: tiene acceso de lector a un campo (vence en 3 días), una solicitud pendiente en otro y ninguno en el tercero.',
+      'Muestreador: tiene acceso de lector a dos campos cercanos (uno vence en 3 días), una solicitud pendiente en otro y ninguno en el cuarto.',
   },
 };
 
@@ -73,6 +73,17 @@ const DEMO_CAMPOS = [
     lat: -34.29,
     lng: -60.25,
     superficieHa: 260,
+    modoLotes: false,
+  },
+  {
+    // Cerca de La Demo Grande (unos 12 km): permite probar el orden de las paradas en /recorrido.
+    key: 'chica',
+    name: 'La Demo Chica',
+    localidad: 'Pergamino',
+    area2: 'Pergamino',
+    lat: -33.93,
+    lng: -60.52,
+    superficieHa: 90,
     modoLotes: false,
   },
 ] as const;
@@ -308,6 +319,14 @@ export async function ensureDemoData(
     userId: u.muestreador.id,
     role: 'lector',
     expiresAt: new Date(now.getTime() + 3.5 * DAY),
+    grantedBy: u.responsable.id,
+  });
+  // Y lector sin vencimiento en La Demo Chica (cerca de la anterior) para armar un recorrido.
+  await db.insert(campoMembers).values({
+    campoId: ids.chica,
+    userId: u.muestreador.id,
+    role: 'lector',
+    expiresAt: null,
     grantedBy: u.responsable.id,
   });
   await db.insert(accessRequests).values({

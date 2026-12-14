@@ -8,7 +8,7 @@
   "todos": "Elegir todos",
   "ninguno": "Sacar todos",
   "seleccionados": "{n, plural, =0 {Ningún campo elegido} one {# campo elegido} other {# campos elegidos}}",
-  "lluvia": "Llovió {mm} mm en los últimos {dias} días",
+  "lluvia": "Llovió {mm, number} mm en los últimos {dias} días",
   "sinLluvia": "Sin lluvia cargada en los últimos {dias} días",
   "vence": "{days, plural, =0 {Tu acceso vence hoy} one {Tu acceso vence en # día} other {Tu acceso vence en # días}}",
   "paso2": "2. Desde dónde salís",
@@ -23,9 +23,9 @@
   "elegiAlMenos": "Elegí al menos un campo.",
   "resultado": {
     "titulo": "Tu recorrido",
-    "total": "{km} km · aprox. {tiempo} de viaje en total",
+    "total": "{km, number} km · aprox. {tiempo} de viaje en total",
     "aviso": "Distancias estimadas en línea recta con un margen por los caminos. No tienen en cuenta el estado de los caminos.",
-    "tramo": "{km} km · {tiempo}",
+    "tramo": "{km, number} km · {tiempo}",
     "primero": "Salida",
     "subir": "Subir {nombre}",
     "bajar": "Bajar {nombre}",
@@ -36,7 +36,7 @@
   },
   "motivo": {
     "vence": "Primero: tu acceso vence en {days, plural, =0 {menos de un día} one {# día} other {# días}}.",
-    "mojado": "Al final: llovió {mm} mm hace poco, conviene dejar que el suelo se oree.",
+    "mojado": "Al final: llovió {mm, number} mm hace poco, conviene dejar que el suelo se oree.",
     "cerca": "Queda cerca del anterior."
   },
   "tiempo": {

@@ -71,7 +71,7 @@ describe('modo demo (habilitado para una cuenta)', () => {
     const r1 = await enter(jar, 'responsable');
     expect(r1.res.statusCode).toBe(200);
     expect(r1.res.json().active).toBe('responsable');
-    expect(r1.res.json().campos).toHaveLength(3);
+    expect(r1.res.json().campos).toHaveLength(4);
     jar = r1.cookie;
     expect((await me(jar)).email).toBe(`responsable@${DEMO_EMAIL_DOMAIN}`);
 
@@ -130,7 +130,7 @@ describe('modo demo (habilitado para una cuenta)', () => {
     await inject(app, { method: 'DELETE', url: `/v1/campos/${id}`, cookie });
     const reset = await inject(app, { method: 'POST', url: '/v1/demo/reset', cookie });
     expect(reset.statusCode).toBe(200);
-    expect(reset.json().campos).toHaveLength(3);
+    expect(reset.json().campos).toHaveLength(4);
     expect(reset.json().active).toBe('responsable');
   });
 

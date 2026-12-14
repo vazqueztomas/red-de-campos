@@ -21,8 +21,8 @@ pide acceso) con una sola cuenta, sin registrar cuentas nuevas ni cerrar sesión
 
 | Persona | Qué ve |
 | --- | --- |
-| **Laura Demo** (responsable) | 3 campos: *La Demo Grande* (modo lotes, 2 lotes con polígono, cultivos, lluvias de 12 meses, pluviómetro, análisis de suelo, una novedad), *El Ensayo* (simple, con una solicitud de acceso pendiente de Martín) y *Campo Cerrado*. |
-| **Martín Demo** (muestreador) | Lector en *La Demo Grande* (el acceso vence en 3 días y medio: sale el aviso), solicitud pendiente en *El Ensayo* y nada en *Campo Cerrado* (para probar "pedir acceso"). |
+| **Laura Demo** (responsable) | 4 campos: *La Demo Grande* (modo lotes, 2 lotes con polígono, cultivos, lluvias de 12 meses, pluviómetro, análisis de suelo, una novedad), *El Ensayo* (simple, con una solicitud de acceso pendiente de Martín), *Campo Cerrado* y *La Demo Chica* (a unos 12 km de La Demo Grande; Martín tiene acceso, para probar /recorrido). |
+| **Martín Demo** (muestreador) | Lector en *La Demo Grande* (el acceso vence en 3 días y medio: sale el aviso) y en *La Demo Chica* (sin vencimiento), solicitud pendiente en *El Ensayo* y nada en *Campo Cerrado* (para probar "pedir acceso"). |
 
 Recorrido sugerido: como Martín pedí acceso a *Campo Cerrado* → "Cambiar" → como Laura aprobalo
 desde la notificación → "Cambiar" → como Martín ya ves la ficha completa.

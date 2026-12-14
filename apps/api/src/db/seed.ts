@@ -395,6 +395,22 @@ export async function runSeed(db: Db, opts: { now?: Date } = {}): Promise<SeedRe
       .onConflictDoNothing();
   }
 
+  // Segundo campo cerca de El Ombú (unos 25 km, mismo partido) con acceso sin vencimiento, para
+  // probar el planificador de recorridos con dos paradas.
+  const cercano = byName.get('La Esperanza');
+  if (cercano) {
+    await db
+      .insert(campoMembers)
+      .values({
+        campoId: cercano,
+        userId: u.muestreador.id,
+        role: 'lector',
+        expiresAt: null,
+        grantedBy: u.responsable.id,
+      })
+      .onConflictDoNothing();
+  }
+
   return { users: Object.keys(u).length, campos: all.length };
 }
 

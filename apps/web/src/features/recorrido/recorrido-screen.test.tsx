@@ -92,6 +92,20 @@ describe('RecorridoScreen', () => {
     expect(gm.href).toContain('google.com/maps/dir');
   });
 
+  it('muestra los decimales con coma, como el resto de la app', async () => {
+    await setup([
+      campo('1', 'Cerca', -60.0, { lluviaMm: 12.5 }),
+      campo('2', 'Mojado', -60.1, { lluviaMm: 40.5 }),
+    ]);
+    expect(screen.getByText('Llovió 12,5 mm en los últimos 5 días')).toBeTruthy();
+    fireEvent.click(screen.getByText('Elegir todos'));
+    fireEvent.click(screen.getByTestId('armar-recorrido'));
+    await act(async () => {});
+    expect(screen.getByText(/llovió 40,5 mm hace poco/)).toBeTruthy();
+    expect(screen.getByTestId('recorrido-total').textContent).toMatch(/\d+(,\d)? km/);
+    expect(screen.getByTestId('recorrido-total').textContent).not.toMatch(/\d\.\d/);
+  });
+
   it('un acceso que vence pronto va primero y lo explica', async () => {
     await setup([
       campo('1', 'Cerca', -60.0),
