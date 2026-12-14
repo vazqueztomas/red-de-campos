@@ -1,0 +1,43 @@
+name: Release
+
+# Calcula la versión con semantic-release a partir de los Conventional Commits que llegan a main,
+# crea el tag y el release en GitHub y actualiza CHANGELOG.md y las versiones de los package.json.
+# El commit de release lo empuja GITHUB_TOKEN, así que no vuelve a disparar workflows; Vercel sí lo
+# despliega (el web solo despliega producción en commits `chore(release)`, ver apps/web/vercel.json).
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      # Primera vez: sin tags, semantic-release publicaría 1.0.0. Se fija la base 0.0.0 en el commit
+      # anterior al push (la beta arranca en 0.1.0). Con tags existentes no hace nada.
+      - name: Tag base v0.0.0
+        run: |
+          if [ -z "$(git tag -l 'v*')" ]; then
+            git tag v0.0.0 "${{ github.event.before }}"
+            git push origin v0.0.0
+          fi
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec semantic-release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

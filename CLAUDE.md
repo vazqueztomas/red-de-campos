@@ -147,3 +147,11 @@ Todos comparten el mismo Postgres local. Cada agente exporta un `TEST_DB_NS` pro
 - Email: el MVP en producción va con `MAIL_DRIVER=off` (no manda nada; `GET /v1/config` → `emailEnabled: false`; sin verificación obligatoria, invitaciones por link copiable, recuperar contraseña desactivado). Resend queda para después.
 - Rate limits en la tabla `rate_limits` (compartidos entre instancias). `TRUST_PROXY` para que `req.ip` salga de `X-Forwarded-For`.
 - Migraciones en el deploy: `vercel-build` corre `db:deploy` (`src/db/prestart.ts`, usa `DATABASE_URL_UNPOOLED` si existe).
+
+## Versionado y releases (semantic-release)
+
+- La versión la calcula **semantic-release** sola al llegar commits a `main` (`.github/workflows/release.yml`, `.releaserc.json`): crea el tag `vX.Y.Z`, el release en GitHub, actualiza `CHANGELOG.md` y las versiones de los `package.json` (`scripts/set-version.mjs`) con un commit `chore(release): X.Y.Z`. Nadie edita versiones ni el CHANGELOG a mano.
+- La app está en **BETA** (0.x): `feat` sube el minor (0.1.0 → 0.2.0), `fix`/`perf`/`refactor`/`revert` suben el patch, y un cambio incompatible (`feat!:` o `BREAKING CHANGE:` en el cuerpo) también sube solo el minor mientras sea beta. `docs`, `chore`, `test`, `ci`, `style` no publican versión. El salto a 1.0.0 es una decisión de Tomas (cambiar la regla `breaking` en `.releaserc.json`).
+- **Todos los hilos usan Conventional Commits en inglés con scope** (`feat(recorrido): ...`, `fix(web): ...`). Con squash merge, el título del PR es el commit: debe tener ese formato, porque de él sale la versión.
+- La versión se ve en el pie de la landing y de la app como "Tranquera v0.x.x BETA" (`NEXT_PUBLIC_APP_VERSION`, que `next.config.ts` lee de `apps/web/package.json`). La etiqueta BETA (`components/brand/beta-badge.tsx`) y el aviso de "puede tener errores" van en la landing y en la app; al sacar la beta se quitan.
+- Vercel: el web despliega producción **solo** en commits `chore(release)` (`apps/web/vercel.json`, `ignoreCommand`), así hay un deploy por release y con la versión correcta. Un merge a `main` sin cambios que publiquen versión (docs, chore, ci, test, style) no despliega el web. La API despliega en cada merge y salta el commit de release. Los previews de PR no se tocan.

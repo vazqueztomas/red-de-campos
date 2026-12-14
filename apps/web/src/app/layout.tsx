@@ -17,6 +17,8 @@ export const metadata: Metadata = {
   applicationName: 'Tranquera',
   title: { default: 'Tranquera', template: '%s · Tranquera' },
   description: 'Datos de campos compartidos entre responsables y profesionales.',
+  openGraph: { type: 'website', locale: 'es_AR', siteName: 'Tranquera' },
+  twitter: { card: 'summary_large_image' },
   appleWebApp: { capable: true, title: 'Tranquera', statusBarStyle: 'default' },
 };
 

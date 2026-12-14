@@ -1,7 +1,9 @@
 import Link from 'next/link';
+import { BetaBadge } from '@/components/brand/beta-badge';
 import { LogoSimbolo } from '@/components/brand/logo';
 import { VisitBeacon } from '@/features/superadmin/visit-beacon';
 import { paths } from '@/lib/routes';
+import { APP_VERSION_LABEL } from '@/lib/version';
 import {
   MockAviso,
   MockBuscar,
@@ -259,6 +261,13 @@ export function Landing() {
       >
         Saltar al contenido
       </a>
+      <p
+        data-testid="beta-strip"
+        className="bg-paja px-4 py-1.5 text-center text-sm font-semibold text-tinta"
+      >
+        Tranquera está en BETA: todavía no es la versión final y puede tener errores. Tu opinión nos
+        ayuda a mejorarla.
+      </p>
       <header className="sticky top-0 z-40 border-b border-tinta/10 bg-fondo/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2 sm:px-6">
           <Link
@@ -267,6 +276,7 @@ export function Landing() {
           >
             <LogoSimbolo className="size-8 shrink-0 text-tierra" />
             Tranquera
+            <BetaBadge />
           </Link>
           <nav aria-label="Principal" className="flex items-center gap-1 text-sm font-semibold">
             <a href="#como-funciona" className="hidden min-h-11 items-center px-3 md:flex">
@@ -597,7 +607,9 @@ export function Landing() {
               Tu opinión
             </Link>
           </nav>
-          <p className="text-fondo/80">© 2026 Tranquera</p>
+          <p className="text-fondo/80">
+            <span data-testid="app-version">{APP_VERSION_LABEL}</span> · © 2026
+          </p>
         </div>
       </footer>
     </div>

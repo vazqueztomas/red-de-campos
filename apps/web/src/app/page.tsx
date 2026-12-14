@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
 import { HomeGate } from '@/features/landing/home-gate';
 import { Landing } from '@/features/landing/landing';
-import { LANDING_DESCRIPTION, LANDING_TITLE } from '@/features/landing/seo';
+import { LANDING_DESCRIPTION, LANDING_JSON_LD, LANDING_TITLE } from '@/features/landing/seo';
 
 export const metadata: Metadata = {
   title: { absolute: LANDING_TITLE },
@@ -28,6 +28,18 @@ const SESSION_COOKIE = 'sid';
  */
 export default async function Page() {
   const store = await cookies();
-  if (!store.has(SESSION_COOKIE)) return <Landing />;
-  return <HomeGate landing={<Landing />} />;
+  const landing = (
+    <>
+      <script
+        type="application/ld+json"
+        // biome-ignore lint/security/noDangerouslySetInnerHtml: JSON estático propio, sin datos de usuarios.
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(LANDING_JSON_LD).replace(/</g, '\\u003c'),
+        }}
+      />
+      <Landing />
+    </>
+  );
+  if (!store.has(SESSION_COOKIE)) return landing;
+  return <HomeGate landing={landing} />;
 }
