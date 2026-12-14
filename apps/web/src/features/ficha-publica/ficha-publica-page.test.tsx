@@ -88,6 +88,9 @@ describe('ficha pública', () => {
     expect(await within(bloque).findByText('55,5 mm en 3 días con lluvia')).toBeTruthy();
     expect(within(bloque).getByText('soja')).toBeTruthy();
     expect(within(bloque).getByText('35,5 mm')).toBeTruthy();
+    // La fecha es un día de calendario: no se corre por la zona horaria.
+    expect(within(bloque).getByText(/5 dic 2026/)).toBeTruthy();
+    expect(within(bloque).queryByText(/sin pluviómetro/)).toBeNull();
     cleanup();
     apiMock.mockReset();
     apiMock.mockResolvedValueOnce({ ...PUB, access: 'none', datosPublicos: 'nada' });

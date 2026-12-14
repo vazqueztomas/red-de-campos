@@ -20,7 +20,11 @@ beforeEach(async () => {
   await ensureGeo(app);
 });
 
-async function setup(datosPublicos?: 'nada' | 'lluvias' | 'basicos', extra: object = {}) {
+async function setup(
+  datosPublicos?: 'nada' | 'lluvias' | 'basicos',
+  extra: object = {},
+  conLluvias = true,
+) {
   const owner = await createUser(app, { nombre: 'Rosa' });
   const campo = await createCampo(app, owner, {
     name: 'La Unión',
@@ -29,10 +33,12 @@ async function setup(datosPublicos?: 'nada' | 'lluvias' | 'basicos', extra: obje
   });
   const stranger = await createUser(app, { nombre: 'Ajeno' });
   const ownerCookie = await loginAs(app, owner);
-  for (const [fecha, mm] of [
-    ['2026-12-01', 20],
-    ['2026-12-05', 35.5],
-  ] as const) {
+  for (const [fecha, mm] of conLluvias
+    ? ([
+        ['2026-12-01', 20],
+        ['2026-12-05', 35.5],
+      ] as const)
+    : []) {
     const res = await inject(app, {
       method: 'PUT',
       url: `/v1/campos/${campo.id}/lluvias/${randomUUID()}`,
@@ -79,6 +85,28 @@ describe('datos públicos configurables', () => {
     expect(body.cultivos).toBeUndefined();
     expect(res.body).not.toContain('nota privada');
     expect(res.body).not.toContain('pluviometro');
+  });
+
+  it('con un solo pluviómetro con nombre muestra su total como del campo, sin el nombre', async () => {
+    const s = await setup('lluvias', {}, false);
+    const pluvio = await inject(app, {
+      method: 'POST',
+      url: `/v1/campos/${s.campo.id}/pluviometros`,
+      payload: { name: 'QA Casa' },
+      cookie: s.ownerCookie,
+    });
+    expect(pluvio.statusCode).toBe(201);
+    const put = await inject(app, {
+      method: 'PUT',
+      url: `/v1/campos/${s.campo.id}/lluvias/${randomUUID()}`,
+      payload: { fecha: '2026-12-13', mm: 54, pluviometroId: pluvio.json().id },
+      cookie: s.ownerCookie,
+    });
+    expect(put.statusCode).toBe(200);
+    const res = await get(s.campo.id, s.stranger);
+    expect(res.json().lluvias.actual.total.mmTotal).toBe(54);
+    expect(res.json().lluvias.ultimas).toEqual([{ fecha: '2026-12-13', mm: 54 }]);
+    expect(res.body).not.toContain('QA Casa');
   });
 
   it('basicos: suma los cultivos de la campaña actual sin repetir', async () => {
