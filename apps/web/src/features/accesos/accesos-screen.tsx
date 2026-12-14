@@ -3,7 +3,7 @@
 import type { MemberRole } from '@campos/shared/members';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAuth } from '@/features/auth/auth-provider';
 import { InvitarPanel } from '@/features/invitar/invitar-panel';
 import { ApiError } from '@/lib/api';
@@ -59,9 +59,15 @@ function InviteLinkBox({ url }: { url: string }) {
 }
 
 function Message({ feedback }: { feedback: Feedback }) {
+  const ref = useRef<HTMLParagraphElement>(null);
+  // El aviso está arriba de la pantalla: si se guardó algo más abajo, se lleva a la vista.
+  useEffect(() => {
+    if (feedback) ref.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
+  }, [feedback]);
   if (!feedback) return null;
   return (
     <p
+      ref={ref}
       role={feedback.kind === 'error' ? 'alert' : 'status'}
       className={feedback.kind === 'error' ? 'text-sm text-peligro' : 'text-sm text-cultivo'}
     >
