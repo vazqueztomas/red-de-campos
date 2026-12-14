@@ -1,6 +1,7 @@
 import type {
   ContactoVisibilidad,
   CreateCampoInput,
+  DatosPublicos,
   FullCampo,
   LatLng,
   UpdateCampoInput,
@@ -18,6 +19,7 @@ export interface CampoFormState {
   contactoNombre: string;
   contactoTelefono: string;
   contactoVisibilidad: ContactoVisibilidad;
+  datosPublicos: DatosPublicos;
   showResponsableName: boolean;
   hidden: boolean;
   modoLotes: boolean;
@@ -35,6 +37,7 @@ export const EMPTY_FORM: CampoFormState = {
   contactoNombre: '',
   contactoTelefono: '',
   contactoVisibilidad: 'miembros',
+  datosPublicos: 'nada',
   showResponsableName: false,
   hidden: false,
   modoLotes: false,
@@ -100,6 +103,7 @@ export function buildCreateInput(s: CampoFormState): CreateCampoInput {
     comoLlegar: opt(s.comoLlegar),
     contacto: nombre || telefono ? { nombre, telefono } : undefined,
     contactoVisibilidad: s.contactoVisibilidad,
+    datosPublicos: s.datosPublicos,
     showResponsableName: s.showResponsableName,
     hidden: s.hidden,
     modoLotes: s.modoLotes,
@@ -118,6 +122,7 @@ export function formFromCampo(c: FullCampo): CampoFormState {
     contactoNombre: c.contactoNombre ?? '',
     contactoTelefono: c.contactoTelefono ?? '',
     contactoVisibilidad: c.contactoVisibilidad ?? 'miembros',
+    datosPublicos: c.datosPublicos ?? 'nada',
     showResponsableName: c.showResponsableName,
     hidden: c.hidden,
     modoLotes: c.modoLotes,
@@ -151,6 +156,7 @@ export function buildUpdateInput(original: CampoFormState, next: CampoFormState)
   if (next.contactoVisibilidad !== original.contactoVisibilidad) {
     patch.contactoVisibilidad = next.contactoVisibilidad;
   }
+  if (next.datosPublicos !== original.datosPublicos) patch.datosPublicos = next.datosPublicos;
   if (next.showResponsableName !== original.showResponsableName) {
     patch.showResponsableName = next.showResponsableName;
   }

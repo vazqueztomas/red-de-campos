@@ -24,6 +24,7 @@ const row: CampoRow = {
   contactoNombre: 'Juan',
   contactoTelefono: '+54911',
   contactoVisibilidad: 'miembros',
+  datosPublicos: 'nada',
   showResponsableName: false,
   hidden: false,
   moderatedHiddenAt: null,

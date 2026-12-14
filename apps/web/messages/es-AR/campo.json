@@ -11,7 +11,20 @@
     "zona": "Zona",
     "responsable": "Responsable: {nombre}",
     "solicitar": "Solicitar acceso",
-    "sinAcceso": "Para ver los lotes, lluvias y demás datos necesitás que el responsable te dé acceso."
+    "sinAcceso": "Para ver los lotes, los análisis y demás datos necesitás que el responsable te dé acceso.",
+    "datos": {
+      "titulo": "Lo que comparte el responsable",
+      "ayuda": "Datos abiertos para quien no tiene acceso. El detalle completo se ve con acceso.",
+      "cargando": "Cargando datos…",
+      "error": "No se pudieron cargar los datos del campo.",
+      "lluvias": "Lluvias de la campaña {campana}",
+      "total": "{mm} mm en {dias} días con lluvia",
+      "anterior": "Campaña anterior ({campana}): {mm} mm",
+      "ultimas": "Últimas lluvias",
+      "sinLluvias": "Todavía no hay lluvias cargadas.",
+      "cultivos": "Cultivos de esta campaña",
+      "sinCultivos": "Todavía no hay cultivos cargados."
+    }
   },
   "crear": {
     "titulo": "Nuevo campo",
@@ -88,7 +101,17 @@
       "lotesAyuda": "Dividís el campo en lotes con su propio cultivo y análisis de suelo.",
       "ocultoTitulo": "Visibilidad",
       "oculto": "Ocultar el campo en la búsqueda",
-      "ocultoAyuda": "Solo van a poder entrar quienes inviten o aprueben. Si lo ocultás, nadie lo encuentra buscando."
+      "ocultoAyuda": "Solo van a poder entrar quienes inviten o aprueben. Si lo ocultás, nadie lo encuentra buscando.",
+      "publicosTitulo": "¿Qué ve quien todavía no tiene acceso?",
+      "publicosAyuda": "Sin necesidad de invitación. Nunca se muestran la ubicación exacta, los lotes, los análisis de suelo ni las novedades. Lo podés cambiar cuando quieras.",
+      "publicos": {
+        "nada": "Nada",
+        "nadaAyuda": "Recomendado para empezar. Solo se ve el nombre, la zona y el rango de superficie.",
+        "lluvias": "Solo las lluvias",
+        "lluviasAyuda": "Los milímetros acumulados de la campaña y las últimas lluvias cargadas. Sin notas.",
+        "basicos": "Lluvias y cultivos de la campaña",
+        "basicosAyuda": "Además de las lluvias, qué se está sembrando esta campaña (solo los nombres de los cultivos, sin lotes)."
+      }
     },
     "errores": {
       "nombre": "Ingresá un nombre de al menos 2 letras.",

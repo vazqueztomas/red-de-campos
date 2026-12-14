@@ -54,6 +54,24 @@ export function OpcionesFields({ state, onChange }: Props) {
           </span>
         </label>
       </fieldset>
+      <fieldset className="space-y-2" data-testid="datos-publicos">
+        <legend className="font-medium">{t('publicosTitulo')}</legend>
+        <p className="text-sm text-tinta-2">{t('publicosAyuda')}</p>
+        {(['nada', 'lluvias', 'basicos'] as const).map((v) => (
+          <label key={v} className="flex min-h-14 items-start gap-3 py-2">
+            <input
+              type="radio"
+              name="datosPublicos"
+              checked={state.datosPublicos === v}
+              onChange={() => onChange({ datosPublicos: v })}
+            />
+            <span>
+              <span className="block">{t(`publicos.${v}`)}</span>
+              <span className="block text-sm text-tinta-2">{t(`publicos.${v}Ayuda`)}</span>
+            </span>
+          </label>
+        ))}
+      </fieldset>
     </section>
   );
 }

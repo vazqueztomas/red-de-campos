@@ -3,6 +3,7 @@ import {
   type CampoContacto,
   CheckDuplicatesInput,
   CreateCampoInput,
+  type DatosPublicos,
   UpdateCampoInput,
 } from '@campos/shared/campos';
 import { UuidSchema } from '@campos/shared/ids';
@@ -95,6 +96,7 @@ const routes: FastifyPluginAsync = async (app) => {
     return {
       ...toPublicCampo(row),
       contactoDisponible: puedeVerContacto(row.contactoVisibilidad, null) && !!row.contactoTelefono,
+      datosPublicos: row.datosPublicos as DatosPublicos,
       access,
       ...(pending ? { pendingRequestId: pending.id } : {}),
     };

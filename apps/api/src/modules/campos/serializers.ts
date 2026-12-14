@@ -1,5 +1,6 @@
 import {
   type ContactoVisibilidad,
+  type DatosPublicos,
   type FullCampo,
   type LatLng,
   type PublicCampo,
@@ -73,6 +74,7 @@ export function toFullCampo(row: CampoRow, role: MiembroRol): FullCampo {
     contactoNombre: contacto ? row.contactoNombre : null,
     contactoTelefono: contacto ? row.contactoTelefono : null,
     contactoVisibilidad: row.contactoVisibilidad as ContactoVisibilidad,
+    datosPublicos: row.datosPublicos as DatosPublicos,
     showResponsableName: row.showResponsableName,
     hidden: row.hidden,
     modoLotes: row.modoLotes,
