@@ -83,4 +83,12 @@ describe('loadConfig en producción', () => {
       loadConfig({ DATABASE_URL: 'postgres://u:p@h/d', TRUST_PROXY: 'true' }).TRUST_PROXY,
     ).toBe(true);
   });
+
+  it('SUPERADMIN_ACCESS_KEY admite claves cortas (mínimo 8) pero no menos', () => {
+    const base = { DATABASE_URL: 'postgres://u:p@h/d' };
+    expect(loadConfig({ ...base, SUPERADMIN_ACCESS_KEY: '12345678' }).SUPERADMIN_ACCESS_KEY).toBe(
+      '12345678',
+    );
+    expect(() => loadConfig({ ...base, SUPERADMIN_ACCESS_KEY: '1234567' })).toThrow();
+  });
 });
