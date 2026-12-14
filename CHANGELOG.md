@@ -1,3 +1,9 @@
+## [0.2.0](https://github.com/vazqueztomas/red-de-campos/compare/v0.1.0...v0.2.0) (2026-12-14)
+
+### Features
+
+* **opiniones:** apartado de opiniones con cola offline y bandeja en /admin ([#37](https://github.com/vazqueztomas/red-de-campos/issues/37)) ([a7edf98](https://github.com/vazqueztomas/red-de-campos/commit/a7edf98d3097ae98a03fef4ed61407bc8e8ff46f))
+
 ## [0.1.0](https://github.com/vazqueztomas/red-de-campos/compare/v0.0.0...v0.1.0) (2026-12-14)
 
 ### Features
