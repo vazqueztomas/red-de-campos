@@ -78,6 +78,13 @@
       "when": 1797276530779,
       "tag": "0010_ancient_vermin",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797278285470,
+      "tag": "0011_groovy_cerise",
+      "breakpoints": true
     }
   ]
 }

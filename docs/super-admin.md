@@ -56,3 +56,8 @@ cuenta las subidas firmadas (fotos y PDFs). Los errores se guardan desde este ca
 - El commit y el mensaje del último deploy salen de las variables de sistema de Vercel
   (`VERCEL_GIT_*`), que Vercel expone solas si "Automatically expose System Environment Variables"
   está activo en el proyecto (lo está por defecto).
+
+## Opiniones
+
+- Web `/admin/opiniones`: lista con promedio, distribución por puntaje, filtros (leída/sin leer, tipo, puntaje) y botón para marcar como leída. API `GET /v1/superadmin/opiniones`, `PATCH /v1/superadmin/opiniones/:id` (auditado).
+- Envío público: `POST /v1/opiniones` (con o sin sesión; 5 por hora por persona o IP; campo trampa `sitio`; idempotente por `clientId`; las cuentas demo no guardan). Tabla `opiniones`.

@@ -38,9 +38,23 @@ export interface OutboxItem {
   intentos: number;
 }
 
+/** Opinión escrita sin conexión, a la espera de enviarse. La clave es el UUID que genera el navegador (el POST es idempotente). */
+export interface OpinionPendiente {
+  clientId: string;
+  puntaje: number;
+  tipo: string;
+  mensaje?: string;
+  contactoOk: boolean;
+  contacto?: string;
+  pantalla?: string;
+  version?: string;
+  createdAt: number;
+}
+
 export class CamposDB extends Dexie {
   fichas!: EntityTable<Ficha, 'campoId'>;
   outbox!: EntityTable<OutboxItem, 'id'>;
+  opinionesPendientes!: EntityTable<OpinionPendiente, 'clientId'>;
 
   constructor() {
     super('campos');
@@ -55,6 +69,7 @@ export class CamposDB extends Dexie {
     // 9.2: igual que outbox, la clave de `fichas` pasa a `campoId` (v22 descarta la tabla vacía de la v1).
     this.version(22).stores({ fichas: null });
     this.version(23).stores({ fichas: 'campoId' });
+    this.version(24).stores({ opinionesPendientes: 'clientId, createdAt' });
   }
 }
 

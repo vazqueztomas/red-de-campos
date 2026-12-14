@@ -1,3 +1,4 @@
+import type { OpinionesResponse, OpinionTipo } from '@campos/shared/opiniones';
 import type { ExportKind, StatsPeriodo, StatsResponse } from '@campos/shared/superadmin';
 import { api } from '@/lib/api';
 import { API_BASE } from '@/lib/config';
@@ -160,6 +161,13 @@ export const superAdminApi = {
   flags: () => api<{ items: SaFlag[] }>('/superadmin/flags'),
   setFlag: (key: string, enabled: boolean) =>
     api<{ items: SaFlag[] }>(`/superadmin/flags/${key}`, { method: 'PUT', body: { enabled } }),
+  opiniones: (f: { leida?: 'si' | 'no'; tipo?: OpinionTipo; puntaje?: number; page: number }) =>
+    api<OpinionesResponse>('/superadmin/opiniones', { query: f }),
+  marcarOpinion: (id: string, leida: boolean) =>
+    api<{ id: string; leidaAt: string | null }>(`/superadmin/opiniones/${id}`, {
+      method: 'PATCH',
+      body: { leida },
+    }),
   resetDemo: () => api('/superadmin/demo/reset', { method: 'POST' }),
   health: () => api<SaHealth>('/superadmin/health'),
 };

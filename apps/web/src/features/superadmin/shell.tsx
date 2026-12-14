@@ -29,6 +29,7 @@ const NAV = [
   ['usuarios', paths.superadminUsuarios()],
   ['campos', paths.superadminCampos()],
   ['moderacion', paths.superadminModeracion()],
+  ['opiniones', paths.superadminOpiniones()],
   ['auditoria', paths.superadminAuditoria()],
   ['sistema', paths.superadminSistema()],
 ] as const;

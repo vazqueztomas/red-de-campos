@@ -46,6 +46,7 @@ export const ROUTES = {
   notificaciones: { pattern: '/notificaciones', access: 'auth', task: '8.9' },
   recorrido: { pattern: '/recorrido', access: 'auth', task: 'recorrido' },
   adminReportes: { pattern: '/admin/reportes', access: 'admin', task: '8.9' },
+  opiniones: { pattern: '/opiniones', access: 'public', task: 'opiniones' },
   offline: { pattern: '/~offline', access: 'public', task: '9.1' },
   // Modo demo: la API devuelve 404 a quien no esté habilitado (DEMO_MODE + DEMO_ALLOWED_EMAILS).
   demo: { pattern: '/demo', access: 'auth', task: 'demo' },
@@ -56,6 +57,7 @@ export const ROUTES = {
   superadminCampos: { pattern: '/admin/campos', access: 'auth', task: 'superadmin' },
   superadminModeracion: { pattern: '/admin/moderacion', access: 'auth', task: 'superadmin' },
   superadminAuditoria: { pattern: '/admin/auditoria', access: 'auth', task: 'superadmin' },
+  superadminOpiniones: { pattern: '/admin/opiniones', access: 'auth', task: 'superadmin' },
   superadminSistema: { pattern: '/admin/sistema', access: 'auth', task: 'superadmin' },
 } as const satisfies Record<string, RouteDef>;
 
@@ -80,6 +82,8 @@ export const paths = {
   sueloNuevo: (id: string) => `/campos/${id}/suelo/nuevo`,
   novedadNueva: (id: string) => `/campos/${id}/novedades/nueva`,
   recorrido: () => '/recorrido',
+  opiniones: (desde?: string) =>
+    desde ? `/opiniones?desde=${encodeURIComponent(desde)}` : '/opiniones',
   demo: () => '/demo',
   superadmin: () => '/admin',
   superadminUsuarios: () => '/admin/usuarios',
@@ -87,6 +91,7 @@ export const paths = {
   superadminCampos: () => '/admin/campos',
   superadminModeracion: () => '/admin/moderacion',
   superadminAuditoria: () => '/admin/auditoria',
+  superadminOpiniones: () => '/admin/opiniones',
   superadminSistema: () => '/admin/sistema',
 } as const;
 

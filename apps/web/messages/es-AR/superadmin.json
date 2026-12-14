@@ -17,7 +17,8 @@
     "campos": "Campos",
     "moderacion": "Moderación",
     "auditoria": "Auditoría",
-    "sistema": "Sistema"
+    "sistema": "Sistema",
+    "opiniones": "Opiniones"
   },
   "operador": "Entraste como {email}. Todo lo sensible queda en la auditoría.",
   "dashboard": {
@@ -184,6 +185,35 @@
     "resolver_reporte": "Resolvió un reporte",
     "cambiar_flag": "Cambió un interruptor",
     "reiniciar_demo": "Reinició los datos demo",
-    "exportar": "Exportó un CSV"
+    "exportar": "Exportó un CSV",
+    "opinion_leida": "Marcó una opinión como leída",
+    "opinion_no_leida": "Marcó una opinión como sin leer"
+  },
+  "opiniones": {
+    "vacio": "Todavía no hay opiniones con estos filtros.",
+    "promedio": "Promedio",
+    "total": "Total",
+    "sinLeer": "Sin leer",
+    "filtroLeida": "Estado",
+    "todas": "Todas",
+    "noLeidas": "Sin leer",
+    "leidas": "Leídas",
+    "filtroTipo": "Tipo",
+    "filtroPuntaje": "Puntaje",
+    "cualquiera": "Cualquiera",
+    "marcarLeida": "Marcar como leída",
+    "marcarNoLeida": "Marcar como sin leer",
+    "anonimo": "Sin cuenta",
+    "contactar": "Acepta que lo contactemos",
+    "contacto": "Contacto: {valor}",
+    "pantalla": "Desde: {pantalla}",
+    "version": "Versión {version}",
+    "sinTexto": "(sin texto)",
+    "tipos": {
+      "idea": "Idea",
+      "problema": "Problema",
+      "elogio": "Elogio",
+      "otro": "Otro"
+    }
   }
 }
