@@ -79,8 +79,13 @@ export function createBlobStorage(opts: BlobStorageOptions): Storage {
           pathname: '*',
           operations: [op],
           validUntil,
-          allowedContentTypes: opts.allowedContentTypes,
-          maximumSizeInBytes: opts.maximumSizeInBytes,
+          // Los límites de subida solo se aceptan si las operaciones incluyen `put`.
+          ...(op === 'put'
+            ? {
+                allowedContentTypes: opts.allowedContentTypes,
+                maximumSizeInBytes: opts.maximumSizeInBytes,
+              }
+            : {}),
           ...auth,
         })
         .then((tk) => {
