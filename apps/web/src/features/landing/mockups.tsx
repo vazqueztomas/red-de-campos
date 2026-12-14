@@ -384,12 +384,12 @@ export function MockInvitar() {
 export function MockRecorrido() {
   const paradas = [
     ['1', 'La Esperanza', 'Salida', null],
-    ['2', 'El Ombú', '18 km · 22 min · por camino', 'Antes de que llueva: 18 mm previstos'],
-    ['3', 'Los Tres Ceibos', '31 km · 38 min · por camino', 'Llovió 42 mm: mejor al final'],
+    ['2', 'El Ombú', '18 km · 22 min · estimado', 'Antes de que llueva: 18 mm previstos'],
+    ['3', 'Los Tres Ceibos', '31 km · 38 min · estimado', 'Llovió 42 mm: mejor al final'],
   ] as const;
   return (
     <Screen
-      label="Ejemplo de recorrido de muestreo: tres campos ordenados para visitar, con kilómetros por camino entre uno y otro, lluvia prevista en el segundo y lluvia reciente en el último."
+      label="Ejemplo de recorrido de muestreo: tres campos ordenados para visitar, con kilómetros estimados entre uno y otro, lluvia prevista en el segundo y lluvia reciente en el último."
       title="Tu recorrido"
     >
       <p className="font-bold">49 km · aprox. 1 h de viaje</p>
