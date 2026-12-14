@@ -69,7 +69,7 @@ const EnvSchema = z.object({
   // es obligatoria: sin ella el modo queda apagado.
   SUPERADMIN_MODE: z.enum(['on', 'off']).default('off'),
   SUPERADMIN_EMAILS: z.string().optional(),
-  SUPERADMIN_ACCESS_KEY: z.string().min(16).optional(),
+  SUPERADMIN_ACCESS_KEY: z.string().min(8).optional(),
   TRUST_PROXY: z
     .enum(['true', 'false'])
     .optional()
