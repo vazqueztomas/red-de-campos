@@ -33,17 +33,30 @@ export type RecorridoCamposQuery = z.infer<typeof RecorridoCamposQuery>;
 /** Máximo de campos por recorrido: acota el costo del ruteo y el tamaño de la matriz. */
 export const MAX_PARADAS = 12;
 
-export const LatLngInput = z.object({
-  lat: z.number().min(-90).max(90),
-  lng: z.number().min(-180).max(180),
-});
-
-/** Cuerpo de `POST /v1/me/recorrido/datos`: los campos elegidos y, si hay, el punto de salida. */
-export const RecorridoDatosInput = z.object({
-  campoIds: z.array(UuidSchema).min(1).max(MAX_PARADAS),
-  inicio: LatLngInput.optional(),
-});
-export type RecorridoDatosInput = z.infer<typeof RecorridoDatosInput>;
+/**
+ * Query de `GET /v1/me/recorrido/datos?ids=a,b,c&lat=..&lng=..`: los campos elegidos y, si hay, el
+ * punto de salida. Es un GET para que siga funcionando en "ver como" (solo lectura).
+ */
+export const RecorridoDatosQuery = z
+  .object({
+    ids: z
+      .string()
+      .transform((v) => [
+        ...new Set(
+          v
+            .split(',')
+            .map((x) => x.trim())
+            .filter(Boolean),
+        ),
+      ])
+      .pipe(z.array(UuidSchema).min(1).max(MAX_PARADAS)),
+    lat: z.coerce.number().min(-90).max(90).optional(),
+    lng: z.coerce.number().min(-180).max(180).optional(),
+  })
+  .refine((q) => (q.lat === undefined) === (q.lng === undefined), {
+    message: 'lat y lng van juntos',
+  });
+export type RecorridoDatosQuery = z.infer<typeof RecorridoDatosQuery>;
 
 export const INICIO_ID = 'inicio';
 

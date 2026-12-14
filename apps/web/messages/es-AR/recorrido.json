@@ -24,7 +24,7 @@
   "resultado": {
     "titulo": "Tu recorrido",
     "total": "{km, number} km · aprox. {tiempo} de viaje en total",
-    "aviso": "Distancias estimadas en línea recta con un margen por los caminos. No tienen en cuenta el estado de los caminos.",
+    "aviso": "Los tiempos son aproximados y no tienen en cuenta el estado de los caminos.",
     "tramo": "{km, number} km · {tiempo}",
     "primero": "Salida",
     "subir": "Subir {nombre}",
@@ -32,15 +32,33 @@
     "reordenado": "Cambiaste el orden a mano.",
     "volver": "Volver a la sugerencia",
     "googleMaps": "Abrir en Google Maps",
-    "mapa": "Mapa del recorrido"
+    "mapa": "Mapa del recorrido",
+    "totalEstimado": "{km, number} km · aprox. {tiempo} de viaje en total (estimado)",
+    "rutasFallaron": "No pudimos calcular las rutas por camino. Las distancias son estimadas en línea recta, no son una ruta real.",
+    "fuente": {
+      "arcgis": "por camino",
+      "estimado": "estimado en línea recta"
+    }
   },
   "motivo": {
     "vence": "Primero: tu acceso vence en {days, plural, =0 {menos de un día} one {# día} other {# días}}.",
     "mojado": "Al final: llovió {mm, number} mm hace poco, conviene dejar que el suelo se oree.",
-    "cerca": "Queda cerca del anterior."
+    "cerca": "Queda cerca del anterior.",
+    "antesDeLlover": "Antes de que llueva: se esperan {mm, number} mm en los próximos 3 días."
   },
   "tiempo": {
     "min": "{m} min",
     "horas": "{h} h {m} min"
+  },
+  "calculando": "Calculando rutas…",
+  "lluviaCorta": "Llovió {mm, number} mm en {dias} días",
+  "pronosticoCorto": "prevista: {mm, number} mm en 3 días",
+  "fuentes": {
+    "titulo": "De dónde sale cada dato",
+    "distancias": "Kilómetros y tiempos por camino: {proveedor}.",
+    "distanciasEstimadas": "Algunos kilómetros y tiempos son estimados en línea recta con un margen, no son una ruta real.",
+    "lluviaReciente": "Lluvia reciente: lo cargado en los pluviómetros del campo en los últimos {dias} días.",
+    "pronostico": "Lluvia prevista: {nombre} ({licencia}).",
+    "sinPronostico": "Lluvia prevista: no hay pronóstico disponible ahora."
   }
 }

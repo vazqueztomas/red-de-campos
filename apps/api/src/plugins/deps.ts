@@ -7,6 +7,11 @@ import type { Db } from '../db/client';
 import { type ClimaProvider, createNasaPowerProvider } from '../modules/clima/provider';
 import type { Jobs } from '../modules/jobs';
 import type { Mailer } from '../modules/mailer';
+import {
+  createArcgisRouting,
+  createMetnoForecast,
+  type RecorridoProviders,
+} from '../modules/recorrido/providers';
 import type { Storage } from '../modules/storage';
 import { createTrack, type Track } from '../modules/usage/track';
 
@@ -19,6 +24,7 @@ declare module 'fastify' {
     storage: Storage;
     jobs: Jobs;
     clima: ClimaProvider;
+    recorrido: RecorridoProviders;
     /** Métrica de uso, no bloqueante: `app.track(userId, campoId, 'ficha_vista')`. */
     track: Track;
   }
@@ -33,5 +39,19 @@ export default fp(async (app: FastifyInstance, deps: AppDeps) => {
   app.decorate('storage', deps.storage);
   app.decorate('jobs', deps.jobs);
   app.decorate('clima', deps.clima ?? createNasaPowerProvider());
+  app.decorate('recorrido', deps.recorrido ?? recorridoDesdeConfig(deps.config));
   app.decorate('track', createTrack(deps.db, app.log));
 });
+
+/** Ruteo real solo con clave de servidor de ArcGIS; pronóstico con MET Norway salvo que se apague. */
+function recorridoDesdeConfig(config: Config): RecorridoProviders {
+  return {
+    routing: config.ARCGIS_ROUTING_API_KEY
+      ? createArcgisRouting({ apiKey: config.ARCGIS_ROUTING_API_KEY })
+      : null,
+    forecast:
+      config.FORECAST_PROVIDER === 'metno'
+        ? createMetnoForecast({ userAgent: `Tranquera/1.0 (+${config.WEB_ORIGIN})` })
+        : null,
+  };
+}

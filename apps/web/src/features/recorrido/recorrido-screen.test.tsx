@@ -30,8 +30,18 @@ const campo = (id: string, name: string, lng: number, extra: object = {}) => ({
   ...extra,
 });
 
+/** `datos`: respuesta de /me/recorrido/datos; `null` hace fallar ese pedido. */
+let datos: ((q: Record<string, string>) => object) | null = null;
+
 async function setup(items: object[]) {
-  apiMock.mockResolvedValue({ dias: 5, items });
+  apiMock.mockImplementation(async (path: string, opts?: { query?: Record<string, string> }) => {
+    if (path === '/me/recorrido/campos') return { dias: 5, items };
+    if (path === '/me/recorrido/datos') {
+      if (!datos) throw new Error('sin datos');
+      return datos(opts?.query ?? {});
+    }
+    throw new Error(`ruta inesperada ${path}`);
+  });
   render(
     <NextIntlClientProvider locale={LOCALE} messages={messages}>
       <RecorridoScreen now={NOW} />
@@ -46,6 +56,7 @@ const orden = () =>
     .map((a) => a.textContent);
 
 beforeEach(() => {
+  datos = null;
   apiMock.mockReset();
   failNext = false;
 });
@@ -129,6 +140,64 @@ describe('RecorridoScreen', () => {
     expect(screen.getByText(/Cambiaste el orden a mano/)).toBeTruthy();
     fireEvent.click(screen.getByText('Volver a la sugerencia'));
     expect(orden()).toEqual(inicial);
+  });
+
+  it('usa los km por camino que manda el servidor y marca su origen', async () => {
+    datos = () => ({
+      pares: [
+        { desde: '1', hasta: '2', km: 40, minutos: 50, fuente: 'arcgis' },
+        { desde: '2', hasta: '1', km: 40, minutos: 50, fuente: 'arcgis' },
+      ],
+      rutasProveedor: 'ArcGIS (Esri)',
+      pronosticoFuente: null,
+      pronostico: [],
+    });
+    await setup([campo('1', 'Uno', -60.0), campo('2', 'Dos', -60.2)]);
+    fireEvent.click(screen.getByText('Elegir todos'));
+    fireEvent.click(screen.getByTestId('armar-recorrido'));
+    await act(async () => {});
+    expect(screen.getByTestId('recorrido-total').textContent).toContain('40 km');
+    expect(screen.getByText(/40 km · 50 min · por camino/)).toBeTruthy();
+    expect(screen.getByTestId('recorrido-fuentes').textContent).toContain('ArcGIS (Esri)');
+    expect(screen.queryByText(/No pudimos calcular las rutas/)).toBeNull();
+  });
+
+  it('si fallan las rutas, estima en línea recta y lo dice', async () => {
+    await setup([campo('1', 'Uno', -60.0), campo('2', 'Dos', -60.2)]);
+    fireEvent.click(screen.getByText('Elegir todos'));
+    fireEvent.click(screen.getByTestId('armar-recorrido'));
+    await act(async () => {});
+    expect(screen.getByText(/No pudimos calcular las rutas por camino/)).toBeTruthy();
+    expect(screen.getByTestId('recorrido-total').textContent).toContain('(estimado)');
+    expect(screen.getAllByText(/estimado en línea recta/).length).toBeGreaterThan(0);
+  });
+
+  it('con lluvia prevista visita antes ese campo, lo explica y muestra la fuente', async () => {
+    datos = () => ({
+      pares: [],
+      rutasProveedor: null,
+      pronosticoFuente: {
+        nombre: 'MET Noruega',
+        url: 'https://api.met.no/',
+        licencia: 'CC BY 4.0',
+      },
+      pronostico: [
+        { campoId: '1', mm3d: 0, mm7d: 0 },
+        { campoId: '2', mm3d: 18.5, mm7d: 30 },
+      ],
+    });
+    await setup([campo('1', 'Cerca', -60.0), campo('2', 'Lejos', -60.5)]);
+    fireEvent.click(screen.getByText('Elegir todos'));
+    fireEvent.click(screen.getByTestId('armar-recorrido'));
+    await act(async () => {});
+    expect(orden()).toEqual(['Lejos', 'Cerca']);
+    expect(
+      screen.getByText('Antes de que llueva: se esperan 18,5 mm en los próximos 3 días.'),
+    ).toBeTruthy();
+    expect(screen.getByText(/prevista: 18,5 mm en 3 días/)).toBeTruthy();
+    expect(screen.getByTestId('recorrido-fuentes').textContent).toContain(
+      'MET Noruega (CC BY 4.0)',
+    );
   });
 
   it('desde mi ubicación usa la posición del dispositivo', async () => {

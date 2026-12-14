@@ -6,5 +6,6 @@ export * from './geo';
 export * from './identity';
 export * from './lluvias';
 export * from './ops';
+export * from './recorrido';
 export * from './social';
 export * from './suelos';

@@ -429,10 +429,11 @@ export function Landing() {
             <Funcion
               eyebrow="Recorridos"
               title="Planificá el viaje: a qué campo ir primero y a cuál después"
-              text="Elegís los campos que tenés que visitar (por ejemplo, para un muestreo de suelo) y Tranquera te sugiere el orden para viajar lo menos posible."
+              text="Elegís los campos que tenés que visitar (por ejemplo, para un muestreo de suelo) y Tranquera te sugiere el orden según el camino más corto y la lluvia, la que cayó y la que se espera."
               bullets={[
-                'Sale desde donde estás o desde el mejor comienzo, y suma kilómetros y tiempo estimados.',
-                'Pone primero los accesos que vencen pronto y deja para el final los campos donde llovió mucho.',
+                'Sale desde donde estás o desde el mejor comienzo, con kilómetros y tiempo por camino entre campo y campo. Si el servicio de rutas no responde, te avisamos que son estimados.',
+                'Va primero a los campos donde se espera lluvia en los próximos días y al final a los que ya están mojados; explica cada decisión en palabras simples.',
+                'Pone antes los accesos que vencen pronto, y cada dato muestra de dónde sale.',
                 'Cambiás el orden a mano con un toque y abrís el recorrido en Google Maps.',
               ]}
               visual={<MockRecorrido />}
