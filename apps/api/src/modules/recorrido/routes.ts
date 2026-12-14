@@ -1,10 +1,15 @@
-import { type RecorridoCampoDto, RecorridoCamposQuery } from '@campos/shared/recorrido';
+import {
+  type RecorridoCampoDto,
+  RecorridoCamposQuery,
+  RecorridoDatosQuery,
+} from '@campos/shared/recorrido';
 import { and, asc, eq, gt, gte, inArray, isNull, or, sql } from 'drizzle-orm';
 import type { FastifyPluginAsync } from 'fastify';
 import { campoMembers, campos, lluvias } from '../../db/schema';
 import { requireUser } from '../auth/session';
 import { selectCampos } from '../campos/queries';
 import { addDays, hoyAr } from '../clima/series';
+import { getRecorridoDatos } from './service';
 
 const routes: FastifyPluginAsync = async (app) => {
   /**
@@ -79,6 +84,18 @@ const routes: FastifyPluginAsync = async (app) => {
       };
     });
     return { dias, items };
+  });
+
+  /**
+   * GET /v1/me/recorrido/datos?ids=a,b,c&lat=..&lng=..
+   * Distancias y tiempos por camino entre los campos elegidos (y el punto de salida), más la
+   * lluvia prevista. Cada dato lleva su fuente; si el ruteo o el pronóstico fallan, las
+   * distancias vuelven a ser estimadas y el pronóstico queda vacío.
+   */
+  app.get('/me/recorrido/datos', async (req) => {
+    const user = requireUser(req);
+    const q = RecorridoDatosQuery.parse(req.query);
+    return getRecorridoDatos(app, app.recorrido, user.id, q);
   });
 };
 

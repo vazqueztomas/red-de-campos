@@ -1,13 +1,18 @@
 'use client';
 
 import {
+  type EnlaceFn,
+  enlaceDesdePares,
+  enlaceEstimado,
   linkGoogleMaps,
+  type Motivo,
   medirOrden,
   type Parada,
   type Plan,
   type Punto,
   planificarRecorrido,
   type RecorridoCampoDto,
+  type RecorridoDatosDto,
 } from '@campos/shared/recorrido';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
@@ -26,8 +31,19 @@ function venceEnDias(expiresAt: string | null, now: Date): number | null {
   return Math.max(0, Math.ceil((new Date(expiresAt).getTime() - now.getTime()) / DAY_MS));
 }
 
-function aParada(c: RecorridoCampoDto, now: Date): Parada {
+/** Días desde la última lluvia cargada (fechas AR, UTC−3); null si no hay dato. */
+function haceDiasDesde(ultima: string | null, now: Date): number | null {
+  if (!ultima) return null;
+  const hoy = new Date(now.getTime() - 3 * 3_600_000).toISOString().slice(0, 10);
+  return Math.max(
+    0,
+    Math.round((Date.parse(`${hoy}T00:00:00Z`) - Date.parse(`${ultima}T00:00:00Z`)) / DAY_MS),
+  );
+}
+
+function aParada(c: RecorridoCampoDto, now: Date, mm3d: number | null = null): Parada {
   return {
+    pronosticoMm: mm3d,
     id: c.id,
     lat: c.lat,
     lng: c.lng,
@@ -51,6 +67,10 @@ export function RecorridoScreen({ now }: { now?: Date }) {
   const [sugerido, setSugerido] = useState<string[] | null>(null);
   const [inicioUsado, setInicioUsado] = useState<Punto | null>(null);
   const [sinElegir, setSinElegir] = useState(false);
+  const [calculando, setCalculando] = useState(false);
+  const [datos, setDatos] = useState<RecorridoDatosDto | null>(null);
+  const [rutasFallaron, setRutasFallaron] = useState(false);
+  const [motivos, setMotivos] = useState<Record<string, Motivo>>({});
 
   const load = useCallback(async () => {
     setError(false);
@@ -114,11 +134,36 @@ export function RecorridoScreen({ now }: { now?: Date }) {
     }
     let inicio: Punto | null = null;
     if (modoInicio === 'ubicacion') inicio = ubicacion ?? (await pedirUbicacion());
-    const paradas = items.filter((c) => elegidos.has(c.id)).map((c) => aParada(c, clock));
-    const plan = planificarRecorrido(paradas, { inicio, mojadoMm: MOJADO_MM });
+    setCalculando(true);
+    // Distancias por camino y pronóstico los calcula el servidor; si falla, se estima en línea recta.
+    let d: RecorridoDatosDto | null = null;
+    try {
+      d = await api<RecorridoDatosDto>('/me/recorrido/datos', {
+        query: {
+          ids: [...elegidos].join(','),
+          lat: inicio?.lat,
+          lng: inicio?.lng,
+        },
+      });
+    } catch {
+      d = null;
+    }
+    const mm3d = new Map((d?.pronostico ?? []).map((x) => [x.campoId, x.mm3d]));
+    const paradas = items
+      .filter((c) => elegidos.has(c.id))
+      .map((c) => aParada(c, clock, mm3d.get(c.id) ?? null));
+    const plan = planificarRecorrido(paradas, {
+      inicio,
+      mojadoMm: MOJADO_MM,
+      enlace: d ? enlaceDesdePares(d.pares) : enlaceEstimado,
+    });
+    setDatos(d);
+    setRutasFallaron(d === null);
+    setMotivos(plan.motivos);
     setInicioUsado(inicio);
     setOrden(plan.orden);
     setSugerido(plan.orden);
+    setCalculando(false);
   };
 
   const mover = (idx: number, delta: -1 | 1) => {
@@ -139,16 +184,28 @@ export function RecorridoScreen({ now }: { now?: Date }) {
         .filter((c): c is RecorridoCampoDto => c !== undefined),
     [orden, porId],
   );
-  const plan: Plan | null = useMemo(
+  const enlace: EnlaceFn = useMemo(
+    () => (datos ? enlaceDesdePares(datos.pares) : enlaceEstimado),
+    [datos],
+  );
+  const pronosticoDe = useMemo(
+    () => new Map((datos?.pronostico ?? []).map((x) => [x.campoId, x])),
+    [datos],
+  );
+  const plan: Omit<Plan, 'motivos'> | null = useMemo(
     () =>
       orden
         ? medirOrden(
             paradasOrdenadas.map((c) => aParada(c, clock)),
             inicioUsado,
+            enlace,
           )
         : null,
-    [orden, paradasOrdenadas, inicioUsado, clock],
+    [orden, paradasOrdenadas, inicioUsado, clock, enlace],
   );
+  // Sin punto de salida, el primer tramo no es un viaje (0 km): no cuenta.
+  const hayEstimados =
+    plan?.tramos.slice(inicioUsado ? 0 : 1).some((x) => x.fuente === 'estimado') ?? false;
   const tramoDe = new Map(plan?.tramos.map((x) => [x.id, x]) ?? []);
   const reordenado = orden && sugerido && orden.join() !== sugerido.join();
   const gmaps = plan ? linkGoogleMaps(paradasOrdenadas, inicioUsado) : null;
@@ -158,11 +215,44 @@ export function RecorridoScreen({ now }: { now?: Date }) {
       ? t('tiempo.horas', { h: Math.floor(min / 60), m: min % 60 })
       : t('tiempo.min', { m: min });
 
-  function motivo(c: RecorridoCampoDto, i: number): string | null {
-    const dv = venceEnDias(c.expiresAt, clock);
-    if (dv !== null && dv <= 7 && i === 0) return t('motivo.vence', { days: dv });
-    if ((c.lluviaMm ?? 0) >= MOJADO_MM) return t('motivo.mojado', { mm: c.lluviaMm ?? 0 });
+  function motivo(c: RecorridoCampoDto): string | null {
+    const m = motivos[c.id];
+    if (m === 'vence') {
+      return t('motivo.vence', { days: venceEnDias(c.expiresAt, clock) ?? 0 });
+    }
+    if (m === 'mojado') return t('motivo.mojado', { mm: c.lluviaMm ?? 0 });
+    if (m === 'antes_de_llover') {
+      return t('motivo.antesDeLlover', { mm: pronosticoDe.get(c.id)?.mm3d ?? 0 });
+    }
     return null;
+  }
+
+  const haceDias = (u: string | null) => haceDiasDesde(u, clock);
+
+  /** Lista de por qué cada campo va en su lugar (en palabras simples). */
+  function razones(c: RecorridoCampoDto, i: number, km: number, conMotivo: boolean): string[] {
+    const out: string[] = [];
+    const m = conMotivo ? motivo(c) : null;
+    if (m) out.push(m);
+    if (c.lluviaMm !== null) {
+      const hace = haceDias(c.ultimaLluvia);
+      out.push(
+        hace === null
+          ? t('razon.llovio', { mm: c.lluviaMm })
+          : t('razon.llovioHace', { mm: c.lluviaMm, hace }),
+      );
+    } else {
+      out.push(t('sinLluvia', { dias }));
+    }
+    const mm3d = pronosticoDe.get(c.id)?.mm3d;
+    if (mm3d != null) {
+      out.push(mm3d > 0 ? t('razon.preveLluvia', { mm: mm3d }) : t('razon.sinLluviaPrevista'));
+    }
+    const dv = venceEnDias(c.expiresAt, clock);
+    if (dv !== null && dv <= 7 && motivos[c.id] !== 'vence') out.push(t('vence', { days: dv }));
+    if (i === 0 && !inicioUsado) out.push(t('razon.empieza'));
+    else if (km > 0) out.push(t(i === 0 ? 'razon.desdeSalida' : 'razon.delAnterior', { km }));
+    return out;
   }
 
   return (
@@ -270,9 +360,10 @@ export function RecorridoScreen({ now }: { now?: Date }) {
             type="button"
             data-testid="armar-recorrido"
             onClick={() => void armar()}
+            disabled={calculando}
             className="mt-6 flex min-h-16 w-full items-center justify-center rounded bg-cultivo px-4 text-lg font-bold text-white"
           >
-            {t('armar')}
+            {calculando ? t('calculando') : t('armar')}
           </button>
           {sinElegir && (
             <p role="alert" className="mt-2 text-sm text-peligro">
@@ -286,14 +377,21 @@ export function RecorridoScreen({ now }: { now?: Date }) {
         <section className="mt-8" data-testid="recorrido-resultado">
           <h2 className="text-xl">{t('resultado.titulo')}</h2>
           <p className="mt-1 font-semibold" data-testid="recorrido-total">
-            {t('resultado.total', { km: plan.totalKm, tiempo: tiempo(plan.totalMinutos) })}
+            {t(hayEstimados ? 'resultado.totalEstimado' : 'resultado.total', {
+              km: plan.totalKm,
+              tiempo: tiempo(plan.totalMinutos),
+            })}
           </p>
           <p className="text-xs text-tinta-2">{t('resultado.aviso')}</p>
+          {rutasFallaron && (
+            <p role="status" className="mt-1 text-sm text-peligro">
+              {t('resultado.rutasFallaron')}
+            </p>
+          )}
 
           <ol className="mt-3 flex flex-col gap-2" data-testid="recorrido-orden">
             {paradasOrdenadas.map((c, i) => {
               const tr = tramoDe.get(c.id);
-              const why = reordenado ? null : motivo(c, i);
               return (
                 <li
                   key={c.id}
@@ -313,10 +411,17 @@ export function RecorridoScreen({ now }: { now?: Date }) {
                       {i === 0 && !inicioUsado
                         ? t('resultado.primero')
                         : tr
-                          ? t('resultado.tramo', { km: tr.km, tiempo: tiempo(tr.minutos) })
+                          ? `${t('resultado.tramo', { km: tr.km, tiempo: tiempo(tr.minutos) })} · ${t(`resultado.fuente.${tr.fuente}`)}`
                           : ''}
                     </span>
-                    {why && <span className="block text-sm">{why}</span>}
+                    <ul
+                      className="mt-1 list-disc pl-5 text-sm text-tinta-2"
+                      data-testid="parada-razones"
+                    >
+                      {razones(c, i, tr?.km ?? 0, !reordenado).map((r) => (
+                        <li key={r}>{r}</li>
+                      ))}
+                    </ul>
                   </div>
                   <div className="flex shrink-0 flex-col">
                     <button
@@ -362,6 +467,40 @@ export function RecorridoScreen({ now }: { now?: Date }) {
               }))}
               inicio={inicioUsado}
             />
+          </div>
+          <div
+            className="mt-4 rounded border p-3 text-xs text-tinta-2"
+            data-testid="recorrido-fuentes"
+          >
+            <p className="font-semibold">{t('fuentes.titulo')}</p>
+            <ul className="mt-1 list-disc pl-4">
+              <li>
+                {hayEstimados
+                  ? t('fuentes.distanciasEstimadas')
+                  : t('fuentes.distancias', { proveedor: datos?.rutasProveedor ?? '' })}
+              </li>
+              <li>{t('fuentes.lluviaReciente', { dias })}</li>
+              <li>
+                {datos?.pronosticoFuente ? (
+                  <>
+                    {t('fuentes.pronostico', {
+                      nombre: datos.pronosticoFuente.nombre,
+                      licencia: datos.pronosticoFuente.licencia,
+                    })}{' '}
+                    <a
+                      href={datos.pronosticoFuente.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="underline"
+                    >
+                      {datos.pronosticoFuente.url}
+                    </a>
+                  </>
+                ) : (
+                  t('fuentes.sinPronostico')
+                )}
+              </li>
+            </ul>
           </div>
           {gmaps && (
             <a

@@ -70,6 +70,12 @@ const EnvSchema = z.object({
   SUPERADMIN_MODE: z.enum(['on', 'off']).default('off'),
   SUPERADMIN_EMAILS: z.string().optional(),
   SUPERADMIN_ACCESS_KEY: z.string().min(8).optional(),
+  // Planificador de recorridos. Clave de ArcGIS SOLO para el servidor, con los privilegios de
+  // ruteo (Routing y Origin-Destination Cost Matrix); no es la clave del mapa del navegador. Sin
+  // ella las distancias son estimadas en línea recta.
+  ARCGIS_ROUTING_API_KEY: z.string().min(20).optional(),
+  // Pronóstico de lluvia: `metno` (MET Norway, CC BY 4.0, uso comercial permitido) o `off`.
+  FORECAST_PROVIDER: z.enum(['metno', 'off']).default('metno'),
   TRUST_PROXY: z
     .enum(['true', 'false'])
     .optional()

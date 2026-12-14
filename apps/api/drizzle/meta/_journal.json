@@ -71,6 +71,13 @@
       "when": 1797274133027,
       "tag": "0009_faithful_thunderbolt",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797276530779,
+      "tag": "0010_ancient_vermin",
+      "breakpoints": true
     }
   ]
 }

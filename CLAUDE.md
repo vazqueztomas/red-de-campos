@@ -117,8 +117,11 @@ Todos comparten el mismo Postgres local. Cada agente exporta un `TEST_DB_NS` pro
 
 ## Planificador de recorridos
 
-- Web `/recorrido` (botón en el inicio); API `GET /v1/me/recorrido/campos?dias=5` (`modules/recorrido`): mis campos con acceso vigente, ubicación real y lluvia cargada a mano de los últimos días.
-- El orden se calcula en el navegador con `@campos/shared/recorrido` (haversine × 1,3, vecino más cercano + 2-opt; sin servicio de rutas ni costo, funciona offline). Reglas: accesos que vencen en ≤7 días primero, campos con ≥20 mm recientes al final. Reordenar a mano y link a Google Maps (sin clave).
+- Web `/recorrido` (botón en el inicio). API (`modules/recorrido`): `GET /v1/me/recorrido/campos?dias=5` (mis campos con acceso vigente, ubicación real y lluvia cargada a mano) y `GET /v1/me/recorrido/datos?ids=a,b&lat=&lng=` (km y minutos por camino entre todos los pares, más lluvia prevista a 3 y 7 días; es GET para que ande en "ver como").
+- El orden se calcula en el navegador con `@campos/shared/recorrido` (vecino más cercano + 2-opt sobre los km por camino que manda el servidor). Grupos: acceso que vence en ≤7 días → seco con ≥10 mm previstos en 3 días ("antes de que llueva") → seco → mojado (≥20 mm recientes). Reordenar a mano y link a Google Maps (sin clave).
+- Decisión de Tomas (14/12): por ahora las distancias quedan en línea recta (estimadas); el ruteo real está construido pero apagado hasta que haya `ARCGIS_ROUTING_API_KEY`. La landing no promete rutas por camino.
+- Ruteo: ArcGIS, matriz origen-destino, SOLO con `ARCGIS_ROUTING_API_KEY` (clave de servidor con privilegios Routing y Origin-Destination Cost Matrix; NO es la clave del mapa del navegador). Cuesta USD 0,05 por 1.000 pares (un recorrido de 12 campos son 169 pares ≈ USD 0,008), cachea cada par 180 días en `ruta_cache` y limita a 20 cálculos por persona por hora. Sin clave, sin créditos o con error, todo vuelve a línea recta × 1,3 marcado "estimado". La respuesta de `solveODCostMatrix` está parseada según la documentación y no se verificó contra el servicio real.
+- Pronóstico: MET Norway Locationforecast (CC BY 4.0, uso comercial permitido, sin clave; `FORECAST_PROVIDER=metno|off`, default `metno`). Se pide por celda de 0,1° sobre la ubicación PÚBLICA, caché de 3 h en `pronostico_cache`, User-Agent con el sitio. Cada dato se muestra con su fuente.
 
 ## Modo demo ("ver como")
 

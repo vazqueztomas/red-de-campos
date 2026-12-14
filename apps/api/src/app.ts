@@ -11,6 +11,7 @@ import { registerResolveSession } from './modules/auth/session';
 import type { ClimaProvider } from './modules/clima/provider';
 import type { Jobs } from './modules/jobs';
 import type { Mailer } from './modules/mailer';
+import type { RecorridoProviders } from './modules/recorrido/providers';
 import type { Storage } from './modules/storage';
 import csrfPlugin from './plugins/csrf';
 import depsPlugin from './plugins/deps';
@@ -24,6 +25,8 @@ export interface AppDeps {
   jobs: Jobs;
   /** Clima diario por celda (default: NASA POWER). Los tests lo reemplazan por un fake. */
   clima?: ClimaProvider;
+  /** Ruteo y pronóstico del planificador de recorridos (default: según la config). */
+  recorrido?: RecorridoProviders;
 }
 
 const here = dirname(fileURLToPath(import.meta.url));
