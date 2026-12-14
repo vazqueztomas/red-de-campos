@@ -51,8 +51,6 @@
     "horas": "{h} h {m} min"
   },
   "calculando": "Calculando rutas…",
-  "lluviaCorta": "Llovió {mm, number} mm en {dias} días",
-  "pronosticoCorto": "prevista: {mm, number} mm en 3 días",
   "fuentes": {
     "titulo": "De dónde sale cada dato",
     "distancias": "Kilómetros y tiempos por camino: {proveedor}.",
@@ -60,5 +58,14 @@
     "lluviaReciente": "Lluvia reciente: lo cargado en los pluviómetros del campo en los últimos {dias} días.",
     "pronostico": "Lluvia prevista: {nombre} ({licencia}).",
     "sinPronostico": "Lluvia prevista: no hay pronóstico disponible ahora."
+  },
+  "razon": {
+    "llovio": "Llovió {mm, number} mm",
+    "llovioHace": "Llovió {mm, number} mm, la última lluvia fue {hace, plural, =0 {hoy} =1 {ayer} other {hace # días}}",
+    "preveLluvia": "Se esperan {mm, number} mm en los próximos 3 días",
+    "sinLluviaPrevista": "No se espera lluvia en los próximos 3 días",
+    "empieza": "Es el mejor campo para empezar",
+    "desdeSalida": "A {km, number} km de donde salís",
+    "delAnterior": "A {km, number} km del campo anterior"
   }
 }

@@ -194,10 +194,34 @@ describe('RecorridoScreen', () => {
     expect(
       screen.getByText('Antes de que llueva: se esperan 18,5 mm en los próximos 3 días.'),
     ).toBeTruthy();
-    expect(screen.getByText(/prevista: 18,5 mm en 3 días/)).toBeTruthy();
+    expect(screen.getByText('Se esperan 18,5 mm en los próximos 3 días')).toBeTruthy();
+    expect(screen.getByText('No se espera lluvia en los próximos 3 días')).toBeTruthy();
     expect(screen.getByTestId('recorrido-fuentes').textContent).toContain(
       'MET Noruega (CC BY 4.0)',
     );
+  });
+
+  it('lista las razones de cada campo: lluvia con hace cuántos días, distancia y por qué va primero', async () => {
+    await setup([
+      campo('1', 'Campo de Tomas', -60.0, { lluviaMm: 12, ultimaLluvia: '2026-12-10' }),
+      campo('2', 'Campo de Patricio', -60.2, { lluviaMm: 14, ultimaLluvia: '2026-12-11' }),
+    ]);
+    fireEvent.click(screen.getByText('Elegir todos'));
+    fireEvent.click(screen.getByTestId('armar-recorrido'));
+    await act(async () => {});
+    const razones = within(screen.getByTestId('recorrido-orden'))
+      .getAllByTestId('parada-razones')
+      .map((ul) =>
+        within(ul)
+          .getAllByRole('listitem')
+          .map((li) => li.textContent),
+      );
+    expect(razones).toHaveLength(2);
+    const todas = razones.flat();
+    expect(todas).toContain('Llovió 12 mm, la última lluvia fue hace 3 días');
+    expect(todas).toContain('Llovió 14 mm, la última lluvia fue hace 2 días');
+    expect(todas).toContain('Es el mejor campo para empezar');
+    expect(todas.some((r) => /^A [\d,]+ km del campo anterior$/.test(r ?? ''))).toBe(true);
   });
 
   it('desde mi ubicación usa la posición del dispositivo', async () => {

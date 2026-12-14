@@ -31,6 +31,16 @@ function venceEnDias(expiresAt: string | null, now: Date): number | null {
   return Math.max(0, Math.ceil((new Date(expiresAt).getTime() - now.getTime()) / DAY_MS));
 }
 
+/** Días desde la última lluvia cargada (fechas AR, UTC−3); null si no hay dato. */
+function haceDiasDesde(ultima: string | null, now: Date): number | null {
+  if (!ultima) return null;
+  const hoy = new Date(now.getTime() - 3 * 3_600_000).toISOString().slice(0, 10);
+  return Math.max(
+    0,
+    Math.round((Date.parse(`${hoy}T00:00:00Z`) - Date.parse(`${ultima}T00:00:00Z`)) / DAY_MS),
+  );
+}
+
 function aParada(c: RecorridoCampoDto, now: Date, mm3d: number | null = null): Parada {
   return {
     pronosticoMm: mm3d,
@@ -217,6 +227,34 @@ export function RecorridoScreen({ now }: { now?: Date }) {
     return null;
   }
 
+  const haceDias = (u: string | null) => haceDiasDesde(u, clock);
+
+  /** Lista de por qué cada campo va en su lugar (en palabras simples). */
+  function razones(c: RecorridoCampoDto, i: number, km: number, conMotivo: boolean): string[] {
+    const out: string[] = [];
+    const m = conMotivo ? motivo(c) : null;
+    if (m) out.push(m);
+    if (c.lluviaMm !== null) {
+      const hace = haceDias(c.ultimaLluvia);
+      out.push(
+        hace === null
+          ? t('razon.llovio', { mm: c.lluviaMm })
+          : t('razon.llovioHace', { mm: c.lluviaMm, hace }),
+      );
+    } else {
+      out.push(t('sinLluvia', { dias }));
+    }
+    const mm3d = pronosticoDe.get(c.id)?.mm3d;
+    if (mm3d != null) {
+      out.push(mm3d > 0 ? t('razon.preveLluvia', { mm: mm3d }) : t('razon.sinLluviaPrevista'));
+    }
+    const dv = venceEnDias(c.expiresAt, clock);
+    if (dv !== null && dv <= 7 && motivos[c.id] !== 'vence') out.push(t('vence', { days: dv }));
+    if (i === 0 && !inicioUsado) out.push(t('razon.empieza'));
+    else if (km > 0) out.push(t(i === 0 ? 'razon.desdeSalida' : 'razon.delAnterior', { km }));
+    return out;
+  }
+
   return (
     <main className="mx-auto max-w-2xl p-4">
       <h1 className="text-2xl">{t('title')}</h1>
@@ -354,7 +392,6 @@ export function RecorridoScreen({ now }: { now?: Date }) {
           <ol className="mt-3 flex flex-col gap-2" data-testid="recorrido-orden">
             {paradasOrdenadas.map((c, i) => {
               const tr = tramoDe.get(c.id);
-              const why = reordenado ? null : motivo(c);
               return (
                 <li
                   key={c.id}
@@ -377,14 +414,14 @@ export function RecorridoScreen({ now }: { now?: Date }) {
                           ? `${t('resultado.tramo', { km: tr.km, tiempo: tiempo(tr.minutos) })} · ${t(`resultado.fuente.${tr.fuente}`)}`
                           : ''}
                     </span>
-                    <span className="block text-sm text-tinta-2" data-testid="parada-lluvia">
-                      {c.lluviaMm !== null
-                        ? t('lluviaCorta', { mm: c.lluviaMm, dias })
-                        : t('sinLluvia', { dias })}
-                      {pronosticoDe.get(c.id)?.mm3d != null &&
-                        ` · ${t('pronosticoCorto', { mm: pronosticoDe.get(c.id)?.mm3d ?? 0 })}`}
-                    </span>
-                    {why && <span className="block text-sm">{why}</span>}
+                    <ul
+                      className="mt-1 list-disc pl-5 text-sm text-tinta-2"
+                      data-testid="parada-razones"
+                    >
+                      {razones(c, i, tr?.km ?? 0, !reordenado).map((r) => (
+                        <li key={r}>{r}</li>
+                      ))}
+                    </ul>
                   </div>
                   <div className="flex shrink-0 flex-col">
                     <button
