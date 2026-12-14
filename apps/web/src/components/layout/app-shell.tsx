@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
+import { BetaBadge } from '@/components/brand/beta-badge';
 import { LogoSimbolo } from '@/components/brand/logo';
 import { useAuth } from '@/features/auth/auth-provider';
 import { EmailVerificationBanner } from '@/features/auth/email-verification-banner';
@@ -13,6 +14,7 @@ import { ImpersonationBanner } from '@/features/superadmin/impersonation-banner'
 import { api } from '@/lib/api';
 import { clearOfflineData } from '@/lib/offline';
 import { paths } from '@/lib/routes';
+import { APP_VERSION } from '@/lib/version';
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const t = useTranslations('common');
@@ -40,6 +42,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           >
             <LogoSimbolo className="size-7 shrink-0 text-paja" />
             <span className="max-[420px]:sr-only">{t('appName')}</span>
+            <BetaBadge tono="oscuro" />
           </Link>
           <nav className="flex items-center gap-1 text-sm font-semibold [&>a]:flex [&>a]:min-h-14 [&>a]:items-center [&>a]:px-2 [&>button]:min-h-14 [&>button]:whitespace-nowrap [&>button]:px-2">
             <Link href={paths.buscar()}>{t('nav.search')}</Link>
@@ -58,6 +61,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <EmailVerificationBanner />
       <OutboxIndicator />
       <div className="flex-1">{children}</div>
+      {!landing && (
+        <footer className="px-4 py-3 text-center text-xs text-tinta/70">
+          <p data-testid="app-version">{t('beta.version', { version: APP_VERSION })}</p>
+          <p>{t('beta.aviso')}</p>
+        </footer>
+      )}
     </div>
   );
 }

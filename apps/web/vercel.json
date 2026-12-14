@@ -1,0 +1,4 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "ignoreCommand": "if [ \"$VERCEL_ENV\" = production ] && ! printf '%s' \"$VERCEL_GIT_COMMIT_MESSAGE\" | grep -q '^chore(release)'; then exit 0; else exit 1; fi"
+}

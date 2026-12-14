@@ -1,5 +1,9 @@
 {
   "appName": "Tranquera",
+  "beta": {
+    "version": "Tranquera v{version} BETA",
+    "aviso": "Versión de prueba: puede tener errores. ¡Gracias por contarnos qué opinás!"
+  },
   "loading": "Cargando…",
   "pending": "Pantalla pendiente",
   "pendingBody": "Esta pantalla se implementa en la tarea {task} del plan.",
