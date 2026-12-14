@@ -24,6 +24,8 @@ export interface CampoResumen {
   ultimaLluvia: { fecha: string; mm: number } | null | undefined;
   /** Lluvia acumulada del mes en curso. */
   mesMm: number | null;
+  /** El campo tiene lluvias en más de un pluviómetro (el mes es el del que más acumuló). */
+  variosPluviometros?: boolean;
   /** Días desde la última lluvia de 10 mm o más (null si no se sabe o no hubo). */
   diasDesdeLluviaFuerte: number | null;
   /** Fecha del análisis de suelo más reciente (`undefined` = no hay ninguno). */

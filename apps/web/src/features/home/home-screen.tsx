@@ -81,7 +81,10 @@ function CampoCard({
             />
           )}
           {r.mesMm !== null && (
-            <Dato label={t('tarjeta.mes')} value={t('tarjeta.mesValor', { mm: fmtMm(r.mesMm) })} />
+            <Dato
+              label={r.variosPluviometros ? t('tarjeta.mesVarios') : t('tarjeta.mes')}
+              value={t('tarjeta.mesValor', { mm: fmtMm(r.mesMm) })}
+            />
           )}
           {r.diasDesdeLluviaFuerte !== null && (
             <Dato

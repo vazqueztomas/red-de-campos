@@ -42,8 +42,13 @@ function router(items: unknown[], over: Record<string, unknown> = {}): Handler {
         return value;
       }
     }
-    if (path.endsWith('/lluvias')) return { lluvias: [{ fecha: '2026-12-12', mm: 12.5 }] };
-    if (path.endsWith('/acumulados')) return { meses: [{ periodo: '2026-12', mmTotal: 40 }] };
+    if (path.endsWith('/lluvias'))
+      return {
+        lluvias: [
+          { fecha: '2026-12-12', mm: 12.5, pluviometroId: 'p1' },
+          { fecha: '2026-12-01', mm: 27.5, pluviometroId: 'p1' },
+        ],
+      };
     if (path.endsWith('/clima/resumen')) return { diasDesdeLluviaFuerte: 3 };
     if (path.endsWith('/analisis-suelo')) return { analisis: [{ fecha: '2026-06-01' }] };
     if (path.endsWith('/access-requests')) return { items: [] };
@@ -102,10 +107,27 @@ describe('HomeScreen', () => {
     await setup();
     const datos = screen.getByTestId('campo-datos').textContent ?? '';
     expect(datos).toContain('12,5 mm');
-    expect(datos).toContain('40 mm');
+    // Las lluvias están en un pluviómetro (no en la serie "sin pluviómetro"): igual se suman.
+    expect(datos).toContain('Este mes40 mm');
     expect(datos).toContain('hace 3 días');
     expect(datos).toContain('del ');
     expect(screen.getByText('Hola, Tomás')).toBeTruthy();
+  });
+
+  it('con varios pluviómetros toma el que más acumuló y lo aclara', async () => {
+    handler = router([item('1', 'La Esperanza', 'responsable', null)], {
+      '/lluvias': {
+        lluvias: [
+          { fecha: '2026-12-13', mm: 12.5, pluviometroId: 'a' },
+          { fecha: '2026-12-01', mm: 30, pluviometroId: 'a' },
+          { fecha: '2026-12-05', mm: 10, pluviometroId: 'b' },
+          { fecha: '2026-11-20', mm: 99, pluviometroId: 'b' },
+        ],
+      },
+    });
+    await setup();
+    const datos = screen.getByTestId('campo-datos').textContent ?? '';
+    expect(datos).toContain('pluviómetro con más lluvia)42,5 mm');
   });
 
   it('usuario nuevo: propone cargar el campo y muestra los primeros pasos', async () => {
