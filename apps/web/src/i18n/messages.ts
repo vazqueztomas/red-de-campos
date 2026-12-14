@@ -12,6 +12,7 @@ import lluvias from '../../messages/es-AR/lluvias.json';
 import notificaciones from '../../messages/es-AR/notificaciones.json';
 import novedades from '../../messages/es-AR/novedades.json';
 import outbox from '../../messages/es-AR/outbox.json';
+import recorrido from '../../messages/es-AR/recorrido.json';
 import search from '../../messages/es-AR/search.json';
 import suelo from '../../messages/es-AR/suelo.json';
 import sueloReferencia from '../../messages/es-AR/sueloReferencia.json';
@@ -40,6 +41,7 @@ export const messages = {
   superadmin,
   clima,
   sueloReferencia,
+  recorrido,
 };
 
 export const LOCALE = 'es-AR';

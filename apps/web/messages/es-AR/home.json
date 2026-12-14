@@ -13,6 +13,9 @@
   "search": {
     "cta": "Buscar un campo"
   },
+  "recorrido": {
+    "cta": "Planificar recorrido"
+  },
   "role": {
     "responsable": "Responsable",
     "editor": "Editor",

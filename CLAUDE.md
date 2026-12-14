@@ -114,6 +114,11 @@ En el entorno de la Ola 0 el daemon de Docker no corría (`docker info` falla), 
 
 Todos comparten el mismo Postgres local. Cada agente exporta un `TEST_DB_NS` propio (ej. `export TEST_DB_NS=a3`) antes de correr tests; así no pisa `campos_template` ni `campos_test_*` de otro. Cada agente trabaja en su propio git worktree y rama `task/<id>`, no genera migraciones y no edita `app.ts`.
 
+## Planificador de recorridos
+
+- Web `/recorrido` (botón en el inicio); API `GET /v1/me/recorrido/campos?dias=5` (`modules/recorrido`): mis campos con acceso vigente, ubicación real y lluvia cargada a mano de los últimos días.
+- El orden se calcula en el navegador con `@campos/shared/recorrido` (haversine × 1,3, vecino más cercano + 2-opt; sin servicio de rutas ni costo, funciona offline). Reglas: accesos que vencen en ≤7 días primero, campos con ≥20 mm recientes al final. Reordenar a mano y link a Google Maps (sin clave).
+
 ## Modo demo ("ver como")
 
 - Guía: `docs/modo-demo.md`. Pantalla `/demo`, API `GET /v1/demo`, `POST /v1/demo/{enter,exit,reset}` (`modules/demo`).

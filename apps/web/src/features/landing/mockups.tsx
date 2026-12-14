@@ -380,3 +380,41 @@ export function MockInvitar() {
     </Screen>
   );
 }
+
+export function MockRecorrido() {
+  const paradas = [
+    ['1', 'La Esperanza', 'Salida', null],
+    ['2', 'El Ombú', '18 km · 22 min', null],
+    ['3', 'Los Tres Ceibos', '31 km · 38 min', 'Llovió 42 mm: mejor al final'],
+  ] as const;
+  return (
+    <Screen
+      label="Ejemplo de recorrido de muestreo: tres campos ordenados para visitar, con kilómetros entre uno y otro y un aviso de lluvia en el último."
+      title="Tu recorrido"
+    >
+      <p className="font-bold">49 km · aprox. 1 h de viaje</p>
+      <ol className="mt-2 flex flex-col gap-2">
+        {paradas.map(([n, nombre, tramo, aviso]) => (
+          <li key={n} className={`${card} flex items-center gap-3`}>
+            <span
+              className="flex size-8 shrink-0 items-center justify-center rounded-full bg-cultivo font-display font-extrabold text-white"
+              aria-hidden="true"
+            >
+              {n}
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate font-bold">{nombre}</span>
+              <span className="block text-xs text-tinta-2">{tramo}</span>
+              {aviso && (
+                <span className="block text-xs font-semibold text-aviso-tinta">{aviso}</span>
+              )}
+            </span>
+            <span className="text-tinta-2" aria-hidden="true">
+              ↑↓
+            </span>
+          </li>
+        ))}
+      </ol>
+    </Screen>
+  );
+}
