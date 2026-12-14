@@ -34,6 +34,9 @@ describe('proximaAccion', () => {
   it('sin campos: crear el campo', () => {
     expect(proximaAccion(estado([], {})).kind).toBe('crearCampo');
   });
+  it('profesional sin campos: buscar un campo', () => {
+    expect(proximaAccion({ ...estado([], {}), profesional: true }).kind).toBe('buscarCampo');
+  });
   it('lo sin enviar va antes que todo', () => {
     const a = proximaAccion(estado([campo('1')], { '1': res({ solicitudesPendientes: 2 }) }, 2));
     expect(a.kind).toBe('sincronizar');

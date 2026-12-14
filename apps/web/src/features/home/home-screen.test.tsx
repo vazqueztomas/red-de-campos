@@ -16,9 +16,10 @@ vi.mock('@/lib/api', () => ({
   },
 }));
 vi.mock('@/features/auth/auth-provider', () => ({
-  useAuth: () => ({ status: 'authenticated', user: { nombre: 'Tomás' } }),
+  useAuth: () => ({ status: 'authenticated', user: { nombre: 'Tomás', actividad } }),
 }));
 vi.mock('@/features/outbox/use-outbox', () => ({ useOutbox: () => outboxItems }));
+let actividad = 'productor';
 let outboxItems: { campoId: string }[] = [];
 
 const NOW = new Date('2026-12-13T12:00:00Z');
@@ -71,6 +72,7 @@ beforeEach(() => {
   handler = () => ({});
   failAll = false;
   outboxItems = [];
+  actividad = 'productor';
   localStorage.clear();
 });
 afterEach(cleanup);
@@ -133,10 +135,22 @@ describe('HomeScreen', () => {
   it('usuario nuevo: propone cargar el campo y muestra los primeros pasos', async () => {
     handler = router([]);
     await setup();
-    expect(screen.getByText('Todavía no cargaste ningún campo.')).toBeTruthy();
     expect(screen.getByTestId('proxima-accion').dataset.kind).toBe('crearCampo');
-    expect(screen.getByTestId('crear-primer-campo')).toBeTruthy();
+    // Sin campos no se repite la invitación a cargar uno: ni botón extra ni sección vacía.
+    expect(screen.queryByTestId('crear-primer-campo')).toBeNull();
+    expect(screen.queryByTestId('mis-campos')).toBeNull();
+    expect(screen.getAllByText('Cargar mi campo')).toHaveLength(1);
     expect(screen.getByTestId('primeros-pasos').textContent).toContain('0 de 4 listos');
+  });
+
+  it('profesional sin campos: propone buscar un campo y no cargar el suyo', async () => {
+    actividad = 'agronomo';
+    handler = router([]);
+    await setup();
+    const a = screen.getByTestId('proxima-accion');
+    expect(a.dataset.kind).toBe('buscarCampo');
+    expect(a.textContent).not.toContain('Cargar mi campo');
+    expect(screen.queryByTestId('primeros-pasos')).toBeNull();
   });
 
   it('prioriza responder solicitudes de acceso', async () => {

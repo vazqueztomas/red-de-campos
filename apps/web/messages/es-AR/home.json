@@ -89,6 +89,8 @@
   },
   "pasos": {
     "titulo": "Primeros pasos",
+    "hecho": "Hecho",
+    "pendiente": "Pendiente",
     "progreso": "{hechos} de {total} listos",
     "campo": "Cargar tu campo",
     "lluvia": "Anotar una lluvia",
