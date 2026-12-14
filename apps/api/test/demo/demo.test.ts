@@ -28,7 +28,7 @@ function applyCookies(jar: string, res: LightMyRequestResponse): string {
       }),
   );
   for (const c of res.cookies) {
-    const expired = c.expires && new Date(c.expires).getTime() <= Date.now();
+    const expired = c.expires && new Date(c.expires).getTime() <= clock.now().getTime();
     if (!c.value || expired) map.delete(c.name);
     else map.set(c.name, c.value);
   }
