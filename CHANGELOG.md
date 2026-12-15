@@ -1,3 +1,9 @@
+## [0.7.0](https://github.com/vazqueztomas/red-de-campos/compare/v0.6.1...v0.7.0) (2026-12-15)
+
+### Features
+
+* **labores:** calendario de labores por lote ([#49](https://github.com/vazqueztomas/red-de-campos/issues/49)) ([ae7544a](https://github.com/vazqueztomas/red-de-campos/commit/ae7544abb9ae792d37408839ea0a74dfb2c25416))
+
 ## [0.6.1](https://github.com/vazqueztomas/red-de-campos/compare/v0.6.0...v0.6.1) (2026-12-15)
 
 ### Bug Fixes
