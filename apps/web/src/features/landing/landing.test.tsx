@@ -62,6 +62,18 @@ describe('bitácora de visitas', () => {
   });
 });
 
+describe('directorio de profesionales', () => {
+  it('se muestra como función disponible, con su ejemplo', () => {
+    renderEs(<Landing />);
+    expect(
+      screen.getByRole('heading', { name: /Encontrá a un muestreador o agrónomo/ }),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole('img', { name: /Ejemplo del directorio de profesionales/ }),
+    ).toBeTruthy();
+  });
+});
+
 describe('HomeGate', () => {
   it('muestra la landing sin sesión, el inicio con sesión y "Cargando" mientras tanto', () => {
     const ver = (status: string) => {

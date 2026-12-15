@@ -16,6 +16,7 @@ import notificaciones from '../../messages/es-AR/notificaciones.json';
 import novedades from '../../messages/es-AR/novedades.json';
 import opiniones from '../../messages/es-AR/opiniones.json';
 import outbox from '../../messages/es-AR/outbox.json';
+import profesionales from '../../messages/es-AR/profesionales.json';
 import recorrido from '../../messages/es-AR/recorrido.json';
 import search from '../../messages/es-AR/search.json';
 import suelo from '../../messages/es-AR/suelo.json';
@@ -52,6 +53,7 @@ export const messages = {
   recorrido,
   informe,
   visitas,
+  profesionales,
 };
 
 export const LOCALE = 'es-AR';

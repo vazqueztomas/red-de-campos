@@ -290,6 +290,13 @@ export function HomeScreen({ now }: { now?: Date }) {
             {t('visitas.cta')}
           </Link>
           <Link
+            href={paths.profesionales()}
+            data-testid="directorio-profesionales"
+            className="inline-flex min-h-12 shrink-0 items-center rounded border-[1.5px] border-linea-fuerte bg-superficie px-4 font-semibold"
+          >
+            {t('profesionales.cta')}
+          </Link>
+          <Link
             href={paths.recorrido()}
             data-testid="planificar-recorrido"
             className="inline-flex min-h-12 shrink-0 items-center rounded border-[1.5px] border-linea-fuerte bg-superficie px-4 font-semibold"

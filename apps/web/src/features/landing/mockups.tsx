@@ -497,6 +497,32 @@ export function MockVisitas() {
   );
 }
 
+export function MockProfesionales() {
+  const perfiles = [
+    ['María Gómez', 'Muestreadora · Suelos, plagas', 'Buenos Aires · 14 campos visitados'],
+    ['Pablo Ruiz', 'Agrónomo · Maíz, soja', 'Córdoba · 9 campos visitados'],
+  ] as const;
+  return (
+    <Screen
+      label="Ejemplo del directorio de profesionales: cada perfil con nombre, tipo, especialidades, zona y cantidad de campos visitados, y el botón Invitar a mi campo."
+      title="Profesionales"
+    >
+      <ul className="flex flex-col gap-2">
+        {perfiles.map(([nombre, tipo, zona]) => (
+          <li key={nombre} className={card}>
+            <span className="block font-bold">{nombre}</span>
+            <span className="block text-xs text-tinta-2">{tipo}</span>
+            <span className="mt-1 block text-sm">{zona}</span>
+            <span className="mt-2 inline-block rounded border-[1.5px] border-linea-fuerte px-2 py-1 text-xs font-bold">
+              Invitar a mi campo
+            </span>
+          </li>
+        ))}
+      </ul>
+    </Screen>
+  );
+}
+
 export function MockZona() {
   const celdas = [
     ['bg-[#dbe9f6]', 'bg-[#a3c9e8]', 'bg-[#5b9fd3]', 'bg-[#a3c9e8]'],

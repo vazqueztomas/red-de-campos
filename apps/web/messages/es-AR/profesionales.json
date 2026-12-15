@@ -1,0 +1,78 @@
+{
+  "directorio": {
+    "titulo": "Profesionales",
+    "intro": "Muestreadores, agrónomos y contratistas que eligieron aparecer acá. Mirá su zona y su experiencia, y dale acceso a tu campo si querés trabajar con alguien.",
+    "miPerfil": "Mi perfil profesional",
+    "buscar": "Buscar por nombre o especialidad",
+    "tipo": "Tipo",
+    "todosTipos": "Todos",
+    "provincia": "Provincia",
+    "todasProvincias": "Todas",
+    "partido": "Partido",
+    "todosPartidos": "Todos",
+    "cargando": "Cargando…",
+    "vacio": "Todavía no hay profesionales que coincidan. Probá con otra búsqueda.",
+    "error": "No pudimos cargar el directorio. Probá de nuevo en un rato.",
+    "masResultados": "Ver más"
+  },
+  "tipos": {
+    "muestreador": "Muestreador",
+    "agronomo": "Agrónomo",
+    "contratista": "Contratista",
+    "otro": "Otro"
+  },
+  "card": {
+    "zona": "Zona: {zonas}",
+    "sinZona": "Sin zona indicada",
+    "campos": "{n, plural, =0 {Todavía sin campos en Tranquera} one {1 campo visitado} other {# campos visitados}}",
+    "partidos": "Partidos: {lista}",
+    "invitar": "Invitar a mi campo"
+  },
+  "invitar": {
+    "campo": "Campo",
+    "elegirCampo": "Elegí un campo",
+    "sinCampos": "Necesitás ser responsable de un campo para invitar a alguien.",
+    "rol": "¿Qué puede hacer?",
+    "roles": {
+      "lector": "Ver la información",
+      "editor": "Ver y cargar datos"
+    },
+    "dias": "Cuánto dura el acceso",
+    "diasOpciones": {
+      "30": "30 días",
+      "90": "90 días",
+      "365": "1 año",
+      "none": "Sin vencimiento"
+    },
+    "aviso": "{nombre} va a recibir un aviso en la app y entra a tu campo al instante. Podés quitarle el acceso cuando quieras.",
+    "enviar": "Dar acceso",
+    "enviando": "Dando acceso…",
+    "ok": "Listo: {nombre} ya tiene acceso a {campo}.",
+    "cancelar": "Cancelar",
+    "error": "No pudimos dar el acceso. Probá de nuevo."
+  },
+  "perfil": {
+    "titulo": "Mi perfil profesional",
+    "intro": "Es opcional. Si lo activás, otros usuarios con sesión pueden encontrarte y darte acceso a su campo. Nunca mostramos tu email ni tu teléfono, ni los nombres o ubicaciones de los campos donde trabajaste.",
+    "visible": "Aparecer en el directorio de profesionales",
+    "visibleAyuda": "Lo podés apagar cuando quieras.",
+    "moderado": "Un administrador ocultó tu perfil. Escribinos desde “Opiniones” si querés revisarlo.",
+    "tipo": "¿Qué sos?",
+    "especialidades": "Especialidades (separadas por coma)",
+    "especialidadesAyuda": "Por ejemplo: suelos, plagas, maíz, siembra directa. Hasta 8.",
+    "bio": "Presentación breve",
+    "bioPlaceholder": "Contá en pocas palabras qué hacés y cómo trabajás.",
+    "bioRestan": "{n} caracteres restantes",
+    "zona": "Zona donde trabajás",
+    "provincia": "Provincia",
+    "sinProvincia": "Sin indicar",
+    "partidos": "Partidos (opcional)",
+    "campos": "{n, plural, =0 {Todavía no tenés acceso a campos de otras personas.} one {Trabajaste en 1 campo.} other {Trabajaste en # campos.}} Este número se calcula solo y es lo único que se muestra de ellos.",
+    "guardar": "Guardar perfil",
+    "guardando": "Guardando…",
+    "guardado": "Perfil guardado.",
+    "verDirectorio": "Ver el directorio",
+    "error": "No pudimos guardar el perfil. Revisá los datos y probá de nuevo.",
+    "cargando": "Cargando…"
+  }
+}
