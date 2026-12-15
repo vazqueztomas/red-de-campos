@@ -13,7 +13,8 @@
       "!**/drizzle/meta",
       "!**/next-env.d.ts",
       "!pnpm-lock.yaml",
-      "!docs"
+      "!docs",
+      "!CHANGELOG.md"
     ]
   },
   "formatter": {
