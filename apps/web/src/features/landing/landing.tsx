@@ -515,6 +515,10 @@ export function Landing() {
               visual={<MockAviso />}
             />
             <Tarjeta
+              title="La lluvia de hoy en un toque"
+              text="Desde el inicio tocás 5, 10, 20 o 30 mm (o “Sin lluvia”) y queda cargada para hoy. Si te equivocaste, tenés unos segundos para deshacer. Sin señal queda en espera y se envía sola. En el celular instalado, mantené apretado el ícono para cargar la lluvia directo."
+            />
+            <Tarjeta
               title="Un inicio que te dice qué hacer"
               text="Al entrar ves lo próximo para hacer: cargar la lluvia, responder a quien pidió acceso o sumar un análisis de suelo. Cada campo muestra su última lluvia, lo acumulado del mes y cuándo cayó la última lluvia fuerte, y si recién empezás hay una lista de primeros pasos."
             />
