@@ -176,6 +176,13 @@ export function FichaPublicaPage({ id }: { id: string }) {
           nombre={ficha.name}
         />
         <p className="mt-1 text-xs text-tinta-2">{t('ubicacionAviso')}</p>
+        <Link
+          href={paths.climaZona(id)}
+          className={`${btnSecondary} mt-2`}
+          data-testid="ver-pronostico"
+        >
+          {t('verPronostico')}
+        </Link>
       </section>
 
       {ficha.contactoDisponible && (

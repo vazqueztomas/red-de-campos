@@ -17,6 +17,9 @@
   "recorrido": {
     "cta": "Planificar recorrido"
   },
+  "climaZona": {
+    "cta": "Lluvias y pronóstico"
+  },
   "role": {
     "responsable": "Responsable",
     "editor": "Editor",

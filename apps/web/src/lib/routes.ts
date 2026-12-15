@@ -45,6 +45,7 @@ export const ROUTES = {
   novedadNueva: { pattern: '/campos/[id]/novedades/nueva', access: 'auth', task: '8.7' },
   notificaciones: { pattern: '/notificaciones', access: 'auth', task: '8.9' },
   recorrido: { pattern: '/recorrido', access: 'auth', task: 'recorrido' },
+  climaZona: { pattern: '/clima', access: 'auth', task: 'clima-zona' },
   adminReportes: { pattern: '/admin/reportes', access: 'admin', task: '8.9' },
   opiniones: { pattern: '/opiniones', access: 'public', task: 'opiniones' },
   offline: { pattern: '/~offline', access: 'public', task: '9.1' },
@@ -82,6 +83,7 @@ export const paths = {
   sueloNuevo: (id: string) => `/campos/${id}/suelo/nuevo`,
   novedadNueva: (id: string) => `/campos/${id}/novedades/nueva`,
   recorrido: () => '/recorrido',
+  climaZona: (campoId?: string) => (campoId ? `/clima?campo=${campoId}` : '/clima'),
   opiniones: (desde?: string) =>
     desde ? `/opiniones?desde=${encodeURIComponent(desde)}` : '/opiniones',
   demo: () => '/demo',

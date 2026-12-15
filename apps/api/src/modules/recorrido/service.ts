@@ -9,16 +9,15 @@ import {
 } from '@campos/shared/recorrido';
 import { and, eq, gt, inArray, isNull, sql } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
-import { campos, pronosticoCache, rutaCache } from '../../db/schema';
+import { campos, rutaCache } from '../../db/schema';
 import { authorize } from '../access/authorize';
 import { createRateLimiter } from '../auth/rate-limit';
 import { selectCampos } from '../campos/queries';
+import { tramosDeCelda } from '../pronostico/service';
 import { lluviaPrevista, type Pt, type RecorridoProviders, type TramoLluvia } from './providers';
 
 /** Una ruta por calles casi no cambia: se reutiliza por 180 días. */
 const RUTA_TTL_MS = 180 * 86_400_000;
-/** MET pide no consultar de más: el pronóstico se reutiliza por 3 horas. */
-const PRONOSTICO_TTL_MS = 3 * 3_600_000;
 /** Tope de cálculos reales de ruta por persona, para acotar el gasto de créditos de ArcGIS. */
 const RUTAS_POR_HORA = 20;
 
@@ -150,28 +149,7 @@ export async function getRecorridoDatos(
     const datos = new Map<string, TramoLluvia[] | null>();
     await Promise.all(
       [...celdas.entries()].map(async ([key, celda]) => {
-        const [cached] = await app.db
-          .select()
-          .from(pronosticoCache)
-          .where(eq(pronosticoCache.key, key));
-        if (cached && now.getTime() - cached.fetchedAt.getTime() < PRONOSTICO_TTL_MS) {
-          datos.set(key, cached.data);
-          return;
-        }
-        try {
-          const fresh = await fp.fetch(celda);
-          await app.db
-            .insert(pronosticoCache)
-            .values({ key, data: fresh, fetchedAt: now })
-            .onConflictDoUpdate({
-              target: pronosticoCache.key,
-              set: { data: fresh, fetchedAt: now },
-            });
-          datos.set(key, fresh);
-        } catch (err) {
-          app.log.warn({ err }, 'recorrido: falló el pronóstico');
-          datos.set(key, cached?.data ?? null);
-        }
+        datos.set(key, await tramosDeCelda(app, fp, celda, now));
       }),
     );
     for (const s of stops) {

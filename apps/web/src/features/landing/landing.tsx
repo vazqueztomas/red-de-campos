@@ -15,6 +15,7 @@ import {
   MockRecorrido,
   MockSolicitud,
   MockSuelo,
+  MockZona,
 } from './mockups';
 
 /**
@@ -435,7 +436,7 @@ export function Landing() {
               bullets={[
                 'Varios pluviómetros por campo, cada uno con sus totales.',
                 'Historial de lluvias en la ficha del campo.',
-                'Si querés, mostrás las lluvias a cualquiera con cuenta, sin invitación. Vos elegís qué se ve y lo cambiás cuando quieras.',
+                'Si querés, mostrás las lluvias a cualquiera con cuenta, sin invitación. Vos elegís qué se ve y lo cambiás cuando quieras. Si las compartís, también suman al mapa de lluvias de la zona, sin mostrar cuál es tu campo.',
                 'Si cargás sin señal, se envía sola al volver la conexión.',
               ]}
               visual={<MockLluvia />}
@@ -451,6 +452,19 @@ export function Landing() {
                 'Cambiás el orden a mano con un toque y abrís el recorrido en Google Maps.',
               ]}
               visual={<MockRecorrido />}
+            />
+            <Funcion
+              invertida
+              eyebrow="Lluvias y pronóstico"
+              title="Cuánto llovió en la zona y qué se viene, según dónde mires"
+              text="Un mapa con la lluvia acumulada de los últimos 7 o 30 días o de la campaña, armado con lo que cargan los campos que eligieron compartir sus lluvias. Abajo, el pronóstico de los próximos días para tu campo, para otro campo o para el punto del mapa que toques."
+              bullets={[
+                'Cada zona muestra la mediana de varios campos y solo aparece cuando hay al menos 3: nunca se ve la lluvia ni el lugar de un campo solo.',
+                'Donde todavía no hay campos suficientes, una estimación satelital de NASA POWER, marcada como estimada.',
+                'Pronóstico de MET Noruega a 3 y 7 días, con la fuente a la vista; de un campo ajeno solo se usa la zona aproximada.',
+                'Desde la ficha de cualquier campo, un toque en "Ver pronóstico de lluvia".',
+              ]}
+              visual={<MockZona />}
             />
           </div>
 

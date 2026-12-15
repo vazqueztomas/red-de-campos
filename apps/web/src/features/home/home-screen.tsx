@@ -283,6 +283,13 @@ export function HomeScreen({ now }: { now?: Date }) {
             {t('recorrido.cta')}
           </Link>
           <Link
+            href={paths.climaZona()}
+            data-testid="lluvias-zona"
+            className="inline-flex min-h-12 shrink-0 items-center rounded border-[1.5px] border-linea-fuerte bg-superficie px-4 font-semibold"
+          >
+            {t('climaZona.cta')}
+          </Link>
+          <Link
             href={paths.buscar()}
             className="inline-flex min-h-12 shrink-0 items-center rounded border-[1.5px] border-linea-fuerte bg-superficie px-4 font-semibold"
           >
