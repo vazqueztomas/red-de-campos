@@ -130,6 +130,13 @@ Todos comparten el mismo Postgres local. Cada agente exporta un `TEST_DB_NS` pro
 - Se procesa tras responder (`jobs.wake()` en un hook `onSend` de requests de escritura) y en el cron diario. Sin `VAPID_*` no hay envío. Cuentas demo y suspendidas nunca reciben. `modules/push/index.ts` NO existe a propósito: autoload cargaría solo ese archivo e ignoraría `routes.ts`.
 - El pronóstico diario (`push/register.ts`) reutiliza `pronosticoPorCampo` (ubicación pública, ≥10 mm a 3 días).
 
+## Informe del campo (PDF/CSV)
+
+- Web `/campos/[id]/informe` (botón "Informe" en la ficha, solo responsable). API `GET /v1/campos/:id/informe?formato=pdf|csv&secciones=lluvias,cultivos,suelo,novedades&campana=actual|anterior|2025/26|&desde=&hasta=` (`modules/informes`).
+- Permiso `campo.export` (solo responsable, acceso vigente). Registra `informe_export` en `usage_events` (no en "ver como").
+- PDF con `pdf-lib` (Helvetica estándar, sin Chromium: entra en la Function de Vercel); `limpiar()` reemplaza lo que WinAnsi no dibuja. CSV con `toCsv` (BOM, fórmulas neutralizadas); varias secciones en CSV salen en un ZIP "stored" (`zip.ts`, sin dependencias).
+- Nunca incluye ubicación exacta, teléfonos ni fotos. Detalle del PDF tope 150 filas (el CSV trae todo, hasta 20.000).
+
 ## Bitácora de visitas
 
 - Tabla `visitas` (nota, ubicación + precisión, hasta 6 fotos, `estado` activa/oculta). API `modules/visitas`: `PUT /v1/campos/:id/visitas/:visitaId` (idempotente, UUID del cliente; el autor edita hasta 24 h, el responsable siempre), `GET /v1/campos/:id/visitas` (cursor, `loteId`, `authorId`), `GET /v1/me/visitas`, `DELETE` lógico. Fotos: subida firmada `visita_foto`.

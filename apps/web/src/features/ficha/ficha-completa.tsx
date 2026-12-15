@@ -108,6 +108,13 @@ export function FichaCompleta({ campoId }: { campoId: string }) {
             >
               {t('accesos')}
             </Link>
+            <Link
+              href={paths.campoInforme(campoId)}
+              className="inline-flex min-h-12 items-center justify-center rounded border-[1.5px] border-linea-fuerte bg-superficie px-4 py-2 font-semibold text-sm"
+              data-testid="informe"
+            >
+              {t('informe')}
+            </Link>
           </div>
         )}
       </header>

@@ -8,6 +8,7 @@ import {
   MockAviso,
   MockBuscar,
   MockFicha,
+  MockInforme,
   MockInvitar,
   MockLluvia,
   MockLotes,
@@ -503,6 +504,11 @@ export function Landing() {
             <Tarjeta
               title="Condiciones previas al muestreo"
               text="Antes de ir al campo, el muestreador ve cómo venía la zona: lluvia de los últimos 7, 30 y 90 días contra la normal, días desde la última lluvia fuerte y la humedad del suelo."
+            />
+            <Tarjeta
+              title="Informe para el banco, el arrendador o el asesor"
+              text="El responsable descarga en PDF (o en CSV para planilla) las lluvias, los cultivos, el suelo y las novedades de una campaña o de las fechas que elija. No incluye la ubicación exacta ni teléfonos, y aclara que son datos cargados por el responsable, sin certificación."
+              visual={<MockInforme />}
             />
             <Tarjeta
               title="Novedades con foto"
