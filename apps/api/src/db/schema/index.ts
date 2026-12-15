@@ -7,6 +7,7 @@ export * from './identity';
 export * from './labores';
 export * from './lluvias';
 export * from './ops';
+export * from './profesionales';
 export * from './push';
 export * from './recorrido';
 export * from './social';

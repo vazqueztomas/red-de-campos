@@ -189,3 +189,9 @@ Todos comparten el mismo Postgres local. Cada agente exporta un `TEST_DB_NS` pro
 - Pestaña "Comparar" de la ficha completa (`apps/web/src/features/comparar`) y API `GET /v1/campos/:id/comparar?campanas=2025/26,2024/25` (`modules/comparar`, requiere `campo.read_full`). Hasta 4 campañas; default: la actual y las dos anteriores.
 - La lluvia se compara por CAMPO (pluviómetro manda, si no la estimación NASA POWER, marcada como estimada); los cultivos y rindes, por LOTE, con los mm entre siembra y cosecha. El "promedio" usa solo estimación satelital de campañas completas y aparece con ≥3.
 - Sin versión pública: los visitantes (`datos_publicos`) no la ven.
+
+## Directorio de profesionales
+
+- Tabla `perfiles_profesionales` (perfil opcional, `visible` nace en false). API `modules/profesionales`: `GET|PUT /v1/me/perfil-profesional`, `GET /v1/profesionales` (q, tipo, area1Id, area2Id, cursor) y `/:userId`, `POST /v1/profesionales/:userId/invitar` (campo propio, rol lector/editor, usa `inviteMember`: da acceso y avisa), `PATCH /v1/superadmin/profesionales/:userId` (ocultar por moderación, auditado).
+- Solo con sesión. Nunca expone email, teléfono ni nombres/ubicación de campos: solo `camposVisitados` (accesos no responsable, sin campos demo) y nombres de partidos. Demo y real no se mezclan; los suspendidos y uno mismo no salen.
+- Web: `/profesionales` (directorio con filtros e "Invitar a mi campo") y `/perfil-profesional` (`features/profesionales`). Opiniones sobre profesionales: segunda etapa, no hecho.

@@ -14,6 +14,7 @@ import {
   MockLluvia,
   MockLotes,
   MockNovedad,
+  MockProfesionales,
   MockRecorrido,
   MockSolicitud,
   MockSuelo,
@@ -468,6 +469,18 @@ export function Landing() {
                 'Te avisamos en la app cuando alguien registra una visita en tu campo.',
               ]}
               visual={<MockVisitas />}
+            />
+            <Funcion
+              eyebrow="Directorio de profesionales"
+              title="Encontrá a un muestreador o agrónomo y dale acceso a tu campo"
+              text="Los profesionales pueden armar un perfil opcional con su zona y sus especialidades. Si sos responsable de un campo, los buscás en el directorio y les das acceso con un toque."
+              bullets={[
+                'El perfil nace oculto: aparece solo si el profesional lo activa, y lo apaga cuando quiera.',
+                'Se ve únicamente con sesión iniciada, y nunca muestra email ni teléfono.',
+                'Cada perfil dice en cuántos campos trabajó y en qué partidos, pero nunca el nombre ni la ubicación de esos campos.',
+                'Con "Invitar a mi campo" elegís campo, qué puede hacer y por cuánto tiempo; la persona recibe un aviso en la app.',
+              ]}
+              visual={<MockProfesionales />}
             />
             <Funcion
               eyebrow="Calendario de labores"
