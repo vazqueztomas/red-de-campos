@@ -217,6 +217,18 @@ export async function getClima(ctx: ClimaContext, q: ClimaQuery): Promise<ClimaR
   };
 }
 
+/** Días [desde, hasta] combinados (pluviómetro manda, si no la estimación) para otros módulos. */
+export async function getDias(ctx: ClimaContext, desde: string, hasta: string) {
+  const { celda, estado } = await prepare(ctx);
+  const dias = await loadDias(ctx.db, celda.id, ctx.campoId, desde, hasta, ctx.incluyePluviometros);
+  return {
+    fuente: ctx.provider.fuente,
+    estado,
+    actualizadoHasta: celda.hasta,
+    dias,
+  };
+}
+
 const VENTANAS = [7, 30, 90] as const;
 /** Años anteriores que se promedian para la "normal" de una ventana. */
 const NORMAL_YEARS = BACKFILL_YEARS;

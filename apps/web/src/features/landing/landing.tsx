@@ -498,6 +498,10 @@ export function Landing() {
               text="Apenas creás el campo se trae solo el historial de su zona: lluvia, temperatura y humedad del suelo día por día de los últimos 10 años, por semana, mes o campaña, y se actualiza todos los días. Tus pluviómetros mandan; los días sin carga se completan con la estimación satelital de NASA POWER, marcada como estimada."
             />
             <Tarjeta
+              title="Compará campañas año contra año"
+              text="En la ficha, la pestaña Comparar pone lado a lado hasta cuatro campañas: lluvia mes a mes y acumulada, contra el promedio de la zona, y qué se sembró en cada lote con su rinde y los milímetros que cayeron entre siembra y cosecha. La lluvia se compara por campo, no por lote."
+            />
+            <Tarjeta
               title="Suelo de referencia del INTA"
               text="La ficha muestra la unidad de suelo de las cartas del INTA (escala 1:50.000) donde está el campo: series, taxonomía y capacidad de uso explicada. Sin acceso se ven los suelos predominantes de la zona, nunca el punto exacto. Hoy cubre la provincia de Buenos Aires."
             />

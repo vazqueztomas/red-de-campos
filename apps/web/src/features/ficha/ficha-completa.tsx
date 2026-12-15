@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { vencePronto } from '@/features/acceso/api';
 import { SolicitarModal } from '@/features/acceso/solicitar-modal';
 import { ClimaTab } from '@/features/clima/clima-tab';
+import { CompararTab } from '@/features/comparar/comparar-tab';
 import { Bienvenida } from '@/features/invitar/bienvenida';
 import { SueloReferenciaBloque } from '@/features/suelo-referencia/suelo-referencia';
 import { paths } from '@/lib/routes';
@@ -13,7 +14,7 @@ import { OfflineBanner } from './offline-banner';
 import { LluviasTab, LotesTab, NovedadesTab, ResumenTab, SueloTab } from './tabs';
 import { useFicha } from './use-ficha';
 
-type TabId = 'resumen' | 'lluvias' | 'clima' | 'lotes' | 'suelo' | 'novedades';
+type TabId = 'resumen' | 'lluvias' | 'clima' | 'comparar' | 'lotes' | 'suelo' | 'novedades';
 
 const DAY = 24 * 3600 * 1000;
 
@@ -61,6 +62,7 @@ export function FichaCompleta({ campoId }: { campoId: string }) {
     'resumen',
     'lluvias',
     'clima',
+    'comparar',
     ...(simple ? [] : ['lotes' as const]),
     'suelo',
     'novedades',
@@ -162,6 +164,7 @@ export function FichaCompleta({ campoId }: { campoId: string }) {
         )}
         {active === 'lluvias' && <LluviasTab ficha={ficha} puedeEscribir={puedeEscribir} />}
         {active === 'clima' && <ClimaTab campoId={campoId} />}
+        {active === 'comparar' && <CompararTab campoId={campoId} />}
         {active === 'lotes' && <LotesTab ficha={ficha} puedeEscribir={puedeEscribir} />}
         {active === 'suelo' && (
           <div className="space-y-6">

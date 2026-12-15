@@ -31,6 +31,13 @@ describe('Landing', () => {
   });
 });
 
+describe('Landing: comparar campañas', () => {
+  it('presenta la comparación de campañas como función disponible', () => {
+    renderEs(<Landing />);
+    expect(screen.getByRole('heading', { name: /Compará campañas año contra año/ })).toBeTruthy();
+  });
+});
+
 describe('Landing: informe', () => {
   it('muestra el informe del campo como función disponible', () => {
     renderEs(<Landing />);
