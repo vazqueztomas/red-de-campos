@@ -74,6 +74,14 @@ describe('directorio de profesionales', () => {
   });
 });
 
+describe('calendario de labores', () => {
+  it('se muestra como función disponible, con su ejemplo', () => {
+    renderEs(<Landing />);
+    expect(screen.getByRole('heading', { name: /cuaderno de campo de cada lote/ })).toBeTruthy();
+    expect(screen.getByRole('img', { name: /Ejemplo del calendario de labores/ })).toBeTruthy();
+  });
+});
+
 describe('HomeGate', () => {
   it('muestra la landing sin sesión, el inicio con sesión y "Cargando" mientras tanto', () => {
     const ver = (status: string) => {

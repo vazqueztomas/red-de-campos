@@ -11,6 +11,7 @@ import demo from '../../messages/es-AR/demo.json';
 import home from '../../messages/es-AR/home.json';
 import informe from '../../messages/es-AR/informe.json';
 import invitar from '../../messages/es-AR/invitar.json';
+import labores from '../../messages/es-AR/labores.json';
 import lluvias from '../../messages/es-AR/lluvias.json';
 import notificaciones from '../../messages/es-AR/notificaciones.json';
 import novedades from '../../messages/es-AR/novedades.json';
@@ -52,6 +53,7 @@ export const messages = {
   sueloReferencia,
   recorrido,
   informe,
+  labores,
   visitas,
   profesionales,
 };

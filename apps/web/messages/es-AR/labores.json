@@ -1,0 +1,56 @@
+{
+  "titulo": "Labores",
+  "intro": "El cuaderno de campo de cada lote: siembra, aplicaciones, fertilización y cosecha, hechas y planificadas.",
+  "cargando": "Cargando las labores…",
+  "offline": "Sin conexión: se muestra lo último que descargaste. Lo que cargues se envía solo cuando vuelva internet.",
+  "campana": "Campaña",
+  "lote": "Lote",
+  "todosLotes": "Todos los lotes",
+  "vista": "Vista",
+  "vistas": { "lista": "Lista", "calendario": "Calendario" },
+  "nueva": "Nueva labor",
+  "vacio": "Todavía no hay labores cargadas.",
+  "vacioEscribe": "Todavía no hay labores. Cargá la primera con «Nueva labor».",
+  "sinEnviar": "Sin enviar",
+  "marcarHecha": "Marcar como hecha",
+  "borrar": "Borrar",
+  "tipos": {
+    "siembra": "Siembra",
+    "aplicacion": "Aplicación",
+    "fertilizacion": "Fertilización",
+    "labranza": "Labranza",
+    "cosecha": "Cosecha",
+    "otro": "Otra labor"
+  },
+  "estados": { "planificada": "Planificada", "hecha": "Hecha" },
+  "detalle": {
+    "variedad": "Variedad",
+    "densidad": "Densidad (semillas/ha)",
+    "producto": "Producto",
+    "dosis": "Dosis",
+    "unidad": "Unidad (l/ha, kg/ha…)",
+    "objetivo": "Objetivo",
+    "rindeKgHa": "Rinde (kg/ha)",
+    "humedadPct": "Humedad (%)"
+  },
+  "calendario": {
+    "anterior": "Mes anterior",
+    "siguiente": "Mes siguiente",
+    "cantidad": "{n} labores",
+    "sinLabores": "Sin labores ese día."
+  },
+  "form": {
+    "titulo": "Nueva labor",
+    "tipo": "Tipo de labor",
+    "lotes": "Lotes (podés elegir varios)",
+    "fecha": "Fecha",
+    "fechaFin": "Hasta (opcional)",
+    "estado": "Estado",
+    "cultivo": "Cultivo (opcional)",
+    "nota": "Nota (opcional)",
+    "guardar": "Guardar",
+    "cancelar": "Cancelar",
+    "errorLote": "Elegí al menos un lote.",
+    "error": "No pudimos guardar la labor. Revisá los datos."
+  }
+}

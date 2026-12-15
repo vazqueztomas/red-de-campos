@@ -101,6 +101,13 @@ export function pushPayloadFor(type: string, p: Record<string, unknown>): PushPa
         url: '/recorrido',
         tag: 'pronostico',
       };
+    case 'labor_manana':
+      return {
+        title: `Mañana hay labores en ${campo}`,
+        body: str(p.resumen) || 'Tenés labores planificadas para mañana',
+        url: campoId ? `/campos/${campoId}/completa` : '/notificaciones',
+        tag: `labor:${campoId}`,
+      };
     default:
       return null;
   }

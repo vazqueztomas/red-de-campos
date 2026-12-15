@@ -1,3 +1,4 @@
+import type { LaboresResponse, LaborInput } from '@campos/shared/labores';
 import Dexie, { type EntityTable } from 'dexie';
 
 /**
@@ -75,11 +76,34 @@ export interface VisitaPendiente {
   intentos: number;
 }
 
+export type LaborPendienteStatus = 'pendiente' | 'error';
+
+/** Labor guardada en el celular a la espera de enviarse. La clave es el UUID de la labor (el PUT es idempotente). */
+export interface LaborPendiente {
+  id: string;
+  campoId: string;
+  input: LaborInput;
+  createdAt: number;
+  status: LaborPendienteStatus;
+  errorCode?: string;
+  errorMessage?: string;
+  intentos: number;
+}
+
+/** Última respuesta de labores de un campo, para verlas sin conexión. */
+export interface LaboresCache {
+  campoId: string;
+  data: LaboresResponse;
+  savedAt: number;
+}
+
 export class CamposDB extends Dexie {
   fichas!: EntityTable<Ficha, 'campoId'>;
   outbox!: EntityTable<OutboxItem, 'id'>;
   opinionesPendientes!: EntityTable<OpinionPendiente, 'clientId'>;
   visitasPendientes!: EntityTable<VisitaPendiente, 'id'>;
+  laboresPendientes!: EntityTable<LaborPendiente, 'id'>;
+  laboresCache!: EntityTable<LaboresCache, 'campoId'>;
 
   constructor() {
     super('campos');
@@ -96,6 +120,10 @@ export class CamposDB extends Dexie {
     this.version(23).stores({ fichas: 'campoId' });
     this.version(24).stores({ opinionesPendientes: 'clientId, createdAt' });
     this.version(25).stores({ visitasPendientes: 'id, campoId, status, createdAt' });
+    this.version(26).stores({
+      laboresPendientes: 'id, campoId, status, createdAt',
+      laboresCache: 'campoId',
+    });
   }
 }
 

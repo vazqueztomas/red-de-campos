@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
+import { useLaboresPendientes } from '@/features/labores/use-labores-pendientes';
 import { flushTodo } from './flush-all';
 import { useOutboxSync } from './outbox-sync';
 import { useAuthBlocked, useOutbox } from './use-outbox';
@@ -13,7 +14,8 @@ export function OutboxIndicator() {
   useOutboxSync();
   const lluvias = useOutbox();
   const visitas = useVisitasPendientes();
-  const total = lluvias.length + visitas.length;
+  const labores = useLaboresPendientes();
+  const total = lluvias.length + visitas.length + labores.length;
   const authBlocked = useAuthBlocked();
   const [busy, setBusy] = useState(false);
   if (total === 0) return null;

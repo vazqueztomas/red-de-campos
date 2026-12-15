@@ -10,6 +10,7 @@ import {
   MockFicha,
   MockInforme,
   MockInvitar,
+  MockLabores,
   MockLluvia,
   MockLotes,
   MockNovedad,
@@ -482,6 +483,19 @@ export function Landing() {
               visual={<MockProfesionales />}
             />
             <Funcion
+              eyebrow="Calendario de labores"
+              title="El cuaderno de campo de cada lote: qué se hizo y qué viene"
+              text="Cargás la siembra, las aplicaciones, la fertilización y la cosecha de cada lote, las que ya hiciste y las que tenés planificadas, y las ves en una lista o en un calendario por mes."
+              bullets={[
+                'Una misma labor se puede cargar en varios lotes de una vez, con el producto, la dosis o el rinde según el tipo.',
+                'Filtrás por campaña y por lote, y marcás una labor planificada como hecha con un toque.',
+                'Funciona sin señal: lo que cargues se envía solo al volver internet.',
+                'El día antes te avisamos de las labores planificadas. Las labores las ve quien tiene acceso completo al campo, nunca la vista pública.',
+              ]}
+              visual={<MockLabores />}
+            />
+            <Funcion
+              invertida
               eyebrow="Lluvias y pronóstico"
               title="Cuánto llovió en la zona y qué se viene, según dónde mires"
               text="Un mapa con la lluvia acumulada de los últimos 7 o 30 días o de la campaña, armado con lo que cargan los campos que eligieron compartir sus lluvias. Abajo, el pronóstico de los próximos días para tu campo, para otro campo o para el punto del mapa que toques."
