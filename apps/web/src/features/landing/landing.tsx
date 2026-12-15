@@ -15,6 +15,7 @@ import {
   MockRecorrido,
   MockSolicitud,
   MockSuelo,
+  MockVisitas,
   MockZona,
 } from './mockups';
 
@@ -58,7 +59,7 @@ const PASOS_PROFESIONAL = [
   },
   {
     t: 'Planificá el viaje y consultá todo en el lote',
-    d: 'Armás el recorrido entre varios campos, y en el lote ves lluvias, suelo y novedades, también sin señal: la ficha queda guardada en tu celular.',
+    d: 'Armás el recorrido entre varios campos, y en el lote ves lluvias, suelo y novedades y dejás tu visita con fotos, también sin señal: la ficha queda guardada en tu celular.',
   },
 ];
 
@@ -455,6 +456,18 @@ export function Landing() {
             />
             <Funcion
               invertida
+              eyebrow="Bitácora de visitas"
+              title="Dejá registro de cada visita al lote, con fotos y ubicación"
+              text="Si sos muestreador o asesor, anotás qué viste en cada lote, sacás fotos y la visita guarda dónde y cuándo la hiciste. El responsable ve la bitácora completa del campo, con un mapa de las visitas."
+              bullets={[
+                'Funciona sin señal: la visita y sus fotos quedan guardadas en tu celular y se envían solas cuando vuelve internet.',
+                'Las fotos se reducen en el celular antes de enviarse, para no gastar datos.',
+                'La ubicación es opcional y la ven solo el responsable del campo y vos; los otros profesionales con acceso no ven tus visitas.',
+                'Te avisamos en la app cuando alguien registra una visita en tu campo.',
+              ]}
+              visual={<MockVisitas />}
+            />
+            <Funcion
               eyebrow="Lluvias y pronóstico"
               title="Cuánto llovió en la zona y qué se viene, según dónde mires"
               text="Un mapa con la lluvia acumulada de los últimos 7 o 30 días o de la campaña, armado con lo que cargan los campos que eligieron compartir sus lluvias. Abajo, el pronóstico de los próximos días para tu campo, para otro campo o para el punto del mapa que toques."

@@ -53,5 +53,23 @@
     "autor": "Por {nombre}"
   },
   "cta": "Registrar visita",
-  "ctaMias": "Mis visitas"
+  "ctaMias": "Mis visitas",
+  "bitacora": {
+    "titulo": "Bitácora de visitas",
+    "propias": "Ves solo las visitas que registraste vos.",
+    "todas": "Todas las visitas al campo, de la más reciente a la más antigua.",
+    "filtroLote": "Lote",
+    "filtroAutor": "Quién visitó",
+    "todos": "Todos",
+    "vacio": "Todavía no hay visitas registradas.",
+    "verMas": "Ver más",
+    "cargando": "Cargando…",
+    "error": "No se pudo cargar la bitácora.",
+    "mapa": "Mapa de visitas",
+    "mapaVacio": "Ninguna de estas visitas tiene ubicación.",
+    "registrar": "Registrar visita",
+    "borrar": "Borrar visita",
+    "confirmarBorrar": "¿Borrar esta visita?"
+  },
+  "ctaBitacora": "Bitácora de visitas"
 }
