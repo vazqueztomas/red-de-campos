@@ -1,5 +1,9 @@
-import webpush from 'web-push';
+import { createRequire } from 'node:module';
+import type * as WebPush from 'web-push';
 import type { Config } from '../../config';
+
+// `web-push` es CommonJS sin export por defecto en ESM nativo (Node, bundle de Vercel): require.
+const webpush = createRequire(import.meta.url)('web-push') as typeof WebPush;
 
 export interface PushTarget {
   endpoint: string;
