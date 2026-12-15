@@ -48,11 +48,15 @@ const ACTIONS: Action[] = [
   'campo.edit',
   'campo.manage_access',
   'campo.delete',
+  'visita.create',
+  'visita.read_all',
 ];
 
 // Sección 5 del diseño. true = permitido.
 const MATRIX: Record<string, Record<Action, boolean>> = {
   responsable: {
+    'visita.create': true,
+    'visita.read_all': true,
     'campo.read_full': true,
     'campo.write_data': true,
     'novedad.create': true,
@@ -61,6 +65,8 @@ const MATRIX: Record<string, Record<Action, boolean>> = {
     'campo.delete': true,
   },
   editor: {
+    'visita.create': true,
+    'visita.read_all': true,
     'campo.read_full': true,
     'campo.write_data': true,
     'novedad.create': true,
@@ -69,6 +75,8 @@ const MATRIX: Record<string, Record<Action, boolean>> = {
     'campo.delete': false,
   },
   lector: {
+    'visita.create': true,
+    'visita.read_all': false,
     'campo.read_full': true,
     'campo.write_data': false,
     'novedad.create': true,
@@ -77,6 +85,8 @@ const MATRIX: Record<string, Record<Action, boolean>> = {
     'campo.delete': false,
   },
   'sin acceso': {
+    'visita.create': false,
+    'visita.read_all': false,
     'campo.read_full': false,
     'campo.write_data': false,
     'novedad.create': false,
@@ -85,6 +95,8 @@ const MATRIX: Record<string, Record<Action, boolean>> = {
     'campo.delete': false,
   },
   'acceso vencido': {
+    'visita.create': false,
+    'visita.read_all': false,
     'campo.read_full': false,
     'campo.write_data': false,
     'novedad.create': false,

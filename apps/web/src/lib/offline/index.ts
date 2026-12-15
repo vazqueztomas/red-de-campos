@@ -9,6 +9,7 @@ export * from './home-cache';
 export * from './me-cache';
 export * from './opiniones';
 export * from './outbox';
+export * from './visitas';
 
 /**
  * Borra TODA la base local (fichas cacheadas y outbox). Hay que llamarla al cerrar sesión, para

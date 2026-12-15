@@ -4,6 +4,7 @@ import auth from '../../messages/es-AR/auth.json';
 import campo from '../../messages/es-AR/campo.json';
 import carga from '../../messages/es-AR/carga.json';
 import clima from '../../messages/es-AR/clima.json';
+import climaZona from '../../messages/es-AR/climaZona.json';
 import common from '../../messages/es-AR/common.json';
 import comparar from '../../messages/es-AR/comparar.json';
 import demo from '../../messages/es-AR/demo.json';
@@ -19,6 +20,7 @@ import search from '../../messages/es-AR/search.json';
 import suelo from '../../messages/es-AR/suelo.json';
 import sueloReferencia from '../../messages/es-AR/sueloReferencia.json';
 import superadmin from '../../messages/es-AR/superadmin.json';
+import visitas from '../../messages/es-AR/visitas.json';
 
 /**
  * Un archivo por feature en `messages/es-AR/<feature>.json`, combinados bajo el namespace
@@ -44,8 +46,10 @@ export const messages = {
   superadmin,
   clima,
   comparar,
+  climaZona,
   sueloReferencia,
   recorrido,
+  visitas,
 };
 
 export const LOCALE = 'es-AR';

@@ -5,6 +5,7 @@
     "error": "No se pudo cargar el campo.",
     "ubicacion": "Ubicación aproximada",
     "ubicacionAviso": "La ubicación exacta se muestra solo a quienes tienen acceso. El círculo es aproximado.",
+    "verPronostico": "Ver pronóstico de lluvia",
     "superficie": "Superficie",
     "superficieValor": "{rango} ha",
     "localidad": "Localidad",
@@ -108,7 +109,7 @@
         "nada": "Nada",
         "nadaAyuda": "Recomendado para empezar. Solo se ve el nombre, la zona y el rango de superficie.",
         "lluvias": "Solo las lluvias",
-        "lluviasAyuda": "Los milímetros acumulados de la campaña y las últimas lluvias cargadas. Sin notas.",
+        "lluviasAyuda": "Los milímetros acumulados de la campaña y las últimas lluvias cargadas. Sin notas. También suman al mapa de lluvias de la zona, mezcladas con las de otros campos y sin mostrar cuál es el tuyo.",
         "basicos": "Lluvias y cultivos de la campaña",
         "basicosAyuda": "Además de las lluvias, qué se está sembrando esta campaña (solo los nombres de los cultivos, sin lotes)."
       }
@@ -230,7 +231,8 @@
       "foto": "Foto de la novedad de {autor}",
       "fotoNoDisponible": "Foto no disponible"
     },
-    "invitar": "＋ Invitar"
+    "invitar": "＋ Invitar",
+    "verPronostico": "Pronóstico de lluvia"
   },
   "contacto": {
     "titulo": "Contacto",
