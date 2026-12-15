@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { eq } from 'drizzle-orm';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { lotes, usageEvents } from '../../src/db/schema';
 import { rangoDeCampana } from '../../src/modules/informes/data';
 import { limpiar } from '../../src/modules/informes/pdf';
@@ -64,11 +64,14 @@ describe('GET /campos/:id/informe', () => {
     );
     expect(res.headers['cache-control']).toBe('private, no-store');
     expect(res.rawPayload.subarray(0, 5).toString()).toBe('%PDF-');
-    const ev = await app.db
-      .select()
-      .from(usageEvents)
-      .where(eq(usageEvents.type, 'informe_export'));
-    expect(ev).toHaveLength(1);
+    // `track` no bloquea la respuesta: se espera a que el evento se escriba.
+    await vi.waitFor(async () => {
+      const ev = await app.db
+        .select()
+        .from(usageEvents)
+        .where(eq(usageEvents.type, 'informe_export'));
+      expect(ev).toHaveLength(1);
+    });
   });
 
   it('editor, lector, sin acceso y acceso vencido reciben 403', async () => {
