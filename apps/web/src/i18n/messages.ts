@@ -5,6 +5,7 @@ import campo from '../../messages/es-AR/campo.json';
 import carga from '../../messages/es-AR/carga.json';
 import clima from '../../messages/es-AR/clima.json';
 import common from '../../messages/es-AR/common.json';
+import comparar from '../../messages/es-AR/comparar.json';
 import demo from '../../messages/es-AR/demo.json';
 import home from '../../messages/es-AR/home.json';
 import invitar from '../../messages/es-AR/invitar.json';
@@ -42,6 +43,7 @@ export const messages = {
   demo,
   superadmin,
   clima,
+  comparar,
   sueloReferencia,
   recorrido,
 };

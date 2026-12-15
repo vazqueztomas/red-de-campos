@@ -15,6 +15,9 @@ vi.mock('@/features/clima/condiciones-previas', () => ({
 vi.mock('@/features/clima/clima-tab', () => ({
   ClimaTab: () => <div data-testid="tab-clima" />,
 }));
+vi.mock('@/features/comparar/comparar-tab', () => ({
+  CompararTab: () => <div data-testid="tab-comparar" />,
+}));
 vi.mock('next/link', () => ({
   default: ({ href, children, ...p }: { href: string; children: React.ReactNode }) => (
     <a href={href} {...p}>
@@ -195,6 +198,7 @@ describe('ficha completa', () => {
       'Resumen',
       'Lluvias',
       'Clima',
+      'Comparar',
       'Lotes',
       'Suelo',
       'Novedades',

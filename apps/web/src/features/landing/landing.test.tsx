@@ -31,6 +31,13 @@ describe('Landing', () => {
   });
 });
 
+describe('Landing: comparar campañas', () => {
+  it('presenta la comparación de campañas como función disponible', () => {
+    renderEs(<Landing />);
+    expect(screen.getByRole('heading', { name: /Compará campañas año contra año/ })).toBeTruthy();
+  });
+});
+
 describe('HomeGate', () => {
   it('muestra la landing sin sesión, el inicio con sesión y "Cargando" mientras tanto', () => {
     const ver = (status: string) => {
