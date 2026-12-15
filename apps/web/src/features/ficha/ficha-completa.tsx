@@ -78,6 +78,15 @@ export function FichaCompleta({ campoId }: { campoId: string }) {
           {dias !== null && <span data-testid="vencimiento"> · {t('vence', { dias })}</span>}
           {dias === null && <span> · {t('sinVencimiento')}</span>}
         </p>
+        <div className="pt-1">
+          <Link
+            href={paths.climaZona(campoId)}
+            className="inline-flex min-h-12 items-center justify-center rounded border-[1.5px] border-linea-fuerte bg-superficie px-4 py-2 font-semibold text-sm"
+            data-testid="ver-pronostico"
+          >
+            {t('verPronostico')}
+          </Link>
+        </div>
         {role === 'responsable' && (
           <div className="flex flex-wrap gap-2 pt-1">
             <Link

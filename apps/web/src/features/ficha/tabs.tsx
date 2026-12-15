@@ -292,6 +292,7 @@ export function SueloTab({
 
 export function NovedadesTab({ ficha, mostrarLote }: { ficha: Ficha; mostrarLote: boolean }) {
   const t = useTranslations('campo.completa.novedades');
+  const tv = useTranslations('visitas');
   const campoId = ficha.campo.id;
   const [items, setItems] = useState<Novedad[]>(ficha.ultimasNovedades);
   const [cursor, setCursor] = useState<string | null | undefined>(undefined);
@@ -335,9 +336,27 @@ export function NovedadesTab({ ficha, mostrarLote }: { ficha: Ficha; mostrarLote
 
   return (
     <div className="space-y-3" data-testid="tab-novedades">
-      <Link href={paths.novedadNueva(campoId)} className={btnPrincipal}>
-        {t('nueva')}
-      </Link>
+      <div className="flex flex-wrap gap-2">
+        <Link href={paths.novedadNueva(campoId)} className={btnPrincipal}>
+          {t('nueva')}
+        </Link>
+        <Link
+          href={paths.visitaNueva(campoId)}
+          className={btnPrincipal}
+          data-testid="registrar-visita"
+        >
+          {tv('cta')}
+        </Link>
+        {ficha.role !== 'lector' && (
+          <Link
+            href={paths.visitasCampo(campoId)}
+            className={btnPrincipal}
+            data-testid="ver-bitacora"
+          >
+            {tv('ctaBitacora')}
+          </Link>
+        )}
+      </div>
       {items.length === 0 ? (
         <p className="text-sm text-tinta-2">{t('vacio')}</p>
       ) : (

@@ -18,6 +18,7 @@ import {
   consents,
   lotes,
   users,
+  visitas,
 } from './schema';
 import { seedGeo } from './seed-geo';
 
@@ -408,6 +409,34 @@ export async function runSeed(db: Db, opts: { now?: Date } = {}): Promise<SeedRe
         expiresAt: null,
         grantedBy: u.responsable.id,
       })
+      .onConflictDoNothing();
+  }
+
+  // Bitácora: dos visitas del muestreador a El Ombú (ids fijos: el seed es idempotente).
+  if (venciendo) {
+    const ombu = CAMPOS.find((c) => c.name === 'El Ombú');
+    const hace = (h: number) => new Date(now.getTime() - h * 3_600_000);
+    await db
+      .insert(visitas)
+      .values([
+        {
+          id: '00000000-0000-4000-8000-0000000000a1',
+          campoId: venciendo,
+          authorId: u.muestreador.id,
+          visitadaAt: hace(5),
+          nota: 'Humedad buena a 20 cm. Tomé 12 submuestras para el análisis.',
+          ubicacion: ombu ? { type: 'Point', coordinates: [ombu.lng, ombu.lat] } : null,
+          precisionM: 8,
+        },
+        {
+          id: '00000000-0000-4000-8000-0000000000a2',
+          campoId: venciendo,
+          authorId: u.muestreador.id,
+          visitadaAt: hace(30),
+          nota: 'Rastrojo parejo, sin encharcamientos en las cabeceras.',
+          ubicacion: null,
+        },
+      ])
       .onConflictDoNothing();
   }
 

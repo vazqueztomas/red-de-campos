@@ -11,6 +11,7 @@ import { api } from '@/lib/api';
 import { readCachedHome, writeCachedHome } from '@/lib/offline/home-cache';
 import { paths } from '@/lib/routes';
 import { type Accion, primerosPasos, proximaAccion, puedeCargar } from './guia';
+import { LluviaRapida } from './lluvia-rapida';
 import { cargarResumenCampo, MAX_RESUMENES } from './resumen';
 import { type CampoResumen, daysUntil, type HomeData, type MiCampo } from './types';
 
@@ -248,6 +249,12 @@ export function HomeScreen({ now }: { now?: Date }) {
   const resumenes = data?.resumenes ?? {};
   const propios = items?.filter((c) => c.role === 'responsable') ?? [];
   const conAcceso = items?.filter((c) => c.role !== 'responsable') ?? [];
+  const escriben = useMemo(() => items?.filter(puedeCargar) ?? [], [items]);
+  // Atajo "Cargar lluvia" de la app instalada: abre el inicio con `?rapida=1`.
+  const [enfocarLluvia, setEnfocarLluvia] = useState(false);
+  useEffect(() => {
+    setEnfocarLluvia(new URLSearchParams(window.location.search).has('rapida'));
+  }, []);
 
   const estado = useMemo(
     () => ({
@@ -276,11 +283,25 @@ export function HomeScreen({ now }: { now?: Date }) {
         </div>
         <div className="flex flex-wrap gap-2">
           <Link
+            href={paths.visitas()}
+            data-testid="mis-visitas"
+            className="inline-flex min-h-12 shrink-0 items-center rounded border-[1.5px] border-linea-fuerte bg-superficie px-4 font-semibold"
+          >
+            {t('visitas.cta')}
+          </Link>
+          <Link
             href={paths.recorrido()}
             data-testid="planificar-recorrido"
             className="inline-flex min-h-12 shrink-0 items-center rounded border-[1.5px] border-linea-fuerte bg-superficie px-4 font-semibold"
           >
             {t('recorrido.cta')}
+          </Link>
+          <Link
+            href={paths.climaZona()}
+            data-testid="lluvias-zona"
+            className="inline-flex min-h-12 shrink-0 items-center rounded border-[1.5px] border-linea-fuerte bg-superficie px-4 font-semibold"
+          >
+            {t('climaZona.cta')}
           </Link>
           <Link
             href={paths.buscar()}
@@ -308,7 +329,16 @@ export function HomeScreen({ now }: { now?: Date }) {
         </p>
       )}
       {!error && items === null && <p className="mt-4 text-sm">{tc('loading')}</p>}
-      {accion && <ProximaAccion accion={accion} />}
+      {accion && accion.kind !== 'cargarLluvia' && <ProximaAccion accion={accion} />}
+      {items && escriben.length > 0 && (
+        <LluviaRapida
+          campos={escriben}
+          resumenes={resumenes}
+          now={clock}
+          enfocar={enfocarLluvia}
+          onGuardado={() => void load()}
+        />
+      )}
       {(noLeidas > 0 || outbox.length > 0) && (
         <section className="mt-4" data-testid="avisos" aria-label={t('avisos.titulo')}>
           <ul className="flex flex-col gap-2 text-sm">

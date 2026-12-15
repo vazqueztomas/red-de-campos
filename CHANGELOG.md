@@ -1,3 +1,15 @@
+## [0.5.0](https://github.com/vazqueztomas/red-de-campos/compare/v0.4.0...v0.5.0) (2026-12-15)
+
+### Features
+
+* **visitas:** registrar visitas con fotos y ubicación, también sin conexión ([#44](https://github.com/vazqueztomas/red-de-campos/issues/44)) ([e246550](https://github.com/vazqueztomas/red-de-campos/commit/e246550250e301682ab36c18d552634d1885a60a))
+
+## [0.4.0](https://github.com/vazqueztomas/red-de-campos/compare/v0.3.0...v0.4.0) (2026-12-15)
+
+### Features
+
+* **clima:** mapa de lluvias de la zona y pronóstico por lugar ([#41](https://github.com/vazqueztomas/red-de-campos/issues/41)) ([386fa3e](https://github.com/vazqueztomas/red-de-campos/commit/386fa3e64d1cb7fa803c160111af37b57f52d23b))
+
 ## [0.3.0](https://github.com/vazqueztomas/red-de-campos/compare/v0.2.0...v0.3.0) (2026-12-15)
 
 ### Features

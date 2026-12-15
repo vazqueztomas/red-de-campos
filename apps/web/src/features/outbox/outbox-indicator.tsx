@@ -2,23 +2,26 @@
 
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { flushOutbox } from '@/lib/offline/outbox';
+import { flushTodo } from './flush-all';
 import { useOutboxSync } from './outbox-sync';
 import { useAuthBlocked, useOutbox } from './use-outbox';
+import { useVisitasPendientes } from './use-visitas-pendientes';
 
-/** Contador global de lluvias pendientes de envío, con botón "Reintentar". Se monta en el shell. */
+/** Contador global de registros (lluvias y visitas) pendientes de envío, con botón "Reintentar". Se monta en el shell. */
 export function OutboxIndicator() {
   const t = useTranslations('outbox');
   useOutboxSync();
-  const items = useOutbox();
+  const lluvias = useOutbox();
+  const visitas = useVisitasPendientes();
+  const total = lluvias.length + visitas.length;
   const authBlocked = useAuthBlocked();
   const [busy, setBusy] = useState(false);
-  if (items.length === 0) return null;
+  if (total === 0) return null;
 
   async function reintentar() {
     setBusy(true);
     try {
-      await flushOutbox();
+      await flushTodo();
     } finally {
       setBusy(false);
     }
@@ -32,8 +35,8 @@ export function OutboxIndicator() {
     >
       <span>
         {authBlocked
-          ? t('indicador.sesion', { n: items.length })
-          : t('indicador.pendientes', { n: items.length })}
+          ? t('indicador.sesion', { n: total })
+          : t('indicador.pendientes', { n: total })}
       </span>
       <button
         type="button"

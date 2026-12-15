@@ -1,0 +1,54 @@
+{
+  "title": "Lluvias y pronóstico",
+  "intro": "Mirá cuánto llovió en la zona y qué se espera para los próximos días. Tocá el mapa para elegir un lugar.",
+  "periodo": {
+    "label": "Período",
+    "7d": "7 días",
+    "30d": "30 días",
+    "campana": "Campaña"
+  },
+  "mapa": {
+    "label": "Mapa de lluvias de la zona",
+    "cargando": "Cargando el mapa…",
+    "error": "No pudimos cargar las lluvias de la zona.",
+    "reintentar": "Reintentar",
+    "vacio": "Todavía no hay zonas con datos suficientes. Aparecen cuando al menos {min} campos de una zona comparten sus lluvias."
+  },
+  "leyenda": {
+    "titulo": "Milímetros acumulados",
+    "campos": "Campos de la red (mediana de {min} o más campos por zona)",
+    "estimada": "Estimación satelital (zonas sin campos suficientes)"
+  },
+  "donde": {
+    "titulo": "¿Dónde mirás?",
+    "miCampo": "Mi campo",
+    "elegirCampo": "Elegí un campo",
+    "miUbicacion": "Mi ubicación",
+    "buscando": "Buscando tu ubicación…",
+    "sinUbicacion": "No pudimos saber dónde estás. Tocá el mapa para elegir un lugar.",
+    "otroCampo": "Otro campo: buscalo y abrí \"Ver pronóstico\" en su ficha.",
+    "buscar": "Buscar un campo",
+    "tocarMapa": "O tocá un punto del mapa."
+  },
+  "pronostico": {
+    "titulo": "Lluvia prevista",
+    "cargando": "Cargando el pronóstico…",
+    "error": "No pudimos cargar el pronóstico.",
+    "noDisponible": "Por ahora no hay pronóstico para este lugar.",
+    "vacio": "Elegí un campo, tu ubicación o un punto del mapa para ver el pronóstico.",
+    "lugarCampo": "Campo {nombre}",
+    "lugarPunto": "Punto elegido en el mapa",
+    "aproximado": "Zona aproximada: no tenés acceso al lugar exacto del campo.",
+    "tresDias": "Próximos 3 días",
+    "sieteDias": "Próximos 7 días",
+    "mm": "{mm, number} mm",
+    "dia": "{fecha, date, ::EEEdMMM}",
+    "hoy": "Hoy"
+  },
+  "fuentes": {
+    "titulo": "De dónde sale cada dato",
+    "pronostico": "Pronóstico: {nombre} ({licencia}).",
+    "estimada": "Estimación satelital: {nombre} ({licencia}).",
+    "campos": "Lluvias de la zona: cargadas por los responsables de los campos que eligieron compartirlas. Nunca se muestra un campo solo ni su lugar exacto, y una zona con menos de {min} campos no se muestra."
+  }
+}

@@ -2,7 +2,8 @@
 
 import { useEffect } from 'react';
 import { useAuth } from '@/features/auth/auth-provider';
-import { flushOutbox, setAuthBlocked } from '@/lib/offline/outbox';
+import { setAuthBlocked } from '@/lib/offline/outbox';
+import { flushTodo } from './flush-all';
 
 const REINTENTO_MS = 60_000;
 
@@ -13,7 +14,7 @@ export function useOutboxSync(): void {
     if (status !== 'authenticated') return;
     // Volvió a haber sesión: se levanta el freno por 401.
     setAuthBlocked(false);
-    const flush = () => void flushOutbox().catch(() => {});
+    const flush = () => void flushTodo();
     flush();
     window.addEventListener('online', flush);
     const timer = window.setInterval(() => {

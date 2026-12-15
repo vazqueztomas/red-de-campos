@@ -16,6 +16,8 @@ import {
   MockRecorrido,
   MockSolicitud,
   MockSuelo,
+  MockVisitas,
+  MockZona,
 } from './mockups';
 
 /**
@@ -58,7 +60,7 @@ const PASOS_PROFESIONAL = [
   },
   {
     t: 'Planificá el viaje y consultá todo en el lote',
-    d: 'Armás el recorrido entre varios campos, y en el lote ves lluvias, suelo y novedades, también sin señal: la ficha queda guardada en tu celular.',
+    d: 'Armás el recorrido entre varios campos, y en el lote ves lluvias, suelo y novedades y dejás tu visita con fotos, también sin señal: la ficha queda guardada en tu celular.',
   },
 ];
 
@@ -436,7 +438,7 @@ export function Landing() {
               bullets={[
                 'Varios pluviómetros por campo, cada uno con sus totales.',
                 'Historial de lluvias en la ficha del campo.',
-                'Si querés, mostrás las lluvias a cualquiera con cuenta, sin invitación. Vos elegís qué se ve y lo cambiás cuando quieras.',
+                'Si querés, mostrás las lluvias a cualquiera con cuenta, sin invitación. Vos elegís qué se ve y lo cambiás cuando quieras. Si las compartís, también suman al mapa de lluvias de la zona, sin mostrar cuál es tu campo.',
                 'Si cargás sin señal, se envía sola al volver la conexión.',
               ]}
               visual={<MockLluvia />}
@@ -452,6 +454,31 @@ export function Landing() {
                 'Cambiás el orden a mano con un toque y abrís el recorrido en Google Maps.',
               ]}
               visual={<MockRecorrido />}
+            />
+            <Funcion
+              invertida
+              eyebrow="Bitácora de visitas"
+              title="Dejá registro de cada visita al lote, con fotos y ubicación"
+              text="Si sos muestreador o asesor, anotás qué viste en cada lote, sacás fotos y la visita guarda dónde y cuándo la hiciste. El responsable ve la bitácora completa del campo, con un mapa de las visitas."
+              bullets={[
+                'Funciona sin señal: la visita y sus fotos quedan guardadas en tu celular y se envían solas cuando vuelve internet.',
+                'Las fotos se reducen en el celular antes de enviarse, para no gastar datos.',
+                'La ubicación es opcional y la ven solo el responsable del campo y vos; los otros profesionales con acceso no ven tus visitas.',
+                'Te avisamos en la app cuando alguien registra una visita en tu campo.',
+              ]}
+              visual={<MockVisitas />}
+            />
+            <Funcion
+              eyebrow="Lluvias y pronóstico"
+              title="Cuánto llovió en la zona y qué se viene, según dónde mires"
+              text="Un mapa con la lluvia acumulada de los últimos 7 o 30 días o de la campaña, armado con lo que cargan los campos que eligieron compartir sus lluvias. Abajo, el pronóstico de los próximos días para tu campo, para otro campo o para el punto del mapa que toques."
+              bullets={[
+                'Cada zona muestra la mediana de varios campos y solo aparece cuando hay al menos 3: nunca se ve la lluvia ni el lugar de un campo solo.',
+                'Donde todavía no hay campos suficientes, una estimación satelital de NASA POWER, marcada como estimada.',
+                'Pronóstico de MET Noruega a 3 y 7 días, con la fuente a la vista; de un campo ajeno solo se usa la zona aproximada.',
+                'Desde la ficha de cualquier campo, un toque en "Ver pronóstico de lluvia".',
+              ]}
+              visual={<MockZona />}
             />
           </div>
 
@@ -492,6 +519,10 @@ export function Landing() {
               title="Avisos de vencimiento"
               text="Tres días antes de que venza un acceso, la persona recibe un aviso para pedir una extensión. Las solicitudes y aprobaciones también llegan como aviso."
               visual={<MockAviso />}
+            />
+            <Tarjeta
+              title="La lluvia de hoy en un toque"
+              text="Desde el inicio tocás 5, 10, 20 o 30 mm (o “Sin lluvia”) y queda cargada para hoy. Si te equivocaste, tenés unos segundos para deshacer. Sin señal queda en espera y se envía sola. En el celular instalado, mantené apretado el ícono para cargar la lluvia directo."
             />
             <Tarjeta
               title="Un inicio que te dice qué hacer"
