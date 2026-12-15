@@ -144,6 +144,13 @@ Todos comparten el mismo Postgres local. Cada agente exporta un `TEST_DB_NS` pro
 - Web: `/campos/[id]/visitas/nueva` (captura), `/campos/[id]/visitas` (bitácora con filtros y mapa) y `/visitas` (mis visitas). Cola offline `visitasPendientes` (Dexie v25, `lib/offline/visitas.ts`): sube foto por foto guardando cada `key` y recién después hace el PUT; el envío automático (`flushTodo`) incluye lluvias y visitas.
 - Seed: 2 visitas del muestreador a El Ombú.
 
+## Calendario de labores
+
+- Tabla `labores` (por lote y campaña; `tipo`/`estado` son `text` validados con Zod, `detalle` jsonb por tipo). Zod en `@campos/shared/labores`. API `modules/labores`: `PUT /v1/campos/:id/labores/:laborId` (idempotente, UUID del cliente), `GET /v1/campos/:id/labores?campana=&loteId=`, `DELETE`. Sin acciones nuevas en `authorize()`: escribe `campo.write_data` (responsable y editor), lee `campo.read_full` (también el lector). Nunca entra en la vista pública.
+- Web: pestaña "Labores" de la ficha completa (`features/labores`: lista, calendario mensual, formulario multi-lote). Cola offline `laboresPendientes` + caché `laboresCache` (Dexie v26, `lib/offline/labores.ts`); `flushTodo` la incluye.
+- Aviso del día antes: `runLaboresAvisos` (`modules/labores/avisos.ts`, se agenda en `registerPush`, corre en el cron diario) manda `labor_manana` por `notify()` a responsable y editores; no depende de VAPID.
+- Seed: 3 labores en El Ombú (siembra hecha, aplicación para mañana, cosecha planificada).
+
 ## Modo demo ("ver como")
 
 - Guía: `docs/modo-demo.md`. Pantalla `/demo`, API `GET /v1/demo`, `POST /v1/demo/{enter,exit,reset}` (`modules/demo`).

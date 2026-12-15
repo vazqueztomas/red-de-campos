@@ -6,6 +6,7 @@ import { setAuthBlocked } from './outbox';
 export type { OutboxItem, OutboxStatus } from './db';
 export { getDb } from './db';
 export * from './home-cache';
+export * from './labores';
 export * from './me-cache';
 export * from './opiniones';
 export * from './outbox';
