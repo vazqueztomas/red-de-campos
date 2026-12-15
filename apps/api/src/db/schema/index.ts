@@ -10,3 +10,4 @@ export * from './push';
 export * from './recorrido';
 export * from './social';
 export * from './suelos';
+export * from './visitas';

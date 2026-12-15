@@ -4,7 +4,8 @@ import type { FastifyInstance } from 'fastify';
 import { campoMembers, campos, pushSubscriptions } from '../../db/schema';
 import { selectCampos } from '../campos/queries';
 import { notify } from '../notifications/notify';
-import { pronosticoPorCampo } from '../recorrido/service';
+import { tramosDeCelda } from '../pronostico/service';
+import { lluviaPrevista } from '../recorrido/providers';
 import { SEND_PUSH, type SendPushJob } from './enqueue';
 import { createWebPushSender, type PushSender } from './sender';
 import { deliverPush, getPreferences } from './service';
@@ -18,7 +19,7 @@ const PRONOSTICO_CRON = '0 11 * * *';
 export const UMBRAL_MM = 10;
 const MAX_CAMPOS_POR_PERSONA = 20;
 
-type PushApp = Pick<FastifyInstance, 'db' | 'jobs' | 'clock' | 'config' | 'recorrido' | 'log'>;
+type PushApp = FastifyInstance;
 
 export interface PronosticoResult {
   users: number;
@@ -28,7 +29,7 @@ export interface PronosticoResult {
 /**
  * Un resumen por persona y por día: los campos con acceso vigente donde se esperan ≥ 10 mm en las
  * próximas 72 h. Solo a quienes activaron avisos en algún dispositivo (y no apagaron "pronóstico").
- * Usa la ubicación PÚBLICA del campo (nunca la exacta) y el caché de pronósticos del planificador.
+ * Usa la ubicación PÚBLICA del campo (nunca la exacta) y el caché de pronósticos compartido.
  */
 export async function runPronosticoAvisos(app: PushApp): Promise<PronosticoResult> {
   const fp = app.recorrido.forecast;
@@ -65,8 +66,21 @@ export async function runPronosticoAvisos(app: PushApp): Promise<PronosticoResul
     name: r.name,
     pub: { lng: r.locationPublic.coordinates[0], lat: r.locationPublic.coordinates[1] },
   }));
-  const pron = await pronosticoPorCampo(app, fp, stops, now);
-  const mmDe = new Map(pron.map((p) => [p.campoId, p.mm3d]));
+  // Una consulta por celda de 0,1° (caché de 3 h compartido con el planificador de recorridos).
+  const celdas = new Map<string, { lat: number; lng: number }>();
+  for (const st of stops) {
+    const c = fp.celdaDe(st.pub);
+    celdas.set(`${c.lat},${c.lng}`, c);
+  }
+  const tramos = new Map<string, Awaited<ReturnType<typeof tramosDeCelda>>>();
+  for (const [k, c] of celdas) tramos.set(k, await tramosDeCelda(app, fp, c, now));
+  const mmDe = new Map(
+    stops.map((st) => {
+      const c = fp.celdaDe(st.pub);
+      const t = tramos.get(`${c.lat},${c.lng}`);
+      return [st.id, t ? lluviaPrevista(t, now, 72) : null] as const;
+    }),
+  );
   const nameDe = new Map(stops.map((s) => [s.id, s.name]));
 
   let notified = 0;

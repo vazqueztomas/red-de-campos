@@ -63,6 +63,12 @@ export function describeNotification(
         values: { resumen: str(p.resumen) },
         href: paths.recorrido(),
       };
+    case 'visita_nueva':
+      return {
+        key: 'visita_nueva',
+        values: { campoName, authorNombre: str(p.authorNombre) },
+        href: campoId ? paths.visitasCampo(campoId) : null,
+      };
     default:
       return { key: 'unknown', values: {}, href: null };
   }

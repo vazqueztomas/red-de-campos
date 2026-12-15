@@ -434,3 +434,75 @@ export function MockRecorrido() {
     </Screen>
   );
 }
+
+export function MockVisitas() {
+  const visitas = [
+    [
+      'Hoy 10:40',
+      'Lote 3 · María (muestreo de suelo)',
+      'Humedad buena a 20 cm. Tomé 12 submuestras.',
+      '3 fotos · con ubicación',
+    ],
+    [
+      'Ayer 16:15',
+      'Lote 1 · Pablo',
+      'Rastrojo parejo, sin encharcamientos.',
+      '2 fotos · con ubicación',
+    ],
+  ] as const;
+  return (
+    <Screen
+      label="Ejemplo de la bitácora de visitas de un campo: cada visita con fecha, lote, quién la hizo, una nota, la cantidad de fotos y si tiene ubicación."
+      title="Bitácora de visitas"
+    >
+      <ul className="flex flex-col gap-2">
+        {visitas.map(([cuando, donde, nota, extra]) => (
+          <li key={cuando} className={card}>
+            <span className="block font-bold">{cuando}</span>
+            <span className="block text-xs text-tinta-2">{donde}</span>
+            <span className="mt-1 block text-sm">{nota}</span>
+            <span className="mt-1 block text-xs text-tinta-2">{extra}</span>
+          </li>
+        ))}
+      </ul>
+    </Screen>
+  );
+}
+
+export function MockZona() {
+  const celdas = [
+    ['bg-[#dbe9f6]', 'bg-[#a3c9e8]', 'bg-[#5b9fd3]', 'bg-[#a3c9e8]'],
+    ['bg-[#a3c9e8]', 'bg-[#2b6fb3]', 'bg-[#143f7a]', 'bg-[#5b9fd3]'],
+    ['bg-[#dbe9f6]', 'bg-[#5b9fd3]', 'bg-[#2b6fb3]', 'bg-[#a3c9e8]'],
+  ];
+  return (
+    <Screen
+      label="Ejemplo del mapa de lluvias de la zona: celdas en distintos azules según los milímetros caídos, y debajo el pronóstico de los próximos días con barras por día."
+      title="Lluvias de la zona"
+    >
+      <div className="grid grid-cols-4 gap-0.5 overflow-hidden rounded" aria-hidden="true">
+        {celdas.flat().map((c, i) => (
+          // biome-ignore lint/suspicious/noArrayIndexKey: maqueta estática
+          <span key={i} className={`h-9 ${c}`} />
+        ))}
+      </div>
+      <p className="mt-2 text-xs text-tinta-2">Mediana de 4 campos · últimos 7 días: 24 mm</p>
+      <p className="mt-3 font-bold">Pronóstico en La Esperanza</p>
+      <ul className="mt-1 flex flex-col gap-1 text-xs">
+        {[
+          ['Hoy', '3 mm', 'w-1/6'],
+          ['Mañana', '14 mm', 'w-3/5'],
+          ['Jueves', '6 mm', 'w-1/3'],
+        ].map(([dia, mm, w]) => (
+          <li key={dia} className="flex items-center gap-2">
+            <span className="w-14 shrink-0">{dia}</span>
+            <span className="h-2.5 flex-1 rounded-sm bg-linea">
+              <span className={`block h-2.5 rounded-sm bg-[#2b6fb3] ${w}`} />
+            </span>
+            <span className="w-12 text-right font-semibold">{mm}</span>
+          </li>
+        ))}
+      </ul>
+    </Screen>
+  );
+}

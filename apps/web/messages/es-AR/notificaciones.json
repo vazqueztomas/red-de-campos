@@ -21,7 +21,8 @@
     "access_expiring": "Tu acceso a {campoName} vence pronto.",
     "unknown": "Tenés un aviso nuevo.",
     "lluvia_cargada": "Se cargaron {mm} mm de lluvia en {campoName}.",
-    "pronostico_lluvia": "Lluvia prevista: {resumen}."
+    "pronostico_lluvia": "Lluvia prevista: {resumen}.",
+    "visita_nueva": "{authorNombre} registró una visita en {campoName}."
   },
   "roles": {
     "responsable": "responsable",
