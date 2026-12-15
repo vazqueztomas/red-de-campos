@@ -17,16 +17,27 @@ export interface ExpiryNoticesResult {
 }
 
 /**
- * Avisa a quienes tienen un acceso que vence entre now()+3d (inclusive) y now()+4d (exclusive).
+ * Avisa a quienes tienen un acceso que vence entre now()+3d (inclusive) y now()+4d (exclusive), y
+ * de nuevo entre now()+1d y now()+2d.
  * Idempotente por (campo, usuario, fecha de vencimiento) con `dedupe_key`: si la notificación ya
  * existía, no se vuelve a mandar el email.
  */
 export async function runExpiryNotices(
   app: Pick<FastifyInstance, 'db' | 'jobs' | 'clock'>,
 ): Promise<ExpiryNoticesResult> {
+  // Primer aviso a 3 días y un último recordatorio a 1 día (cada uno con su `dedupe_key`).
+  const tres = await noticesForWindow(app, 3);
+  const uno = await noticesForWindow(app, 1);
+  return { found: tres.found + uno.found, notified: tres.notified + uno.notified };
+}
+
+async function noticesForWindow(
+  app: Pick<FastifyInstance, 'db' | 'jobs' | 'clock'>,
+  days: 1 | 3,
+): Promise<ExpiryNoticesResult> {
   const now = app.clock.now();
-  const from = new Date(now.getTime() + 3 * DAY_MS);
-  const to = new Date(now.getTime() + 4 * DAY_MS);
+  const from = new Date(now.getTime() + days * DAY_MS);
+  const to = new Date(now.getTime() + (days + 1) * DAY_MS);
 
   const rows = await app.db
     .select({
@@ -63,7 +74,9 @@ export async function runExpiryNotices(
         extensionUrl: `/campos/${r.campoId}`,
         message: `Tu acceso a ${r.campoName} vence pronto. Pedí una extensión desde la ficha del campo.`,
       },
-      `expiring:${r.campoId}:${r.userId}:${expiresAt}`,
+      days === 3
+        ? `expiring:${r.campoId}:${r.userId}:${expiresAt}`
+        : `expiring1d:${r.campoId}:${r.userId}:${expiresAt}`,
     );
     if (!inserted) continue;
     await app.jobs.enqueue('send_email', {

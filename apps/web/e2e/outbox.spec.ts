@@ -30,7 +30,7 @@ test('offline → cargar 12 mm → online → una sola vez en la API aunque se f
   await page.getByLabel(/Milímetros/).fill('12');
   await page.getByRole('button', { name: 'Guardar lluvia' }).click();
   await expect(page.getByTestId('lluvia-pendiente')).toBeVisible();
-  await expect(page.getByTestId('outbox-indicator')).toContainText('1 lluvia pendiente de envío');
+  await expect(page.getByTestId('outbox-indicator')).toContainText('1 registro pendiente de envío');
   await expect(page.getByTestId('outbox-item')).toHaveAttribute('data-status', 'pendiente');
 
   await context.setOffline(false);

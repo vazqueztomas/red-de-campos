@@ -20,11 +20,51 @@
     "invitation_accepted": "{nombre} aceptó tu invitación a {campoName}.",
     "access_expiring": "Tu acceso a {campoName} vence pronto.",
     "unknown": "Tenés un aviso nuevo.",
+    "lluvia_cargada": "Se cargaron {mm} mm de lluvia en {campoName}.",
+    "pronostico_lluvia": "Lluvia prevista: {resumen}.",
     "visita_nueva": "{authorNombre} registró una visita en {campoName}."
   },
   "roles": {
     "responsable": "responsable",
     "editor": "editor",
     "lector": "lector"
+  },
+  "avisos": {
+    "title": "Avisos en este dispositivo",
+    "intro": "Recibí un aviso en el celular cuando pasa algo importante, aunque tengas la app cerrada.",
+    "enable": "Activar avisos",
+    "disable": "Desactivar en este dispositivo",
+    "working": "Un momento…",
+    "on": "Los avisos están activados en este dispositivo.",
+    "otherDevices": "Hay {count} dispositivos con avisos activos.",
+    "unsupported": "Este navegador no permite avisos. Probá con Chrome o instalá la app.",
+    "iosInstall": "En iPhone los avisos solo funcionan con la app instalada: tocá Compartir y después “Agregar a inicio de pantalla”, abrí Tranquera desde ahí y volvé acá.",
+    "denied": "Bloqueaste los avisos para este sitio. Podés volver a permitirlos desde los ajustes del navegador.",
+    "unavailable": "Los avisos todavía no están disponibles.",
+    "error": "No se pudo cambiar los avisos. Probá de nuevo.",
+    "whichTitle": "Qué querés que te avisemos",
+    "groups": {
+      "solicitudes": {
+        "label": "Solicitudes",
+        "hint": "Cuando alguien pide acceso a tu campo o acepta una invitación."
+      },
+      "accesos": {
+        "label": "Accesos",
+        "hint": "Cuando te aprueban, cambian o están por vencer tus accesos."
+      },
+      "lluvia": {
+        "label": "Lluvia cargada",
+        "hint": "Cuando cargan una lluvia en un campo al que tenés acceso (como mucho una vez por día y campo)."
+      },
+      "pronostico": {
+        "label": "Pronóstico",
+        "hint": "Un resumen diario si se esperan 10 mm o más en tus campos en los próximos 3 días."
+      },
+      "recordatorios": {
+        "label": "Recordatorios",
+        "hint": "Avisos para acordarte de cargar datos."
+      }
+    },
+    "privacy": "Los avisos solo muestran el nombre del campo y el tipo de aviso: nunca la ubicación exacta ni datos privados."
   }
 }

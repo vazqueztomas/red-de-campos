@@ -42,3 +42,76 @@ const serwist = new Serwist({
 });
 
 serwist.addEventListeners();
+
+// --- Avisos push -------------------------------------------------------------------------
+// El payload lo arma la API (`modules/push`): { title, body, url, tag? }. Es mínimo a propósito
+// (nombre del campo y tipo de aviso, nada de ubicación ni datos de suelo).
+interface PushData {
+  title?: unknown;
+  body?: unknown;
+  url?: unknown;
+  tag?: unknown;
+}
+
+/** Solo rutas internas: un push nunca puede mandar a otro sitio. */
+function safeUrl(u: unknown): string {
+  return typeof u === 'string' && u.startsWith('/') && !u.startsWith('//') ? u : '/notificaciones';
+}
+
+self.addEventListener('push', (event) => {
+  let data: PushData = {};
+  try {
+    data = event.data ? (event.data.json() as PushData) : {};
+  } catch {
+    // Sin payload legible: se muestra un aviso genérico (iOS exige mostrar siempre una notificación).
+  }
+  const title = typeof data.title === 'string' && data.title ? data.title : 'Tranquera';
+  const options: NotificationOptions = {
+    body: typeof data.body === 'string' ? data.body : 'Tenés un aviso nuevo.',
+    icon: '/icons/icon-192.png',
+    badge: '/icons/icon-192.png',
+    data: { url: safeUrl(data.url) },
+    ...(typeof data.tag === 'string' ? { tag: data.tag } : {}),
+  };
+  event.waitUntil(self.registration.showNotification(title, options));
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const url = safeUrl((event.notification.data as { url?: unknown } | undefined)?.url);
+  event.waitUntil(
+    (async () => {
+      const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+      for (const w of wins) {
+        if (new URL(w.url).origin === self.location.origin && 'focus' in w) {
+          await w.focus();
+          if ('navigate' in w) await (w as WindowClient).navigate(url);
+          return;
+        }
+      }
+      await self.clients.openWindow(url);
+    })(),
+  );
+});
+
+// Si el navegador renueva la suscripción, se vuelve a registrar sola (sin sesión visible).
+self.addEventListener('pushsubscriptionchange', (event) => {
+  const e = event as Event & { waitUntil(p: Promise<unknown>): void };
+  e.waitUntil(
+    (async () => {
+      const old = await self.registration.pushManager.getSubscription();
+      const key = old?.options.applicationServerKey;
+      if (!key) return;
+      const fresh = await self.registration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: key,
+      });
+      await fetch('/api/push/subscribe', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'content-type': 'application/json', 'X-Requested-With': 'campos' },
+        body: JSON.stringify(fresh.toJSON()),
+      });
+    })().catch(() => {}),
+  );
+});

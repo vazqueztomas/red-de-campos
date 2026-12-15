@@ -11,6 +11,7 @@ import { z } from 'zod';
 import { authorize } from '../access/authorize';
 import { requireUser } from '../auth/session';
 import { campanaActual, getAcumuladosCampana } from './acumulados';
+import { notifyLluviaCargada } from './notify';
 import {
   createPluviometro,
   deleteLluvia,
@@ -32,7 +33,10 @@ const routes: FastifyPluginAsync = async (app) => {
     const input = LluviaInput.parse(req.body);
     await authorize(app.db, user.id, id, 'campo.write_data', app.clock.now());
     const { lluvia, created } = await upsertLluvia(app.db, user.id, id, lluviaId, input);
-    if (created) app.track(user.id, id, 'lluvia_cargada');
+    if (created) {
+      app.track(user.id, id, 'lluvia_cargada');
+      await notifyLluviaCargada(app.db, app.clock.now(), user.id, id, lluvia);
+    }
     return reply.status(200).send(lluvia);
   });
 

@@ -41,6 +41,12 @@ export default fp(async (app: FastifyInstance, deps: AppDeps) => {
   app.decorate('clima', deps.clima ?? createNasaPowerProvider());
   app.decorate('recorrido', deps.recorrido ?? recorridoDesdeConfig(deps.config));
   app.decorate('track', createTrack(deps.db, app.log));
+  // `notify()` deja el aviso push en la tabla `jobs` dentro de la transacción de la request: acá se
+  // lo procesa apenas se responde (en Vercel, vía `waitUntil`), sin esperar al cron diario.
+  app.addHook('onSend', async (req, reply, payload) => {
+    if (req.method !== 'GET' && req.method !== 'HEAD' && reply.statusCode < 400) app.jobs.wake?.();
+    return payload;
+  });
 });
 
 /** Ruteo real solo con clave de servidor de ArcGIS; pronóstico con MET Norway salvo que se apague. */

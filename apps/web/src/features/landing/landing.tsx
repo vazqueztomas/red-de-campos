@@ -99,7 +99,7 @@ const FAQ = [
   },
   {
     q: '¿Los accesos vencen?',
-    a: 'Si vos querés. Por defecto el acceso de lector vence a los 30 días y el de editor no vence. Tres días antes, la persona recibe un aviso para pedir una extensión.',
+    a: 'Si vos querés. Por defecto el acceso de lector vence a los 30 días y el de editor no vence. Tres días antes y el día anterior, la persona recibe un aviso para pedir una extensión.',
   },
   {
     q: '¿En qué países funciona?',
@@ -520,8 +520,8 @@ export function Landing() {
               visual={<MockNovedad />}
             />
             <Tarjeta
-              title="Avisos de vencimiento"
-              text="Tres días antes de que venza un acceso, la persona recibe un aviso para pedir una extensión. Las solicitudes y aprobaciones también llegan como aviso."
+              title="Avisos en el celular"
+              text="Activá los avisos y recibilos aunque tengas la app cerrada: solicitudes y aprobaciones de acceso, el vencimiento de un acceso (a los 3 días y el día anterior), lluvias nuevas en tus campos y un resumen si se esperan 10 mm o más en los próximos 3 días. Elegís qué te avisamos y solo mostramos el nombre del campo. En iPhone hace falta tener la app instalada en la pantalla de inicio."
               visual={<MockAviso />}
             />
             <Tarjeta

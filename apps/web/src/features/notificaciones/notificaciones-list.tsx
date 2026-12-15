@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState } from 'react';
 import { formatDateTime } from '@/features/accesos/dates';
+import { AvisosPanel } from '@/features/avisos/avisos-panel';
 import { notifyBellRefresh } from './bell';
 import { notificacionesApi } from './client';
 import { describeNotification } from './describe';
@@ -66,6 +67,8 @@ export function NotificacionesList() {
           </button>
         </div>
       </header>
+
+      <AvisosPanel />
 
       {state === 'loading' && <p role="status">{t('loading')}</p>}
       {state === 'error' && <p role="alert">{t('loadError')}</p>}

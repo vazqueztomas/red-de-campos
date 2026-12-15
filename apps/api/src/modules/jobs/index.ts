@@ -42,6 +42,12 @@ export interface Jobs {
    * uno por día.
    */
   runDaily(): Promise<DailyRunResult>;
+  /**
+   * Procesa lo vencido después de responder (sin esperar). Para trabajos que se insertan en la
+   * tabla `jobs` dentro de una transacción ajena (p. ej. el push de `notify()`) y por eso no
+   * pasaron por `enqueue`. Opcional: el fake de tests no lo implementa.
+   */
+  wake?(): void;
 }
 
 export interface EnqueuedJob<T = unknown> {

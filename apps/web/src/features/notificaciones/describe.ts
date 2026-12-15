@@ -51,6 +51,18 @@ export function describeNotification(
       };
     case 'access_expiring':
       return { key: 'access_expiring', values: { campoName }, href: campo };
+    case 'lluvia_cargada':
+      return {
+        key: 'lluvia_cargada',
+        values: { campoName, mm: typeof p.mm === 'number' ? String(p.mm) : '' },
+        href: campo,
+      };
+    case 'pronostico_lluvia':
+      return {
+        key: 'pronostico_lluvia',
+        values: { resumen: str(p.resumen) },
+        href: paths.recorrido(),
+      };
     case 'visita_nueva':
       return {
         key: 'visita_nueva',

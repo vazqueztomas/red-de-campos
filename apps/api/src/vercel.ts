@@ -10,6 +10,7 @@ import { createDb } from './db/client';
 import { createDeps } from './deps';
 import { registerClima } from './modules/clima/cron';
 import { registerWorkers } from './modules/jobs/workers';
+import { registerPush } from './modules/push/register';
 import { registerExpiryCron } from './modules/vencimientos';
 
 // Pocas conexiones por instancia: Fluid reusa la instancia entre pedidos concurrentes y Neon
@@ -29,6 +30,7 @@ async function init(): Promise<FastifyInstance> {
   await registerWorkers(deps);
   const app = await buildApp(deps);
   await registerExpiryCron(app);
+  await registerPush(app);
   await registerClima(app);
   await app.ready();
   return app;

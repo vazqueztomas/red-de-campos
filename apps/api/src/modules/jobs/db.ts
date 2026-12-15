@@ -255,6 +255,16 @@ export function createDbJobs(opts: DbJobsOptions): DbJobs {
       crons.set(name, { cron, handler });
     },
     processDue,
+    wake() {
+      if (!opts.defer) return;
+      const p = kick();
+      track(p);
+      try {
+        opts.defer(p);
+      } catch (err) {
+        onError(err);
+      }
+    },
     async runDaily(): Promise<DailyRunResult> {
       const res: DailyRunResult = {
         scheduled: 0,
