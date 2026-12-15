@@ -1,3 +1,9 @@
+## [0.8.0](https://github.com/vazqueztomas/red-de-campos/compare/v0.7.0...v0.8.0) (2026-12-15)
+
+### Features
+
+* **profesionales:** directorio de profesionales con perfil opcional ([#48](https://github.com/vazqueztomas/red-de-campos/issues/48)) ([15e8419](https://github.com/vazqueztomas/red-de-campos/commit/15e84191382ff3b3cbf8740f636bd88b0aa080ac))
+
 ## [0.7.0](https://github.com/vazqueztomas/red-de-campos/compare/v0.6.1...v0.7.0) (2026-12-15)
 
 ### Features
