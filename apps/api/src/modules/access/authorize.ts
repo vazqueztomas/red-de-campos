@@ -9,6 +9,8 @@ export type Action =
   | 'campo.read_full'
   | 'campo.write_data'
   | 'novedad.create'
+  | 'visita.create'
+  | 'visita.read_all'
   | 'campo.edit'
   | 'campo.manage_access'
   | 'campo.delete';
@@ -19,12 +21,20 @@ export const MATRIX: Record<Role, Action[]> = {
     'campo.read_full',
     'campo.write_data',
     'novedad.create',
+    'visita.create',
+    'visita.read_all',
     'campo.edit',
     'campo.manage_access',
     'campo.delete',
   ],
-  editor: ['campo.read_full', 'campo.write_data', 'novedad.create'],
-  lector: ['campo.read_full', 'novedad.create'],
+  editor: [
+    'campo.read_full',
+    'campo.write_data',
+    'novedad.create',
+    'visita.create',
+    'visita.read_all',
+  ],
+  lector: ['campo.read_full', 'novedad.create', 'visita.create'],
 };
 
 /** Rol vigente del usuario en el campo, o null (sin acceso o acceso vencido). */
