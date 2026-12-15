@@ -3,6 +3,7 @@ import { and, gt, inArray, isNull, or } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { campoMembers, campos, pushSubscriptions } from '../../db/schema';
 import { selectCampos } from '../campos/queries';
+import { LABORES_CRON, LABORES_DAILY, runLaboresAvisos } from '../labores/avisos';
 import { notify } from '../notifications/notify';
 import { tramosDeCelda } from '../pronostico/service';
 import { lluviaPrevista } from '../recorrido/providers';
@@ -125,6 +126,10 @@ export async function registerPush(
   app: PushApp,
   opts: { sender?: PushSender | null } = {},
 ): Promise<void> {
+  // El aviso de labores también va a la campanita, así que no depende de las claves VAPID.
+  await app.jobs.schedule(LABORES_DAILY, LABORES_CRON, async () => {
+    await runLaboresAvisos(app);
+  });
   const sender = opts.sender === undefined ? createWebPushSender(app.config) : opts.sender;
   if (!sender) return;
   await app.jobs.work<SendPushJob>(SEND_PUSH, async (job) => {

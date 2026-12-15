@@ -22,6 +22,7 @@
     "unknown": "Tenés un aviso nuevo.",
     "lluvia_cargada": "Se cargaron {mm} mm de lluvia en {campoName}.",
     "pronostico_lluvia": "Lluvia prevista: {resumen}.",
+    "labor_manana": "Mañana en {campoName}: {resumen}.",
     "visita_nueva": "{authorNombre} registró una visita en {campoName}."
   },
   "roles": {

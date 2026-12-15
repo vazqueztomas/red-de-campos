@@ -199,6 +199,7 @@ describe('ficha completa', () => {
       'Lluvias',
       'Clima',
       'Comparar',
+      'Labores',
       'Lotes',
       'Suelo',
       'Novedades',

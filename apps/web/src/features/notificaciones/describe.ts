@@ -63,6 +63,12 @@ export function describeNotification(
         values: { resumen: str(p.resumen) },
         href: paths.recorrido(),
       };
+    case 'labor_manana':
+      return {
+        key: 'labor_manana',
+        values: { campoName, resumen: str(p.resumen) },
+        href: campo,
+      };
     case 'visita_nueva':
       return {
         key: 'visita_nueva',

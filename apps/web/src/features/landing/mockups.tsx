@@ -497,6 +497,33 @@ export function MockVisitas() {
   );
 }
 
+export function MockLabores() {
+  const labores = [
+    ['Siembra', 'Lote 2 · soja DM 46i', 'Hecha · 5 oct', 'bg-emerald-600'],
+    ['Aplicación', 'Lote 2 · glifosato 2 l/ha', 'Planificada · mañana', 'bg-sky-600'],
+    ['Fertilización', 'Lote 1 · urea 120 kg/ha', 'Planificada · 22 dic', 'bg-amber-600'],
+  ] as const;
+  return (
+    <Screen
+      label="Ejemplo del calendario de labores de un campo: una lista con siembra, aplicación y fertilización por lote, cada una con su fecha y si está hecha o planificada."
+      title="Labores de la campaña 2026/27"
+    >
+      <ul className="flex flex-col gap-2">
+        {labores.map(([tipo, que, estado, color]) => (
+          <li key={tipo} className={card}>
+            <span className="flex items-center gap-2 font-bold">
+              <span className={`h-2.5 w-2.5 rounded-full ${color}`} aria-hidden="true" />
+              {tipo}
+            </span>
+            <span className="block text-sm">{que}</span>
+            <span className="block text-xs text-tinta-2">{estado}</span>
+          </li>
+        ))}
+      </ul>
+    </Screen>
+  );
+}
+
 export function MockZona() {
   const celdas = [
     ['bg-[#dbe9f6]', 'bg-[#a3c9e8]', 'bg-[#5b9fd3]', 'bg-[#a3c9e8]'],

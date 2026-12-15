@@ -16,6 +16,7 @@ import {
   campoMembers,
   campos,
   consents,
+  labores,
   lotes,
   users,
   visitas,
@@ -438,6 +439,54 @@ export async function runSeed(db: Db, opts: { now?: Date } = {}): Promise<SeedRe
         },
       ])
       .onConflictDoNothing();
+  }
+
+  // Calendario de labores: una siembra hecha, una aplicación para mañana y una cosecha planificada.
+  if (venciendo) {
+    const [lote] = await db
+      .select({ id: lotes.id })
+      .from(lotes)
+      .where(eq(lotes.campoId, venciendo))
+      .orderBy(lotes.createdAt)
+      .limit(1);
+    if (lote) {
+      const dia = (n: number) =>
+        new Date(now.getTime() + n * 86_400_000).toISOString().slice(0, 10);
+      const fila = (
+        n: string,
+        d: number,
+        tipo: string,
+        estado: string,
+        cultivo: string | null,
+        detalle: Record<string, string | number>,
+        nota = '',
+      ) => ({
+        id: `00000000-0000-4000-8000-0000000000b${n}`,
+        campoId: venciendo,
+        loteId: lote.id,
+        campana: campanaDe(dia(d), 7),
+        tipo,
+        estado,
+        fecha: dia(d),
+        cultivo,
+        nota,
+        detalle,
+        createdBy: u.responsable.id,
+      });
+      await db
+        .insert(labores)
+        .values([
+          fila('1', -60, 'siembra', 'hecha', 'Soja', { variedad: 'DM 46i', densidad: 320000 }),
+          fila('2', 1, 'aplicacion', 'planificada', 'Soja', {
+            producto: 'Glifosato',
+            dosis: 2,
+            unidad: 'l/ha',
+            objetivo: 'Barbecho de malezas',
+          }),
+          fila('3', 120, 'cosecha', 'planificada', 'Soja', {}, 'Si el cultivo llega en fecha'),
+        ])
+        .onConflictDoNothing();
+    }
   }
 
   return { users: Object.keys(u).length, campos: all.length };
