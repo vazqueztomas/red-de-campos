@@ -39,3 +39,23 @@ describe('describeNotification', () => {
     });
   });
 });
+
+describe('describeNotification: lluvia y pronóstico', () => {
+  it('lluvia cargada lleva al campo', () => {
+    expect(
+      describeNotification(
+        { type: 'lluvia_cargada', payload: { campoId: 'c1', campoName: 'X', mm: 18.5 } },
+        role,
+      ),
+    ).toEqual({
+      key: 'lluvia_cargada',
+      values: { campoName: 'X', mm: '18.5' },
+      href: '/campos/c1',
+    });
+  });
+  it('pronóstico lleva al planificador de recorridos', () => {
+    expect(
+      describeNotification({ type: 'pronostico_lluvia', payload: { resumen: 'X (12 mm)' } }, role),
+    ).toEqual({ key: 'pronostico_lluvia', values: { resumen: 'X (12 mm)' }, href: '/recorrido' });
+  });
+});

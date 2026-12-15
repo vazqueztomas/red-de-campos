@@ -31,6 +31,14 @@ describe('Landing', () => {
   });
 });
 
+describe('Landing: avisos', () => {
+  it('muestra los avisos en el celular como función disponible', () => {
+    renderEs(<Landing />);
+    expect(screen.getByRole('heading', { name: 'Avisos en el celular' })).toBeTruthy();
+    expect(screen.getByRole('img', { name: /Ejemplo de aviso en el celular/ })).toBeTruthy();
+  });
+});
+
 describe('HomeGate', () => {
   it('muestra la landing sin sesión, el inicio con sesión y "Cargando" mientras tanto', () => {
     const ver = (status: string) => {

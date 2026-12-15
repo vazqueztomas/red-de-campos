@@ -6,6 +6,7 @@ import { loadDotEnv } from './env';
 import { registerClima } from './modules/clima/cron';
 import { recordCronRun } from './modules/cron/record';
 import { registerWorkers } from './modules/jobs/workers';
+import { registerPush } from './modules/push/register';
 import { registerExpiryCron } from './modules/vencimientos';
 
 /** Cada cuánto se procesa la cola (reintentos y lo que no salió en el diferido). */
@@ -24,6 +25,7 @@ const { jobs } = deps;
 await registerWorkers(deps);
 const app = await buildApp(deps);
 await registerExpiryCron(app);
+await registerPush(app);
 await registerClima(app);
 
 // Sin Vercel Cron: un intervalo procesa la cola y otro dispara `runDaily` una vez por día UTC,

@@ -314,12 +314,15 @@ export function MockAviso() {
   return (
     <div
       role="img"
-      aria-label="Ejemplo de aviso: tu acceso a El Ombú vence en 3 días."
+      aria-label="Ejemplo de aviso en el celular: llovió en El Ombú, se cargaron 22 milímetros. Debajo, otro aviso: tu acceso a La Esperanza vence pronto."
       className={`${card} w-full`}
     >
-      <p className="text-xs font-bold text-aviso-tinta">Aviso</p>
-      <p className="mt-1 font-semibold">Tu acceso a El Ombú vence en 3 días.</p>
-      <p className="mt-1 text-xs font-semibold text-cultivo underline">Pedí una extensión</p>
+      <p className="text-xs font-bold text-aviso-tinta">Tranquera · ahora</p>
+      <p className="mt-1 font-semibold">Llovió en El Ombú</p>
+      <p className="text-sm text-tinta-2">Se cargaron 22 mm</p>
+      <p className="mt-3 text-xs font-bold text-aviso-tinta">Tranquera · hace 1 día</p>
+      <p className="mt-1 font-semibold">Tu acceso vence pronto</p>
+      <p className="text-sm text-tinta-2">Pedí una extensión desde la ficha.</p>
     </div>
   );
 }

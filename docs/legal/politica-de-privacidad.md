@@ -44,7 +44,7 @@ No pedimos datos sensibles en el sentido de la Ley 25.326 (origen racial, opinio
 1. Crear y mantener tu cuenta y autenticarte.
 2. Mostrar los campos en la búsqueda y gestionar solicitudes, invitaciones y accesos.
 3. Mostrar los datos cargados a quienes el responsable autorizó.
-4. Enviarte avisos del Servicio (solicitudes, decisiones, invitaciones, "tu acceso vence en 3 días") por la app y por email. No enviamos publicidad sin tu consentimiento.
+4. Enviarte avisos del Servicio (solicitudes, decisiones, invitaciones, "tu acceso vence en 3 días") por la app, por email y, si los activás en tu dispositivo, como avisos push (también "llovió en tu campo" y un resumen de pronóstico de lluvia). No enviamos publicidad sin tu consentimiento.
 5. Prevenir fraude, duplicados y abusos, y moderar reportes.
 6. Medir y mejorar el Servicio (métricas de uso).
 7. **Solo si lo aceptás**: generar datos agregados y anonimizados (sección 6).
@@ -135,7 +135,7 @@ Aplicamos medidas técnicas y organizativas razonables: conexiones cifradas (HTT
 
 ## 11. Dispositivo y almacenamiento local
 
-Para funcionar sin señal, la aplicación guarda en tu dispositivo una copia de las fichas de campos que abriste y de las lluvias y opiniones pendientes de envío. Esa copia se borra al cerrar sesión o al perder el acceso. Si compartís el dispositivo, cerrá sesión. Usamos una sola cookie, la de sesión, necesaria para el funcionamiento (httpOnly, segura, dura hasta 30 días o hasta cerrar sesión). Hoy no usamos cookies de publicidad ni analítica de terceros. [COMPLETAR: si se agregan, sumar el aviso y el consentimiento correspondientes.]
+Para funcionar sin señal, la aplicación guarda en tu dispositivo una copia de las fichas de campos que abriste y de las lluvias y opiniones pendientes de envío. Esa copia se borra al cerrar sesión o al perder el acceso. Si compartís el dispositivo, cerrá sesión. Si activás los avisos push, guardamos un identificador técnico de tu navegador (el endpoint y las claves que el propio navegador genera) hasta que los desactives, cierres la cuenta o el servicio de avisos del navegador (Google, Apple o Mozilla, según el dispositivo) lo dé de baja. Esos servicios intermedian la entrega; el contenido del aviso viaja cifrado y solo incluye el nombre del campo y el tipo de aviso. Podés elegir qué avisos recibir o desactivarlos cuando quieras. Usamos una sola cookie, la de sesión, necesaria para el funcionamiento (httpOnly, segura, dura hasta 30 días o hasta cerrar sesión). Hoy no usamos cookies de publicidad ni analítica de terceros. [COMPLETAR: si se agregan, sumar el aviso y el consentimiento correspondientes.]
 
 ## 12. Menores de edad
 

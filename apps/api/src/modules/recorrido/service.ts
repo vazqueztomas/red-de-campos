@@ -13,7 +13,13 @@ import { campos, pronosticoCache, rutaCache } from '../../db/schema';
 import { authorize } from '../access/authorize';
 import { createRateLimiter } from '../auth/rate-limit';
 import { selectCampos } from '../campos/queries';
-import { lluviaPrevista, type Pt, type RecorridoProviders, type TramoLluvia } from './providers';
+import {
+  type ForecastProvider,
+  lluviaPrevista,
+  type Pt,
+  type RecorridoProviders,
+  type TramoLluvia,
+} from './providers';
 
 /** Una ruta por calles casi no cambia: se reutiliza por 180 días. */
 const RUTA_TTL_MS = 180 * 86_400_000;
@@ -140,8 +146,29 @@ export async function getRecorridoDatos(
 
   // --- Pronóstico ------------------------------------------------------------------------
   const fp = providers.forecast;
+  const pronostico = fp ? await pronosticoPorCampo(app, fp, stops, now) : [];
+
+  return {
+    pares,
+    rutasProveedor: providers.routing?.nombre ?? null,
+    pronosticoFuente: fp && pronostico.some((p) => p.mm3d !== null) ? fp.fuente : null,
+    pronostico,
+  };
+}
+
+/**
+ * Lluvia prevista a 3 y 7 días por campo, sobre la ubicación PÚBLICA de cada uno. Una consulta por
+ * celda de 0,1° y caché de 3 h en `pronostico_cache`. Si el proveedor falla, usa lo último
+ * guardado o `null`. Lo usan el planificador de recorridos y el aviso diario de pronóstico.
+ */
+export async function pronosticoPorCampo(
+  app: Pick<FastifyInstance, 'db' | 'log'>,
+  fp: ForecastProvider,
+  stops: Array<{ id: string; pub: Pt }>,
+  now: Date,
+): Promise<PronosticoCampoDto[]> {
   const pronostico: PronosticoCampoDto[] = [];
-  if (fp) {
+  {
     const celdas = new Map<string, Pt>();
     for (const s of stops) {
       const c = fp.celdaDe(s.pub);
@@ -184,11 +211,5 @@ export async function getRecorridoDatos(
       });
     }
   }
-
-  return {
-    pares,
-    rutasProveedor: providers.routing?.nombre ?? null,
-    pronosticoFuente: fp && pronostico.some((p) => p.mm3d !== null) ? fp.fuente : null,
-    pronostico,
-  };
+  return pronostico;
 }

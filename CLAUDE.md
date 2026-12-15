@@ -123,6 +123,13 @@ Todos comparten el mismo Postgres local. Cada agente exporta un `TEST_DB_NS` pro
 - Ruteo: ArcGIS, matriz origen-destino, SOLO con `ARCGIS_ROUTING_API_KEY` (clave de servidor con privilegios Routing y Origin-Destination Cost Matrix; NO es la clave del mapa del navegador). Cuesta USD 0,05 por 1.000 pares (un recorrido de 12 campos son 169 pares ≈ USD 0,008), cachea cada par 180 días en `ruta_cache` y limita a 20 cálculos por persona por hora. Sin clave, sin créditos o con error, todo vuelve a línea recta × 1,3 marcado "estimado". La respuesta de `solveODCostMatrix` está parseada según la documentación y no se verificó contra el servicio real.
 - Pronóstico: MET Norway Locationforecast (CC BY 4.0, uso comercial permitido, sin clave; `FORECAST_PROVIDER=metno|off`, default `metno`). Se pide por celda de 0,1° sobre la ubicación PÚBLICA, caché de 3 h en `pronostico_cache`, User-Agent con el sitio. Cada dato se muestra con su fuente.
 
+## Avisos push
+
+- Guía: `docs/avisos-push.md`. API `modules/push` (`GET /v1/push`, `POST /v1/push/subscribe|unsubscribe`, `PUT /v1/push/preferences`); web: panel "Avisos" arriba de `/notificaciones` (`features/avisos`), handlers `push`/`notificationclick` en `app/sw.ts`.
+- `notify()` encola solo el push (job `send_push` en la tabla `jobs`, en la misma transacción) si la persona tiene algún dispositivo. Para avisar SIN campanita (p. ej. recordatorios): `enqueuePush(tx, userId, type, { title, body, url, tag? }, { dedupeKey?, runAt? })` de `modules/push/enqueue`. `type` → grupo de preferencias en `push/catalog.ts` (lo no listado cae en `recordatorios`).
+- Se procesa tras responder (`jobs.wake()` en un hook `onSend` de requests de escritura) y en el cron diario. Sin `VAPID_*` no hay envío. Cuentas demo y suspendidas nunca reciben. `modules/push/index.ts` NO existe a propósito: autoload cargaría solo ese archivo e ignoraría `routes.ts`.
+- El pronóstico diario (`push/register.ts`) reutiliza `pronosticoPorCampo` (ubicación pública, ≥10 mm a 3 días).
+
 ## Modo demo ("ver como")
 
 - Guía: `docs/modo-demo.md`. Pantalla `/demo`, API `GET /v1/demo`, `POST /v1/demo/{enter,exit,reset}` (`modules/demo`).
