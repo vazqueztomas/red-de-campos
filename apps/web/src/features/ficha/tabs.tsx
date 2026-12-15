@@ -347,6 +347,15 @@ export function NovedadesTab({ ficha, mostrarLote }: { ficha: Ficha; mostrarLote
         >
           {tv('cta')}
         </Link>
+        {ficha.role !== 'lector' && (
+          <Link
+            href={paths.visitasCampo(campoId)}
+            className={btnPrincipal}
+            data-testid="ver-bitacora"
+          >
+            {tv('ctaBitacora')}
+          </Link>
+        )}
       </div>
       {items.length === 0 ? (
         <p className="text-sm text-tinta-2">{t('vacio')}</p>

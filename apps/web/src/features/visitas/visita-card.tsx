@@ -1,16 +1,25 @@
 'use client';
 
 import type { Visita } from '@campos/shared/visitas';
-import { useFormatter, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
+import type { ReactNode } from 'react';
+import { formatDateTime } from '@/features/accesos/dates';
 
 /** Una visita ya enviada: fecha, autor, lote, nota, fotos y si tiene ubicación. */
-export function VisitaCard({ visita, mostrarAutor }: { visita: Visita; mostrarAutor?: boolean }) {
+export function VisitaCard({
+  visita,
+  mostrarAutor,
+  acciones,
+}: {
+  visita: Visita;
+  mostrarAutor?: boolean;
+  acciones?: ReactNode;
+}) {
   const t = useTranslations('visitas');
-  const f = useFormatter();
   return (
     <li className="rounded border-[1.5px] bg-superficie p-3 text-sm" data-testid="visita">
       <p className="font-semibold">
-        {f.dateTime(new Date(visita.visitadaAt), { dateStyle: 'medium', timeStyle: 'short' })}
+        {formatDateTime(visita.visitadaAt)}
         {visita.loteNombre ? ` · ${visita.loteNombre}` : ''}
       </p>
       {(visita.campoNombre || mostrarAutor) && (
@@ -43,6 +52,7 @@ export function VisitaCard({ visita, mostrarAutor }: { visita: Visita; mostrarAu
         {visita.fotos.length > 0 ? `${t('item.fotos', { n: visita.fotos.length })} · ` : ''}
         {visita.ubicacion ? t('item.conUbicacion') : ''}
       </p>
+      {acciones}
     </li>
   );
 }

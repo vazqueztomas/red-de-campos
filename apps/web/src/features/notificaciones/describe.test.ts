@@ -16,6 +16,20 @@ describe('describeNotification', () => {
     expect(v.values).toEqual({ solicitanteNombre: 'Ana', campoName: 'La Esperanza' });
     expect(v.href).toBe('/campos/c1/accesos');
   });
+  it('visita nueva lleva a la bitácora del campo', () => {
+    const v = describeNotification(
+      {
+        type: 'visita_nueva',
+        payload: { campoId: 'c1', campoName: 'El Ombú', authorNombre: 'María' },
+      },
+      role,
+    );
+    expect(v).toEqual({
+      key: 'visita_nueva',
+      values: { campoName: 'El Ombú', authorNombre: 'María' },
+      href: '/campos/c1/visitas',
+    });
+  });
   it('decisión: aprobada lleva al campo, rechazada no', () => {
     const base = { campoId: 'c1', campoName: 'X' };
     expect(
