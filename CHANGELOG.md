@@ -1,3 +1,9 @@
+## [0.6.1](https://github.com/vazqueztomas/red-de-campos/compare/v0.6.0...v0.6.1) (2026-12-15)
+
+### Bug Fixes
+
+* **push:** importar web-push de forma estática para que Vercel lo empaquete ([#47](https://github.com/vazqueztomas/red-de-campos/issues/47)) ([3e1437f](https://github.com/vazqueztomas/red-de-campos/commit/3e1437f92f1ec93b4c7f74920a9cecbce7c16759))
+
 ## [0.6.0](https://github.com/vazqueztomas/red-de-campos/compare/v0.5.0...v0.6.0) (2026-12-15)
 
 ### Features
