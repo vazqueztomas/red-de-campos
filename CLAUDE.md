@@ -123,6 +123,13 @@ Todos comparten el mismo Postgres local. Cada agente exporta un `TEST_DB_NS` pro
 - Ruteo: ArcGIS, matriz origen-destino, SOLO con `ARCGIS_ROUTING_API_KEY` (clave de servidor con privilegios Routing y Origin-Destination Cost Matrix; NO es la clave del mapa del navegador). Cuesta USD 0,05 por 1.000 pares (un recorrido de 12 campos son 169 pares ≈ USD 0,008), cachea cada par 180 días en `ruta_cache` y limita a 20 cálculos por persona por hora. Sin clave, sin créditos o con error, todo vuelve a línea recta × 1,3 marcado "estimado". La respuesta de `solveODCostMatrix` está parseada según la documentación y no se verificó contra el servicio real.
 - Pronóstico: MET Norway Locationforecast (CC BY 4.0, uso comercial permitido, sin clave; `FORECAST_PROVIDER=metno|off`, default `metno`). Se pide por celda de 0,1° sobre la ubicación PÚBLICA, caché de 3 h en `pronostico_cache`, User-Agent con el sitio. Cada dato se muestra con su fuente.
 
+## Informe del campo (PDF/CSV)
+
+- Web `/campos/[id]/informe` (botón "Informe" en la ficha, solo responsable). API `GET /v1/campos/:id/informe?formato=pdf|csv&secciones=lluvias,cultivos,suelo,novedades&campana=actual|anterior|2025/26|&desde=&hasta=` (`modules/informes`).
+- Permiso `campo.export` (solo responsable, acceso vigente). Registra `informe_export` en `usage_events` (no en "ver como").
+- PDF con `pdf-lib` (Helvetica estándar, sin Chromium: entra en la Function de Vercel); `limpiar()` reemplaza lo que WinAnsi no dibuja. CSV con `toCsv` (BOM, fórmulas neutralizadas); varias secciones en CSV salen en un ZIP "stored" (`zip.ts`, sin dependencias).
+- Nunca incluye ubicación exacta, teléfonos ni fotos. Detalle del PDF tope 150 filas (el CSV trae todo, hasta 20.000).
+
 ## Bitácora de visitas
 
 - Tabla `visitas` (nota, ubicación + precisión, hasta 6 fotos, `estado` activa/oculta). API `modules/visitas`: `PUT /v1/campos/:id/visitas/:visitaId` (idempotente, UUID del cliente; el autor edita hasta 24 h, el responsable siempre), `GET /v1/campos/:id/visitas` (cursor, `loteId`, `authorId`), `GET /v1/me/visitas`, `DELETE` lógico. Fotos: subida firmada `visita_foto`.

@@ -50,6 +50,7 @@ const ACTIONS: Action[] = [
   'campo.delete',
   'visita.create',
   'visita.read_all',
+  'campo.export',
 ];
 
 // Sección 5 del diseño. true = permitido.
@@ -63,6 +64,7 @@ const MATRIX: Record<string, Record<Action, boolean>> = {
     'campo.edit': true,
     'campo.manage_access': true,
     'campo.delete': true,
+    'campo.export': true,
   },
   editor: {
     'visita.create': true,
@@ -73,6 +75,7 @@ const MATRIX: Record<string, Record<Action, boolean>> = {
     'campo.edit': false,
     'campo.manage_access': false,
     'campo.delete': false,
+    'campo.export': false,
   },
   lector: {
     'visita.create': true,
@@ -83,6 +86,7 @@ const MATRIX: Record<string, Record<Action, boolean>> = {
     'campo.edit': false,
     'campo.manage_access': false,
     'campo.delete': false,
+    'campo.export': false,
   },
   'sin acceso': {
     'visita.create': false,
@@ -93,6 +97,7 @@ const MATRIX: Record<string, Record<Action, boolean>> = {
     'campo.edit': false,
     'campo.manage_access': false,
     'campo.delete': false,
+    'campo.export': false,
   },
   'acceso vencido': {
     'visita.create': false,
@@ -103,6 +108,7 @@ const MATRIX: Record<string, Record<Action, boolean>> = {
     'campo.edit': false,
     'campo.manage_access': false,
     'campo.delete': false,
+    'campo.export': false,
   },
 };
 
