@@ -431,3 +431,31 @@ export function MockRecorrido() {
     </Screen>
   );
 }
+
+export function MockInforme() {
+  const secciones = ['Lluvias', 'Cultivos', 'Suelo', 'Novedades'];
+  return (
+    <Screen
+      label="Ejemplo de informe del campo: se eligen las secciones y el período y se descarga en PDF o CSV."
+      title="Informe del campo"
+    >
+      <p className="font-bold">La Esperanza · campaña 2025/26</p>
+      <ul className="mt-2 flex flex-col gap-2">
+        {secciones.map((s) => (
+          <li key={s} className={`${card} flex items-center gap-2`}>
+            <span
+              className="flex size-5 items-center justify-center rounded border-[1.5px] border-cultivo bg-cultivo text-xs text-white"
+              aria-hidden="true"
+            >
+              ✓
+            </span>
+            {s}
+          </li>
+        ))}
+      </ul>
+      <p className="mt-3 rounded bg-cultivo px-3 py-2 text-center font-bold text-white">
+        Descargar PDF
+      </p>
+    </Screen>
+  );
+}

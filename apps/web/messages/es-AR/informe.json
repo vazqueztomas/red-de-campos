@@ -1,0 +1,40 @@
+{
+  "titulo": "Informe del campo",
+  "intro": "Descargá los datos de {campo} para un banco, un arrendador o un asesor.",
+  "cargando": "Cargando…",
+  "errorCarga": "No se pudo cargar el campo.",
+  "soloResponsable": "Solo el responsable del campo puede descargar el informe.",
+  "volver": "Volver al campo",
+  "secciones": "Qué incluir",
+  "seccion": {
+    "lluvias": "Lluvias",
+    "cultivos": "Cultivos",
+    "suelo": "Suelo",
+    "novedades": "Novedades"
+  },
+  "periodo": "Período",
+  "periodos": {
+    "actual": "Campaña actual",
+    "anterior": "Campaña anterior",
+    "rango": "Elegir fechas"
+  },
+  "desde": "Desde",
+  "hasta": "Hasta",
+  "formato": "Formato",
+  "formatos": {
+    "pdf": "PDF (para leer o imprimir)",
+    "csv": "CSV (para planilla)"
+  },
+  "descargar": "Descargar informe",
+  "descargando": "Preparando…",
+  "listo": "Informe descargado.",
+  "aviso": "El informe no incluye la ubicación exacta ni teléfonos. Son datos cargados por vos, sin certificación.",
+  "errores": {
+    "sinSecciones": "Elegí al menos una sección.",
+    "rangoIncompleto": "Indicá las dos fechas.",
+    "rangoInvalido": "La fecha de inicio no puede ser posterior a la final.",
+    "forbidden": "No tenés permiso para descargar este informe.",
+    "network_error": "Se necesita conexión para descargar el informe.",
+    "generico": "No se pudo generar el informe. Probá de nuevo."
+  }
+}

@@ -7,6 +7,7 @@ import clima from '../../messages/es-AR/clima.json';
 import common from '../../messages/es-AR/common.json';
 import demo from '../../messages/es-AR/demo.json';
 import home from '../../messages/es-AR/home.json';
+import informe from '../../messages/es-AR/informe.json';
 import invitar from '../../messages/es-AR/invitar.json';
 import lluvias from '../../messages/es-AR/lluvias.json';
 import notificaciones from '../../messages/es-AR/notificaciones.json';
@@ -44,6 +45,7 @@ export const messages = {
   clima,
   sueloReferencia,
   recorrido,
+  informe,
 };
 
 export const LOCALE = 'es-AR';
