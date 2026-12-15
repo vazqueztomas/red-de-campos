@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { UuidSchema } from './ids';
 
-export const UPLOAD_KINDS = ['campo_foto', 'novedad_foto', 'analisis_pdf'] as const;
+export const UPLOAD_KINDS = ['campo_foto', 'novedad_foto', 'visita_foto', 'analisis_pdf'] as const;
 export type UploadKind = (typeof UPLOAD_KINDS)[number];
 
 export const IMAGE_MAX_BYTES = 10 * 1024 * 1024;
@@ -25,6 +25,10 @@ export const UPLOAD_RULES: Record<
     maxBytes: IMAGE_MAX_BYTES,
   },
   novedad_foto: {
+    contentTypes: ['image/jpeg', 'image/png', 'image/webp'],
+    maxBytes: IMAGE_MAX_BYTES,
+  },
+  visita_foto: {
     contentTypes: ['image/jpeg', 'image/png', 'image/webp'],
     maxBytes: IMAGE_MAX_BYTES,
   },

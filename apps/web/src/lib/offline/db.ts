@@ -51,10 +51,35 @@ export interface OpinionPendiente {
   createdAt: number;
 }
 
+export type VisitaPendienteStatus = 'pendiente' | 'error';
+
+/**
+ * Visita de la bitácora guardada en el celular, a la espera de enviarse. La clave es el UUID de la
+ * visita (el PUT es idempotente). Las fotos viven acá como blobs ya reducidos; cada una guarda su
+ * `key` apenas se sube, así un corte a mitad de camino no repite subidas.
+ */
+export interface VisitaPendiente {
+  id: string;
+  campoId: string;
+  loteId: string | null;
+  /** ISO: hora real de la visita (no la del envío). */
+  visitadaAt: string;
+  nota: string;
+  ubicacion: { lat: number; lng: number } | null;
+  precisionM: number | null;
+  fotos: { blob: Blob; key?: string }[];
+  createdAt: number;
+  status: VisitaPendienteStatus;
+  errorCode?: string;
+  errorMessage?: string;
+  intentos: number;
+}
+
 export class CamposDB extends Dexie {
   fichas!: EntityTable<Ficha, 'campoId'>;
   outbox!: EntityTable<OutboxItem, 'id'>;
   opinionesPendientes!: EntityTable<OpinionPendiente, 'clientId'>;
+  visitasPendientes!: EntityTable<VisitaPendiente, 'id'>;
 
   constructor() {
     super('campos');
@@ -70,6 +95,7 @@ export class CamposDB extends Dexie {
     this.version(22).stores({ fichas: null });
     this.version(23).stores({ fichas: 'campoId' });
     this.version(24).stores({ opinionesPendientes: 'clientId, createdAt' });
+    this.version(25).stores({ visitasPendientes: 'id, campoId, status, createdAt' });
   }
 }
 

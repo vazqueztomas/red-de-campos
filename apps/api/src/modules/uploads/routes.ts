@@ -17,12 +17,13 @@ import type { LocalStorage } from '../storage/local';
 const ACTION_BY_KIND: Record<UploadKind, Action> = {
   campo_foto: 'campo.edit',
   novedad_foto: 'novedad.create',
+  visita_foto: 'visita.create',
   analisis_pdf: 'campo.write_data',
 };
 
 const UPLOAD_TTL_SEC = 600;
 const KEY_RE =
-  /^campos\/[0-9a-f-]{36}\/(campo_foto|novedad_foto|analisis_pdf)\/[0-9a-f-]{36}\.\w+$/;
+  /^campos\/[0-9a-f-]{36}\/(campo_foto|novedad_foto|visita_foto|analisis_pdf)\/[0-9a-f-]{36}\.\w+$/;
 
 const isLocal = (s: unknown): s is LocalStorage =>
   typeof s === 'object' && s !== null && 'verifySignature' in s && 'pathFor' in s;
