@@ -12,6 +12,14 @@ export default function manifest(): MetadataRoute.Manifest {
     orientation: 'portrait',
     background_color: '#7a4e2a',
     theme_color: '#7a4e2a',
+    shortcuts: [
+      {
+        name: 'Cargar lluvia',
+        short_name: 'Lluvia',
+        description: 'Anotar la lluvia de hoy en un toque',
+        url: '/?rapida=1',
+      },
+    ],
     icons: [
       { src: '/icon.svg', sizes: 'any', type: 'image/svg+xml' },
       { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
