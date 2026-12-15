@@ -115,5 +115,8 @@
     "sueloValor": "del {fecha}",
     "sinSuelo": "Falta cargar uno",
     "solicitudes": "{n, plural, one {1 solicitud de acceso} other {# solicitudes de acceso}}"
+  },
+  "visitas": {
+    "cta": "Mis visitas"
   }
 }

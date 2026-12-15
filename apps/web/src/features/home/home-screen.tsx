@@ -276,6 +276,13 @@ export function HomeScreen({ now }: { now?: Date }) {
         </div>
         <div className="flex flex-wrap gap-2">
           <Link
+            href={paths.visitas()}
+            data-testid="mis-visitas"
+            className="inline-flex min-h-12 shrink-0 items-center rounded border-[1.5px] border-linea-fuerte bg-superficie px-4 font-semibold"
+          >
+            {t('visitas.cta')}
+          </Link>
+          <Link
             href={paths.recorrido()}
             data-testid="planificar-recorrido"
             className="inline-flex min-h-12 shrink-0 items-center rounded border-[1.5px] border-linea-fuerte bg-superficie px-4 font-semibold"

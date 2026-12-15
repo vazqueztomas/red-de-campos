@@ -43,6 +43,8 @@ export const ROUTES = {
   },
   sueloNuevo: { pattern: '/campos/[id]/suelo/nuevo', access: 'auth', task: '8.7' },
   novedadNueva: { pattern: '/campos/[id]/novedades/nueva', access: 'auth', task: '8.7' },
+  visitaNueva: { pattern: '/campos/[id]/visitas/nueva', access: 'auth', task: 'visitas' },
+  visitas: { pattern: '/visitas', access: 'auth', task: 'visitas' },
   notificaciones: { pattern: '/notificaciones', access: 'auth', task: '8.9' },
   recorrido: { pattern: '/recorrido', access: 'auth', task: 'recorrido' },
   adminReportes: { pattern: '/admin/reportes', access: 'admin', task: '8.9' },
@@ -81,6 +83,8 @@ export const paths = {
   cultivoNuevo: (id: string, loteId: string) => `/campos/${id}/lotes/${loteId}/cultivos/nuevo`,
   sueloNuevo: (id: string) => `/campos/${id}/suelo/nuevo`,
   novedadNueva: (id: string) => `/campos/${id}/novedades/nueva`,
+  visitaNueva: (id: string) => `/campos/${id}/visitas/nueva`,
+  visitas: () => '/visitas',
   recorrido: () => '/recorrido',
   opiniones: (desde?: string) =>
     desde ? `/opiniones?desde=${encodeURIComponent(desde)}` : '/opiniones',

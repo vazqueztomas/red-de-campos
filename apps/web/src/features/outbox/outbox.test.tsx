@@ -59,7 +59,7 @@ describe('lluvia offline', () => {
     expect(await screen.findByTestId('lluvia-pendiente')).toBeTruthy();
     await waitFor(() => expect(screen.getAllByTestId('outbox-item')).toHaveLength(1));
     expect((await screen.findByTestId('outbox-indicator')).textContent).toContain(
-      '1 lluvia pendiente de envío',
+      '1 registro pendiente de envío',
     );
     expect((await listOutbox())[0]?.mm).toBe(12);
 
