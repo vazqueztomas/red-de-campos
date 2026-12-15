@@ -1,3 +1,9 @@
+## [0.3.0](https://github.com/vazqueztomas/red-de-campos/compare/v0.2.0...v0.3.0) (2026-12-15)
+
+### Features
+
+* **visitas:** bitácora de visitas por lote, permisos y API ([#43](https://github.com/vazqueztomas/red-de-campos/issues/43)) ([fe8b459](https://github.com/vazqueztomas/red-de-campos/commit/fe8b4598e06b1d950411432ea50b69cd88988d13))
+
 ## [0.2.0](https://github.com/vazqueztomas/red-de-campos/compare/v0.1.0...v0.2.0) (2026-12-14)
 
 ### Features
