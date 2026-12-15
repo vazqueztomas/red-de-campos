@@ -1,3 +1,9 @@
+## [0.4.0](https://github.com/vazqueztomas/red-de-campos/compare/v0.3.0...v0.4.0) (2026-12-15)
+
+### Features
+
+* **clima:** mapa de lluvias de la zona y pronóstico por lugar ([#41](https://github.com/vazqueztomas/red-de-campos/issues/41)) ([386fa3e](https://github.com/vazqueztomas/red-de-campos/commit/386fa3e64d1cb7fa803c160111af37b57f52d23b))
+
 ## [0.3.0](https://github.com/vazqueztomas/red-de-campos/compare/v0.2.0...v0.3.0) (2026-12-15)
 
 ### Features
