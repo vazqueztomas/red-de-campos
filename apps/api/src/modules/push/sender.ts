@@ -1,9 +1,8 @@
-import { createRequire } from 'node:module';
-import type * as WebPush from 'web-push';
+import * as webpush from 'web-push';
 import type { Config } from '../../config';
 
-// `web-push` es CommonJS sin export por defecto en ESM nativo (Node, bundle de Vercel): require.
-const webpush = createRequire(import.meta.url)('web-push') as typeof WebPush;
+// web-push 4 es ESM puro y sin export por defecto: import de namespace ESTÁTICO. Con un `require`
+// dinámico Vercel no lo copia a la Function ("Cannot find module 'web-push'").
 
 export interface PushTarget {
   endpoint: string;
