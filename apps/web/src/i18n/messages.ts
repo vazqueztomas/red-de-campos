@@ -19,6 +19,7 @@ import search from '../../messages/es-AR/search.json';
 import suelo from '../../messages/es-AR/suelo.json';
 import sueloReferencia from '../../messages/es-AR/sueloReferencia.json';
 import superadmin from '../../messages/es-AR/superadmin.json';
+import visitas from '../../messages/es-AR/visitas.json';
 
 /**
  * Un archivo por feature en `messages/es-AR/<feature>.json`, combinados bajo el namespace
@@ -46,6 +47,7 @@ export const messages = {
   climaZona,
   sueloReferencia,
   recorrido,
+  visitas,
 };
 
 export const LOCALE = 'es-AR';

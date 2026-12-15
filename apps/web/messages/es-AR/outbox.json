@@ -1,8 +1,8 @@
 {
   "reintentar": "Reintentar",
   "indicador": {
-    "pendientes": "{n, plural, one {# lluvia pendiente de envío} other {# lluvias pendientes de envío}}",
-    "sesion": "{n, plural, one {# lluvia pendiente: volvé a iniciar sesión para enviarla} other {# lluvias pendientes: volvé a iniciar sesión para enviarlas}}"
+    "pendientes": "{n, plural, one {# registro pendiente de envío} other {# registros pendientes de envío}}",
+    "sesion": "{n, plural, one {# registro pendiente: volvé a iniciar sesión para enviarlo} other {# registros pendientes: volvé a iniciar sesión para enviarlos}}"
   },
   "estado": {
     "pendiente": "Pendiente de envío",

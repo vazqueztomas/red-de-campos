@@ -1,0 +1,57 @@
+{
+  "titulo": "Registrar visita",
+  "mias": {
+    "titulo": "Mis visitas",
+    "vacio": "Todavía no registraste visitas.",
+    "nueva": "Registrar otra visita",
+    "cargando": "Cargando…",
+    "error": "No se pudieron cargar tus visitas.",
+    "masAntiguas": "Ver más"
+  },
+  "form": {
+    "campo": "Campo: {nombre}",
+    "lote": "Lote",
+    "sinLote": "Todo el campo",
+    "nota": "Nota",
+    "notaAyuda": "Qué viste, qué muestreaste, cómo está el lote.",
+    "fotos": "Fotos (hasta {max})",
+    "agregarFotos": "Agregar fotos",
+    "quitarFoto": "Quitar la foto {n}",
+    "comprimiendo": "Preparando las fotos…",
+    "ubicacion": {
+      "buscando": "Buscando tu ubicación…",
+      "ok": "Ubicación guardada con la visita (precisión de {m} m).",
+      "denegada": "No diste permiso de ubicación: la visita se guarda sin ella.",
+      "noDisponible": "No se pudo obtener la ubicación: la visita se guarda sin ella.",
+      "usar": "Guardar mi ubicación con la visita",
+      "aviso": "La ubicación exacta la ven solo el responsable del campo y vos."
+    },
+    "guardar": "Guardar visita",
+    "guardando": "Guardando…",
+    "vacia": "Agregá una nota o al menos una foto.",
+    "errores": {
+      "fotoInvalida": "No se pudo leer esa foto.",
+      "demasiadasFotos": "Máximo {max} fotos por visita.",
+      "generico": "No se pudo guardar la visita."
+    }
+  },
+  "listo": {
+    "enviada": "Visita guardada y enviada.",
+    "pendiente": "Sin conexión: la visita quedó guardada en este celular y se enviará sola cuando vuelva internet.",
+    "otra": "Registrar otra visita",
+    "ver": "Ver mis visitas",
+    "volver": "Volver al campo"
+  },
+  "item": {
+    "pendiente": "Pendiente de envío",
+    "error": "No se pudo enviar",
+    "motivo": "Motivo: {motivo}",
+    "reintentar": "Reintentar",
+    "descartar": "Descartar",
+    "fotos": "{n, plural, one {# foto} other {# fotos}}",
+    "conUbicacion": "Con ubicación",
+    "autor": "Por {nombre}"
+  },
+  "cta": "Registrar visita",
+  "ctaMias": "Mis visitas"
+}
