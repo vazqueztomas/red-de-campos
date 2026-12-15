@@ -456,6 +456,9 @@ export function MockInforme() {
       <p className="mt-3 rounded bg-cultivo px-3 py-2 text-center font-bold text-white">
         Descargar PDF
       </p>
+    </Screen>
+  );
+}
 
 export function MockVisitas() {
   const visitas = [
