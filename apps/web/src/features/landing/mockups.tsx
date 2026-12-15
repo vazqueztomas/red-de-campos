@@ -432,6 +432,40 @@ export function MockRecorrido() {
   );
 }
 
+export function MockVisitas() {
+  const visitas = [
+    [
+      'Hoy 10:40',
+      'Lote 3 · María (muestreo de suelo)',
+      'Humedad buena a 20 cm. Tomé 12 submuestras.',
+      '3 fotos · con ubicación',
+    ],
+    [
+      'Ayer 16:15',
+      'Lote 1 · Pablo',
+      'Rastrojo parejo, sin encharcamientos.',
+      '2 fotos · con ubicación',
+    ],
+  ] as const;
+  return (
+    <Screen
+      label="Ejemplo de la bitácora de visitas de un campo: cada visita con fecha, lote, quién la hizo, una nota, la cantidad de fotos y si tiene ubicación."
+      title="Bitácora de visitas"
+    >
+      <ul className="flex flex-col gap-2">
+        {visitas.map(([cuando, donde, nota, extra]) => (
+          <li key={cuando} className={card}>
+            <span className="block font-bold">{cuando}</span>
+            <span className="block text-xs text-tinta-2">{donde}</span>
+            <span className="mt-1 block text-sm">{nota}</span>
+            <span className="mt-1 block text-xs text-tinta-2">{extra}</span>
+          </li>
+        ))}
+      </ul>
+    </Screen>
+  );
+}
+
 export function MockZona() {
   const celdas = [
     ['bg-[#dbe9f6]', 'bg-[#a3c9e8]', 'bg-[#5b9fd3]', 'bg-[#a3c9e8]'],

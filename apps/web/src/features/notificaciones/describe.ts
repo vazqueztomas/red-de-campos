@@ -51,6 +51,12 @@ export function describeNotification(
       };
     case 'access_expiring':
       return { key: 'access_expiring', values: { campoName }, href: campo };
+    case 'visita_nueva':
+      return {
+        key: 'visita_nueva',
+        values: { campoName, authorNombre: str(p.authorNombre) },
+        href: campoId ? paths.visitasCampo(campoId) : null,
+      };
     default:
       return { key: 'unknown', values: {}, href: null };
   }

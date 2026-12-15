@@ -38,6 +38,14 @@ describe('Landing: comparar campañas', () => {
   });
 });
 
+describe('bitácora de visitas', () => {
+  it('se muestra como función disponible, con su ejemplo', () => {
+    renderEs(<Landing />);
+    expect(screen.getByRole('heading', { name: /registro de cada visita/ })).toBeTruthy();
+    expect(screen.getByRole('img', { name: /Ejemplo de la bitácora de visitas/ })).toBeTruthy();
+  });
+});
+
 describe('HomeGate', () => {
   it('muestra la landing sin sesión, el inicio con sesión y "Cargando" mientras tanto', () => {
     const ver = (status: string) => {

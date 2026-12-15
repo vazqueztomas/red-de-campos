@@ -88,6 +88,28 @@
       "cta": "Ver el campo"
     }
   },
+  "rapida": {
+    "titulo": "Lluvia de hoy",
+    "campo": "Campo",
+    "pluviometro": "Pluviómetro",
+    "sinPluviometro": "Todo el campo",
+    "mm": "Milímetros",
+    "chip": "{mm} mm",
+    "sinLluvia": "Sin lluvia",
+    "guardar": "Guardar",
+    "guardando": "Guardando…",
+    "yaCargada": "Hoy ya cargaste {mm} mm.",
+    "guardada": "Guardado: {mm} mm en {campo}.",
+    "enCola": "Pendiente: {mm} mm en {campo}. Se envía sola al volver la señal.",
+    "deshacer": "Deshacer",
+    "deshecho": "Se deshizo la carga.",
+    "errorDeshacer": "No se pudo deshacer. Corregila desde el campo.",
+    "reemplazarTexto": "Hoy ya hay {mm} mm. ¿Los reemplazás por {nuevo} mm?",
+    "reemplazarSinDato": "Hoy ya hay una lluvia cargada. ¿La reemplazás por {nuevo} mm?",
+    "reemplazar": "Reemplazar",
+    "cancelar": "Cancelar",
+    "mmInvalido": "Ingresá un número entre 0 y 500."
+  },
   "avisos": {
     "titulo": "Avisos",
     "noLeidas": "{n, plural, one {Tenés # aviso sin leer} other {Tenés # avisos sin leer}}",

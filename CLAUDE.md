@@ -22,7 +22,7 @@ Documentos de referencia: diseño `2026-12-13-red-de-campos-design.md` y plan `p
 
 - Arranque: `docker compose up -d db && pnpm db:migrate && pnpm db:seed && pnpm dev`
 - Puertos: API `3001`, web `3000`, DB `5432`.
-- Seed: `pnpm db:seed` (idempotente) siembra geografía y datos de desarrollo: 5 campos (Pergamino, Junín, Tandil; 2 en modo lotes con polígonos), 2 años de lluvias con acumulados, cultivos por campaña, 2 análisis de suelo, 1 solicitud de acceso pendiente (muestreador → Los Tres Ceibos) 1 acceso del muestreador a El Ombú que vence en 3 días y medio (para probar el aviso) y 1 acceso sin vencimiento a La Esperanza (cerca de El Ombú, para probar `/recorrido` con dos paradas). No envía emails.
+- Seed: `pnpm db:seed` (idempotente) siembra geografía y datos de desarrollo: 5 campos (Pergamino, Junín, Tandil; 2 en modo lotes con polígonos), 2 años de lluvias con acumulados, cultivos por campaña, 2 análisis de suelo, 1 solicitud de acceso pendiente (muestreador → Los Tres Ceibos) 1 acceso del muestreador a El Ombú que vence en 3 días y medio (para probar el aviso) y 1 acceso sin vencimiento a La Esperanza, 2 visitas del muestreador a El Ombú (bitácora) (cerca de El Ombú, para probar `/recorrido` con dos paradas). No envía emails.
 - Credenciales de seed (emails ya verificados, contraseña `campos-dev-2026`): `responsable@campos.test` (dueño de los 5 campos), `muestreador@campos.test`, `admin@campos.test` (admin). Definidas en `apps/api/src/db/seed.ts`; las usa e2e vía `apps/web/e2e/seed-users.ts` y un test verifica que coincidan.
 - Mapas: proveedor de prod = ArcGIS Location Platform (Esri), `NEXT_PUBLIC_ARCGIS_API_KEY` (mapa base raster `arcgis/outdoor` + satélite World Imagery, botón "Satélite" en `<Mapa>`). Lógica en `apps/web/src/components/map/providers.ts`. Sin clave se usan OSM/Esri públicos, que no admiten tráfico de producción.
 - `pnpm db:reset`: borra los esquemas `public` y `drizzle`, migra y siembra. Aborta con `NODE_ENV=production` o si `DATABASE_URL` no apunta a localhost.
@@ -122,6 +122,13 @@ Todos comparten el mismo Postgres local. Cada agente exporta un `TEST_DB_NS` pro
 - Decisión de Tomas (14/12): por ahora las distancias quedan en línea recta (estimadas); el ruteo real está construido pero apagado hasta que haya `ARCGIS_ROUTING_API_KEY`. La landing no promete rutas por camino.
 - Ruteo: ArcGIS, matriz origen-destino, SOLO con `ARCGIS_ROUTING_API_KEY` (clave de servidor con privilegios Routing y Origin-Destination Cost Matrix; NO es la clave del mapa del navegador). Cuesta USD 0,05 por 1.000 pares (un recorrido de 12 campos son 169 pares ≈ USD 0,008), cachea cada par 180 días en `ruta_cache` y limita a 20 cálculos por persona por hora. Sin clave, sin créditos o con error, todo vuelve a línea recta × 1,3 marcado "estimado". La respuesta de `solveODCostMatrix` está parseada según la documentación y no se verificó contra el servicio real.
 - Pronóstico: MET Norway Locationforecast (CC BY 4.0, uso comercial permitido, sin clave; `FORECAST_PROVIDER=metno|off`, default `metno`). Se pide por celda de 0,1° sobre la ubicación PÚBLICA, caché de 3 h en `pronostico_cache`, User-Agent con el sitio. Cada dato se muestra con su fuente.
+
+## Bitácora de visitas
+
+- Tabla `visitas` (nota, ubicación + precisión, hasta 6 fotos, `estado` activa/oculta). API `modules/visitas`: `PUT /v1/campos/:id/visitas/:visitaId` (idempotente, UUID del cliente; el autor edita hasta 24 h, el responsable siempre), `GET /v1/campos/:id/visitas` (cursor, `loteId`, `authorId`), `GET /v1/me/visitas`, `DELETE` lógico. Fotos: subida firmada `visita_foto`.
+- Permisos: `visita.create` (todos los roles con acceso vigente) y `visita.read_all` (responsable y editor). El muestreador (lector) solo ve las suyas; la ubicación exacta nunca sale de ahí. Notificación `visita_nueva` al responsable.
+- Web: `/campos/[id]/visitas/nueva` (captura), `/campos/[id]/visitas` (bitácora con filtros y mapa) y `/visitas` (mis visitas). Cola offline `visitasPendientes` (Dexie v25, `lib/offline/visitas.ts`): sube foto por foto guardando cada `key` y recién después hace el PUT; el envío automático (`flushTodo`) incluye lluvias y visitas.
+- Seed: 2 visitas del muestreador a El Ombú.
 
 ## Modo demo ("ver como")
 

@@ -19,7 +19,8 @@
     "access_granted": "{invitadoPorNombre} te dio acceso a {campoName} como {role}.",
     "invitation_accepted": "{nombre} aceptó tu invitación a {campoName}.",
     "access_expiring": "Tu acceso a {campoName} vence pronto.",
-    "unknown": "Tenés un aviso nuevo."
+    "unknown": "Tenés un aviso nuevo.",
+    "visita_nueva": "{authorNombre} registró una visita en {campoName}."
   },
   "roles": {
     "responsable": "responsable",

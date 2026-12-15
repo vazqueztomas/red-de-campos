@@ -35,7 +35,7 @@ test('crear un campo y verlo en "Mis campos"', async ({ loginAs }) => {
 
   // Aparece en "Mis campos" (inicio).
   await page.goto('/');
-  await expect(page.getByText(nombre)).toBeVisible();
+  await expect(page.getByRole('link', { name: nombre })).toBeVisible();
 });
 
 test('un usuario sin email verificado ve el aviso con el link', async ({ loginAs }) => {
