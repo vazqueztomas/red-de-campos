@@ -13,7 +13,8 @@ export type Action =
   | 'visita.read_all'
   | 'campo.edit'
   | 'campo.manage_access'
-  | 'campo.delete';
+  | 'campo.delete'
+  | 'campo.export';
 
 // Sección 5 del diseño. Única fuente de verdad de los permisos.
 export const MATRIX: Record<Role, Action[]> = {
@@ -26,6 +27,7 @@ export const MATRIX: Record<Role, Action[]> = {
     'campo.edit',
     'campo.manage_access',
     'campo.delete',
+    'campo.export',
   ],
   editor: [
     'campo.read_full',

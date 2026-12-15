@@ -31,6 +31,14 @@ describe('Landing', () => {
   });
 });
 
+describe('Landing: informe', () => {
+  it('muestra el informe del campo como función disponible', () => {
+    renderEs(<Landing />);
+    expect(screen.getByRole('heading', { name: /Informe para el banco/ })).toBeTruthy();
+    expect(screen.getByRole('img', { name: /Ejemplo de informe del campo/ })).toBeTruthy();
+  });
+});
+
 describe('bitácora de visitas', () => {
   it('se muestra como función disponible, con su ejemplo', () => {
     renderEs(<Landing />);
