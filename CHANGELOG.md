@@ -1,3 +1,13 @@
+## [0.6.0](https://github.com/vazqueztomas/red-de-campos/compare/v0.5.0...v0.6.0) (2026-12-15)
+
+### Features
+
+* **comparar:** comparar lluvias y cultivos entre campañas ([#45](https://github.com/vazqueztomas/red-de-campos/issues/45)) ([bc546b0](https://github.com/vazqueztomas/red-de-campos/commit/bc546b0ceda9cd6bdc40e345ba2975a7069919d7))
+* **home:** carga rápida de lluvia en un toque desde el inicio ([#39](https://github.com/vazqueztomas/red-de-campos/issues/39)) ([07aab54](https://github.com/vazqueztomas/red-de-campos/commit/07aab54c1973deda630d61dc8e1137d700b12093))
+* **informes:** export the campo report as PDF or CSV ([#40](https://github.com/vazqueztomas/red-de-campos/issues/40)) ([249db53](https://github.com/vazqueztomas/red-de-campos/commit/249db538b66587767c7c3f86a706b9ca9599f177))
+* **push:** avisos push en la PWA (solicitudes, accesos, lluvia, pronóstico) ([#42](https://github.com/vazqueztomas/red-de-campos/issues/42)) ([91dc1d9](https://github.com/vazqueztomas/red-de-campos/commit/91dc1d9aadb21d5dc80258dbbfe1e8bb6005cd61))
+* **visitas:** bitácora del campo con filtros y mapa, aviso al responsable y landing ([#46](https://github.com/vazqueztomas/red-de-campos/issues/46)) ([c2d1051](https://github.com/vazqueztomas/red-de-campos/commit/c2d1051dd04e300dbf667ece1ead3f8d69683785))
+
 ## [0.5.0](https://github.com/vazqueztomas/red-de-campos/compare/v0.4.0...v0.5.0) (2026-12-15)
 
 ### Features
