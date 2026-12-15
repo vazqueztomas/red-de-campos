@@ -1,0 +1,43 @@
+{
+  "titulo": "Comparar campañas",
+  "intro": "Mirá cómo se parece esta campaña a las anteriores: lluvias y cultivos lado a lado.",
+  "elegir": "Campañas a comparar",
+  "maximo": "Podés comparar hasta {n} campañas a la vez.",
+  "cargando": "Cargando la comparación…",
+  "preparando": "Estamos trayendo el historial de lluvias de la zona. Probá de nuevo en unos minutos.",
+  "error": "No pudimos cargar la comparación.",
+  "offline": "Sin conexión: la comparación se ve cuando vuelve internet.",
+  "enCurso": "en curso",
+  "lluvias": {
+    "titulo": "Lluvias por campaña",
+    "resumenTitulo": "Resumen",
+    "campana": "Campaña",
+    "total": "Total (mm)",
+    "dif": "Diferencia",
+    "difAnterior": "vs. la campaña anterior",
+    "dias": "Días con lluvia",
+    "sinDatos": "Sin datos",
+    "estimado": "{n} días estimados",
+    "normal": "Promedio de {n} campañas completas (estimado satelital): {mm} mm",
+    "normalNo": "Todavía no hay historia suficiente para calcular un promedio.",
+    "mensualTitulo": "Milímetros por mes",
+    "mensualDescripcion": "Gráfico de barras con los milímetros de cada mes, una serie por campaña.",
+    "acumuladoTitulo": "Acumulado a lo largo de la campaña",
+    "acumuladoDescripcion": "Gráfico de líneas con los milímetros acumulados día a día, una línea por campaña.",
+    "promedio": "Promedio histórico",
+    "mm": "{mm} mm",
+    "explica": "La lluvia de cada día es la que cargaste en tus pluviómetros; los días sin carga se completan con la estimación satelital de NASA POWER. La lluvia se compara por campo, no por lote."
+  },
+  "cultivos": {
+    "titulo": "Cultivos por lote",
+    "vacio": "No hay cultivos cargados en estas campañas.",
+    "lote": "Lote",
+    "sinCultivo": "—",
+    "rinde": "{kg} kg/ha",
+    "ciclo": "{mm} mm en el ciclo",
+    "cicloEstimado": "{mm} mm en el ciclo (con días estimados)",
+    "siembra": "Siembra {fecha}",
+    "cosecha": "Cosecha {fecha}"
+  },
+  "fuente": "Fuente de la estimación: {nombre} ({licencia})."
+}

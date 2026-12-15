@@ -176,3 +176,9 @@ Todos comparten el mismo Postgres local. Cada agente exporta un `TEST_DB_NS` pro
 - **Todos los hilos usan Conventional Commits en inglés con scope** (`feat(recorrido): ...`, `fix(web): ...`). Con squash merge, el título del PR es el commit: debe tener ese formato, porque de él sale la versión.
 - La versión se ve en el pie de la landing y de la app como "Tranquera v0.x.x BETA" (`NEXT_PUBLIC_APP_VERSION`, que `next.config.ts` lee de `apps/web/package.json`). La etiqueta BETA (`components/brand/beta-badge.tsx`) y el aviso de "puede tener errores" van en la landing y en la app; al sacar la beta se quitan.
 - Vercel: el web despliega producción **solo** en commits `chore(release)` (`apps/web/vercel.json`, `ignoreCommand`), así hay un deploy por release y con la versión correcta. Un merge a `main` sin cambios que publiquen versión (docs, chore, ci, test, style) no despliega el web. La API despliega en cada merge y salta el commit de release. Los previews de PR no se tocan.
+
+## Comparar campañas
+
+- Pestaña "Comparar" de la ficha completa (`apps/web/src/features/comparar`) y API `GET /v1/campos/:id/comparar?campanas=2025/26,2024/25` (`modules/comparar`, requiere `campo.read_full`). Hasta 4 campañas; default: la actual y las dos anteriores.
+- La lluvia se compara por CAMPO (pluviómetro manda, si no la estimación NASA POWER, marcada como estimada); los cultivos y rindes, por LOTE, con los mm entre siembra y cosecha. El "promedio" usa solo estimación satelital de campañas completas y aparece con ≥3.
+- Sin versión pública: los visitantes (`datos_publicos`) no la ven.
