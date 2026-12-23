@@ -10,6 +10,7 @@ import { createDb } from './db/client';
 import { createDeps } from './deps';
 import { registerClima } from './modules/clima/cron';
 import { registerWorkers } from './modules/jobs/workers';
+import { registerLluviaEstimada } from './modules/lluvia-estimada/cron';
 import { registerPush } from './modules/push/register';
 import { registerExpiryCron } from './modules/vencimientos';
 
@@ -32,6 +33,7 @@ async function init(): Promise<FastifyInstance> {
   await registerExpiryCron(app);
   await registerPush(app);
   await registerClima(app);
+  await registerLluviaEstimada(app);
   await app.ready();
   return app;
 }

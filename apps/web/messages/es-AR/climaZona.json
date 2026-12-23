@@ -17,7 +17,7 @@
   "leyenda": {
     "titulo": "Milímetros acumulados",
     "campos": "Campos de la red (mediana de {min} o más campos por zona)",
-    "estimada": "Estimación satelital (zonas sin campos suficientes)"
+    "estimada": "Estimación con estaciones de INTA (zonas sin campos suficientes)"
   },
   "donde": {
     "titulo": "¿Dónde mirás?",
@@ -48,7 +48,7 @@
   "fuentes": {
     "titulo": "De dónde sale cada dato",
     "pronostico": "Pronóstico: {nombre} ({licencia}).",
-    "estimada": "Estimación satelital: {nombre} ({licencia}).",
+    "estimada": "Estimación con estaciones: {nombre} ({licencia}).",
     "campos": "Lluvias de la zona: cargadas por los responsables de los campos que eligieron compartirlas. Nunca se muestra un campo solo ni su lugar exacto, y una zona con menos de {min} campos no se muestra."
   }
 }

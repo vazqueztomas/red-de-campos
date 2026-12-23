@@ -195,3 +195,12 @@ Todos comparten el mismo Postgres local. Cada agente exporta un `TEST_DB_NS` pro
 - Tabla `perfiles_profesionales` (perfil opcional, `visible` nace en false). API `modules/profesionales`: `GET|PUT /v1/me/perfil-profesional`, `GET /v1/profesionales` (q, tipo, area1Id, area2Id, cursor) y `/:userId`, `POST /v1/profesionales/:userId/invitar` (campo propio, rol lector/editor, usa `inviteMember`: da acceso y avisa), `PATCH /v1/superadmin/profesionales/:userId` (ocultar por moderación, auditado).
 - Solo con sesión. Nunca expone email, teléfono ni nombres/ubicación de campos: solo `camposVisitados` (accesos no responsable, sin campos demo) y nombres de partidos. Demo y real no se mezclan; los suspendidos y uno mismo no salen.
 - Web: `/profesionales` (directorio con filtros e "Invitar a mi campo") y `/perfil-profesional` (`features/profesionales`). Opiniones sobre profesionales: segunda etapa, no hecho.
+
+## Lluvia estimada (estaciones INTA + CHIRPS)
+
+- Backtest 23/11–15/12/2026 contra 14 estaciones INTA de Buenos Aires (leave-one-out, MAE mm/día): IDW 3 estaciones 1,8; estación más cercana 2,2; CHIRPS 3,0 (sesgo +24%); NASA POWER 3,0 (sesgo −27%, no detecta lluvias fuertes). Por eso NASA POWER queda SOLO para temperatura, humedad y la lluvia histórica (antes de que la zona tenga datos nuevos).
+- `modules/lluvia-estimada`: `inta.ts` (SIGA: endpoint no documentado `siga.inta.gob.ar/u2ce3SGNgPEC3pfY.php?param_type=estacion|datodiario`, último mes de toda la red, sin clave), `estimar.ts` (puro: filtro de estaciones rotas o muertas + promedio ponderado 1/d² de las 3 más cercanas a ≤100 km de la ubicación PÚBLICA), `chirps.ts` (lee un píxel del GeoTIFF diario con pedidos Range y LZW propio; ~1 semana de demora), `service.ts` y `cron.ts` (job `lluvia_estimada_sync` + cron diario).
+- Tablas: `estaciones_lluvia`, `estaciones_lluvia_diario`, `chirps_celdas` (solo se registran donde no hay estación a ≤100 km), `chirps_diario`. La primera consulta de clima encola la sincronización si los datos tienen más de 1 día de atraso.
+- `clima/service.ts`: `estimadaMm` = estimación nueva; antes de `cubreDesde` cae a NASA POWER; después, día sin estimación = sin dato. Las respuestas de clima traen `lluvia` (origen, cantidad de estaciones, distancia mín/máx).
+- `/lluvias/zonas`: el fondo "estimada" son celdas alrededor de las estaciones INTA válidas.
+- PENDIENTE: confirmar con INTA los términos de uso de SIGA antes de monetizar (publicidad/suscripciones). Estaciones con 0 mm todo el mes (Balcarce) y Miramar (753 mm/mes) se filtran por reglas, no a mano.

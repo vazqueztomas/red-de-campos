@@ -37,6 +37,19 @@ export interface ClimaFuente {
 }
 
 /**
+ * Cómo se estimó la lluvia de los días sin pluviómetro. `estaciones`: promedio ponderado por
+ * distancia de las estaciones de INTA más cercanas; `satelite`: CHIRPS, donde no hay estaciones
+ * a menos de 100 km. `origen: null`: sin estimación reciente (se usa NASA POWER en lo histórico).
+ */
+export interface LluviaEstimacion {
+  origen: 'estaciones' | 'satelite' | null;
+  estaciones: number | null;
+  distanciaMinKm: number | null;
+  distanciaMaxKm: number | null;
+  fuente: ClimaFuente | null;
+}
+
+/**
  * Un período del historial. La lluvia `lluviaMm` combina: el día que hay carga de pluviómetro manda
  * ese dato; el resto se completa con la estimación satelital (`diasEstimados`).
  */
@@ -63,7 +76,10 @@ export interface ClimaPeriodo {
 export type ClimaEstado = 'ok' | 'cargando';
 
 export interface ClimaResponse {
+  /** Fuente de temperatura, humedad y de la lluvia histórica (NASA POWER). */
   fuente: ClimaFuente;
+  /** Fuente de la lluvia estimada reciente. */
+  lluvia: LluviaEstimacion;
   estado: ClimaEstado;
   /** Último día con dato satelital guardado. */
   actualizadoHasta: string | null;
@@ -85,6 +101,7 @@ export interface ClimaVentana {
 
 export interface ClimaResumen {
   fuente: ClimaFuente;
+  lluvia: LluviaEstimacion;
   estado: ClimaEstado;
   fecha: string;
   actualizadoHasta: string | null;

@@ -1,9 +1,16 @@
-import type { ClimaQuery, ClimaResponse, ClimaResumen, ClimaVentana } from '@campos/shared/clima';
+import type {
+  ClimaQuery,
+  ClimaResponse,
+  ClimaResumen,
+  ClimaVentana,
+  LluviaEstimacion,
+} from '@campos/shared/clima';
 import { and, avg, eq, gte, lte, sql } from 'drizzle-orm';
 import type { DbOrTx } from '../../db/client';
 import { climaCeldas, climaDiario, lluvias } from '../../db/schema';
 import { AppError } from '../../http/errors';
 import type { Jobs } from '../jobs';
+import { estimarLluvia, requestLluviaSync, resumenFuente } from '../lluvia-estimada/service';
 import { getCampaignStartMonth } from '../lluvias/acumulados';
 import type { ClimaProvider } from './provider';
 import {
@@ -133,7 +140,8 @@ async function loadDias(
   desde: string,
   hasta: string,
   incluyePluviometros: boolean,
-): Promise<DiaCombinado[]> {
+  punto: { lat: number; lng: number },
+): Promise<{ dias: DiaCombinado[]; lluvia: LluviaEstimacion }> {
   const sat = await db
     .select()
     .from(climaDiario)
@@ -157,14 +165,19 @@ async function loadDias(
       .groupBy(lluvias.fecha);
     for (const r of rows) userBy.set(r.fecha, Math.round(r.mm * 10) / 10);
   }
+  // Lluvia estimada: estaciones de INTA cercanas (o CHIRPS). Antes de que la zona tenga esos datos
+  // se usa lo histórico de NASA POWER; después, un día sin estimación queda sin dato.
+  const est = await estimarLluvia(db, punto, desde, hasta);
   const out: DiaCombinado[] = [];
   for (let f = desde; f <= hasta; f = addDays(f, 1)) {
     const s = satBy.get(f);
+    const e = est.dias.get(f);
     const u = userBy.get(f) ?? null;
-    if (!s && u == null) continue;
+    if (!s && !e && u == null) continue;
+    const historico = !est.cubreDesde || f < est.cubreDesde;
     out.push({
       fecha: f,
-      estimadaMm: s?.lluviaMm ?? null,
+      estimadaMm: e ? e.mm : historico ? (s?.lluviaMm ?? null) : null,
       pluviometroMm: u,
       tmax: s?.tmax ?? null,
       tmin: s?.tmin ?? null,
@@ -172,7 +185,7 @@ async function loadDias(
       humedadRaices: s?.humedadRaices ?? null,
     });
   }
-  return out;
+  return { dias: out, lluvia: resumenFuente(est) };
 }
 
 export interface ClimaContext {
@@ -189,6 +202,7 @@ export interface ClimaContext {
 async function prepare(ctx: ClimaContext) {
   const celda = await ensureCelda(ctx.db, ctx.provider, ctx.locationPublic);
   await requestSync(ctx.jobs, celda, ctx.now);
+  await requestLluviaSync(ctx.db, ctx.jobs, ctx.now);
   return { celda, estado: celda.hasta ? ('ok' as const) : ('cargando' as const) };
 }
 
@@ -203,10 +217,19 @@ export async function getClima(ctx: ClimaContext, q: ClimaQuery): Promise<ClimaR
     throw new AppError('range_too_large', 400, 'El rango máximo es de 20 años');
   }
   const { celda, estado } = await prepare(ctx);
-  const dias = await loadDias(ctx.db, celda.id, ctx.campoId, desde, hasta, ctx.incluyePluviometros);
+  const { dias, lluvia } = await loadDias(
+    ctx.db,
+    celda.id,
+    ctx.campoId,
+    desde,
+    hasta,
+    ctx.incluyePluviometros,
+    ctx.locationPublic,
+  );
   const startMonth = await getCampaignStartMonth(ctx.db, ctx.campoId);
   return {
     fuente: ctx.provider.fuente,
+    lluvia,
     estado,
     actualizadoHasta: celda.hasta,
     agrupar: q.agrupar,
@@ -220,9 +243,18 @@ export async function getClima(ctx: ClimaContext, q: ClimaQuery): Promise<ClimaR
 /** Días [desde, hasta] combinados (pluviómetro manda, si no la estimación) para otros módulos. */
 export async function getDias(ctx: ClimaContext, desde: string, hasta: string) {
   const { celda, estado } = await prepare(ctx);
-  const dias = await loadDias(ctx.db, celda.id, ctx.campoId, desde, hasta, ctx.incluyePluviometros);
+  const { dias, lluvia } = await loadDias(
+    ctx.db,
+    celda.id,
+    ctx.campoId,
+    desde,
+    hasta,
+    ctx.incluyePluviometros,
+    ctx.locationPublic,
+  );
   return {
     fuente: ctx.provider.fuente,
+    lluvia,
     estado,
     actualizadoHasta: celda.hasta,
     dias,
@@ -239,13 +271,14 @@ export async function getResumen(ctx: ClimaContext, fecha?: string): Promise<Cli
   const f = fecha ?? hoyAr(ctx.now);
   const { celda, estado } = await prepare(ctx);
   const inicio = addYears(f, -NORMAL_YEARS);
-  const lista = await loadDias(
+  const { dias: lista, lluvia } = await loadDias(
     ctx.db,
     celda.id,
     ctx.campoId,
     addDays(inicio, -90),
     f,
     ctx.incluyePluviometros,
+    ctx.locationPublic,
   );
   const dias = new Map(lista.map((d) => [d.fecha, d]));
 
@@ -303,6 +336,7 @@ export async function getResumen(ctx: ClimaContext, fecha?: string): Promise<Cli
 
   return {
     fuente: ctx.provider.fuente,
+    lluvia,
     estado,
     fecha: f,
     actualizadoHasta: celda.hasta,
