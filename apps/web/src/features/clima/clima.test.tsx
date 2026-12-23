@@ -102,12 +102,12 @@ describe('fuente de la lluvia', () => {
         origen: 'estaciones',
         estaciones: 3,
         distanciaMinKm: 16,
-        distanciaMaxKm: 35,
+        distanciaMaxKm: 24,
         fuente: inta,
       },
     });
     renderIntl(<HistorialClima campoId="c1" />);
-    expect(await screen.findByText(/3 estaciones de INTA a 16–35 km/)).toBeTruthy();
+    expect(await screen.findByText(/3 estaciones de INTA a 16–24 km/)).toBeTruthy();
     expect(screen.queryByText(/quedan lejos/)).toBeNull();
   });
 

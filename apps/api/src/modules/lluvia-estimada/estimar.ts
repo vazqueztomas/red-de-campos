@@ -9,9 +9,12 @@ export interface EstacionSerie {
 }
 
 /** Hasta qué distancia se interpola con estaciones; más lejos se usa el satélite. */
-export const MAX_KM_ESTACION = 100;
+export const MAX_KM_ESTACION = 40;
 /** Desde esta distancia se avisa al usuario que la estación queda lejos. */
-export const KM_ESTACION_LEJANA = 45;
+export const KM_ESTACION_LEJANA = 25;
+/** Una estación más lejos que 2 × la más cercana (+10 km) no entra: la lluvia es muy local. */
+const FACTOR_CERCANA = 2;
+const HOLGURA_KM = 10;
 export const K_VECINAS = 3;
 /** Ventana (días) con la que se juzga si una estación funciona. */
 const VENTANA = 30;
@@ -80,7 +83,10 @@ export interface EstimacionEstaciones {
   distanciaMaxKm: number;
 }
 
-/** Promedio ponderado por 1/d² de las `K_VECINAS` estaciones más cercanas (≤ 100 km). */
+/**
+ * Promedio ponderado por 1/d² de hasta `K_VECINAS` estaciones a ≤ 40 km, sin las que estén
+ * mucho más lejos que la más cercana.
+ */
 export function estimarConEstaciones(
   punto: { lat: number; lng: number },
   fecha: string,
@@ -89,9 +95,11 @@ export function estimarConEstaciones(
   const cerca = estacionesValidas(todas, fecha)
     .map((e) => ({ e, km: distanciaKm(punto.lat, punto.lng, e.lat, e.lng) }))
     .filter((c) => c.km <= MAX_KM_ESTACION)
-    .sort((a, b) => a.km - b.km)
-    .slice(0, K_VECINAS);
+    .sort((a, b) => a.km - b.km);
   if (cerca.length === 0) return null;
+  const tope = cerca[0].km * FACTOR_CERCANA + HOLGURA_KM;
+  cerca.splice(K_VECINAS);
+  while (cerca[cerca.length - 1].km > tope) cerca.pop();
   let num = 0;
   let den = 0;
   for (const c of cerca) {

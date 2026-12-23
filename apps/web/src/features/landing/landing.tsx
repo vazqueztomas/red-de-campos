@@ -522,7 +522,7 @@ export function Landing() {
             />
             <Tarjeta
               title="Clima e historial de la zona"
-              text="Apenas creás el campo se trae solo el historial de su zona: lluvia, temperatura y humedad del suelo día por día de los últimos 10 años, por semana, mes o campaña, y se actualiza todos los días. Tus pluviómetros mandan; los días sin carga se completan con la lluvia medida por las estaciones de INTA más cercanas (con cuántas son y a qué distancia están) o, donde no hay estaciones a menos de 100 km, con satélite. Todo queda marcado como estimado."
+              text="Apenas creás el campo se trae solo el historial de su zona: lluvia, temperatura y humedad del suelo día por día de los últimos 10 años, por semana, mes o campaña, y se actualiza todos los días. Tus pluviómetros mandan; los días sin carga se completan con la lluvia medida por las estaciones de INTA más cercanas (con cuántas son y a qué distancia están) o, donde no hay estaciones a menos de 40 km (la lluvia cambia mucho de un campo a otro), con satélite. Todo queda marcado como estimado."
             />
             <Tarjeta
               title="Compará campañas año contra año"
