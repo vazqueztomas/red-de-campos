@@ -1,3 +1,9 @@
+## [0.9.1](https://github.com/vazqueztomas/red-de-campos/compare/v0.9.0...v0.9.1) (2026-12-23)
+
+### Bug Fixes
+
+* **clima:** limit rainfall estimation to stations within 40 km ([#51](https://github.com/vazqueztomas/red-de-campos/issues/51)) ([800729e](https://github.com/vazqueztomas/red-de-campos/commit/800729ecf6420c9d13c60c266bac994b1626ba16))
+
 ## [0.9.0](https://github.com/vazqueztomas/red-de-campos/compare/v0.8.0...v0.9.0) (2026-12-23)
 
 ### Features
