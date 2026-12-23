@@ -7,19 +7,26 @@ import {
   mediana,
   type ZonaCeldaDto,
 } from '@campos/shared/lluvias-zona';
-import { and, between, gte, inArray, isNull, lte, sql } from 'drizzle-orm';
+import { and, between, eq, gte, inArray, isNull, lte, sql } from 'drizzle-orm';
 import type { FastifyPluginAsync } from 'fastify';
-import { campos, climaCeldas, climaDiario, countries, lluvias } from '../../db/schema';
+import {
+  campos,
+  countries,
+  estacionesLluvia,
+  estacionesLluviaDiario,
+  lluvias,
+} from '../../db/schema';
 import { requireUser } from '../auth/session';
 import { selectCampos } from '../campos/queries';
-import { NASA_POWER_FUENTE } from '../clima/provider';
 import { addDays, hoyAr } from '../clima/series';
 import { sameSandboxSql } from '../demo/scope';
+import { type EstacionSerie, estacionesValidas } from '../lluvia-estimada/estimar';
+import { INTA_FUENTE } from '../lluvia-estimada/inta';
 import { parseCampana } from '../lluvias/acumulados';
 
-// Celda de NASA POWER (0,5° × 0,625°), centrada en `clima_celdas.lat/lng`.
-const NASA_LAT = 0.5;
-const NASA_LNG = 0.625;
+// Cada estación estima una celda de ~25 km a su alrededor.
+const ZONA_LAT = 0.25;
+const ZONA_LNG = 0.3;
 const r4 = (v: number) => Math.round(v * 1e4) / 1e4;
 const r1 = (v: number) => Math.round(v * 10) / 10;
 
@@ -29,7 +36,7 @@ const routes: FastifyPluginAsync = async (app) => {
    * Lluvia acumulada por celda de ~25 km, con la mediana de los campos que la comparten. Solo
    * entran campos cuyo responsable eligió mostrar lluvias (`datos_publicos` lluvias o basicos),
    * ubicados por su zona pública, y una celda con menos de MIN_CAMPOS_ZONA campos no se muestra.
-   * Debajo van celdas estimadas por satélite (NASA POWER), marcadas como tales.
+   * Debajo van celdas estimadas con las estaciones de INTA, marcadas como tales.
    */
   app.get('/lluvias/zonas', async (req): Promise<LluviasZonasDto> => {
     const user = requireUser(req);
@@ -103,29 +110,45 @@ const routes: FastifyPluginAsync = async (app) => {
     }
     const out: ZonaCeldaDto[] = [];
 
-    // Estimación satelital de fondo (NASA POWER): suma de la celda en el mismo período.
-    const nasa = await app.db
+    // Estimación de fondo con estaciones de INTA (las confiables, sumadas en el mismo período).
+    const estaciones = await app.db
       .select({
-        lat: climaCeldas.lat,
-        lng: climaCeldas.lng,
-        mm: sql<number>`sum(${climaDiario.lluviaMm})::float8`,
+        id: estacionesLluvia.id,
+        lat: estacionesLluvia.lat,
+        lng: estacionesLluvia.lng,
+        fecha: estacionesLluviaDiario.fecha,
+        mm: estacionesLluviaDiario.mm,
       })
-      .from(climaCeldas)
-      .innerJoin(climaDiario, sql`${climaDiario.celdaId} = ${climaCeldas.id}`)
-      .where(
-        and(sql`${climaCeldas.fuente} = 'nasa_power'`, between(climaDiario.fecha, desdeMin, hasta)),
-      )
-      .groupBy(climaCeldas.id, climaCeldas.lat, climaCeldas.lng);
-    for (const n of nasa) {
-      if (n.mm == null) continue;
+      .from(estacionesLluvia)
+      .innerJoin(estacionesLluviaDiario, eq(estacionesLluviaDiario.estacionId, estacionesLluvia.id))
+      .where(between(estacionesLluviaDiario.fecha, addDays(desdeMin, -29), hasta));
+    const series = new Map<string, EstacionSerie>();
+    for (const e of estaciones) {
+      const s = series.get(e.id) ?? { id: e.id, lat: e.lat, lng: e.lng, mm: new Map() };
+      s.mm.set(e.fecha, e.mm);
+      series.set(e.id, s);
+    }
+    const todas = [...series.values()];
+    // Solo cuentan las estaciones que funcionan hoy (o el último día con dato).
+    const ultimo = todas.reduce(
+      (m, e) => [...e.mm.keys()].reduce((x, f) => (f > x ? f : x), m),
+      '',
+    );
+    const validas = new Set(estacionesValidas(todas, ultimo).map((e) => e.id));
+    let hayEstimada = false;
+    for (const e of todas) {
+      if (!validas.has(e.id)) continue;
+      let mm = 0;
+      for (const [f, v] of e.mm) if (f >= desdeMin && f <= hasta) mm += v;
+      hayEstimada = true;
       out.push({
         bbox: [
-          r4(n.lng - NASA_LNG / 2),
-          r4(n.lat - NASA_LAT / 2),
-          r4(n.lng + NASA_LNG / 2),
-          r4(n.lat + NASA_LAT / 2),
+          r4(e.lng - ZONA_LNG / 2),
+          r4(e.lat - ZONA_LAT / 2),
+          r4(e.lng + ZONA_LNG / 2),
+          r4(e.lat + ZONA_LAT / 2),
         ],
-        mm: r1(n.mm),
+        mm: r1(mm),
         campos: null,
         fuente: 'estimada',
       });
@@ -141,7 +164,7 @@ const routes: FastifyPluginAsync = async (app) => {
       hasta,
       minCampos: MIN_CAMPOS_ZONA,
       celdas: out,
-      fuenteEstimada: nasa.length ? NASA_POWER_FUENTE : null,
+      fuenteEstimada: hayEstimada ? INTA_FUENTE : null,
     };
   });
 };

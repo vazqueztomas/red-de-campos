@@ -18,7 +18,7 @@
     "dias": "Días con lluvia",
     "sinDatos": "Sin datos",
     "estimado": "{n} días estimados",
-    "normal": "Promedio de {n} campañas completas (estimado satelital): {mm} mm",
+    "normal": "Promedio de {n} campañas completas (estimado satelital histórico): {mm} mm",
     "normalNo": "Todavía no hay historia suficiente para calcular un promedio.",
     "mensualTitulo": "Milímetros por mes",
     "mensualDescripcion": "Gráfico de barras con los milímetros de cada mes, una serie por campaña.",
@@ -26,7 +26,7 @@
     "acumuladoDescripcion": "Gráfico de líneas con los milímetros acumulados día a día, una línea por campaña.",
     "promedio": "Promedio histórico",
     "mm": "{mm} mm",
-    "explica": "La lluvia de cada día es la que cargaste en tus pluviómetros; los días sin carga se completan con la estimación satelital de NASA POWER. La lluvia se compara por campo, no por lote."
+    "explica": "La lluvia de cada día es la que cargaste en tus pluviómetros; los días sin carga se completan con la estimación de las estaciones de INTA cercanas (o satélite donde no hay). La lluvia se compara por campo, no por lote."
   },
   "cultivos": {
     "titulo": "Cultivos por lote",

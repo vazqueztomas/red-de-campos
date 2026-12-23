@@ -5,6 +5,7 @@ export * from './clima';
 export * from './geo';
 export * from './identity';
 export * from './labores';
+export * from './lluvia-estimada';
 export * from './lluvias';
 export * from './ops';
 export * from './profesionales';

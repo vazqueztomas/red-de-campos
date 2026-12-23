@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { ApiError } from '@/lib/api';
 import { fetchClimaResumen, fmtFecha } from './api';
+import { FuenteClima } from './fuente-clima';
 
 type State =
   { kind: 'loading' } | { kind: 'error'; offline: boolean } | { kind: 'ready'; data: ClimaResumen };
@@ -131,11 +132,7 @@ function Pie({ data }: { data: ClimaResumen }) {
   return (
     <p className="text-xs text-tinta-2">
       {!data.incluyePluviometros && <span className="block">{t('previas.regional')}</span>}
-      {t('fuente', {
-        nombre: data.fuente.nombre,
-        resolucion: data.fuente.resolucion,
-        licencia: data.fuente.licencia,
-      })}{' '}
+      <FuenteClima fuente={data.fuente} lluvia={data.lluvia} />{' '}
       {data.actualizadoHasta && t('actualizado', { fecha: fmtFecha(data.actualizadoHasta) })}
     </p>
   );

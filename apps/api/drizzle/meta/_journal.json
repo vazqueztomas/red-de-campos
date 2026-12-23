@@ -113,6 +113,13 @@
       "when": 1797361139688,
       "tag": "0015_thin_omega_red",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1798047218036,
+      "tag": "0016_cool_shinobi_shaw",
+      "breakpoints": true
     }
   ]
 }

@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { ApiError } from '@/lib/api';
 import { etiquetaPeriodo, fetchClima, fmtFecha, hoyAr, restarDias } from './api';
+import { FuenteClima } from './fuente-clima';
 
 const RANGOS = [90, 365, 365 * 3, 365 * 5, 365 * 10] as const;
 type Rango = (typeof RANGOS)[number];
@@ -152,11 +153,7 @@ function Contenido({ data }: { data: ClimaResponse }) {
         </table>
       </div>
       <p className="text-xs text-tinta-2">
-        {t('fuente', {
-          nombre: data.fuente.nombre,
-          resolucion: data.fuente.resolucion,
-          licencia: data.fuente.licencia,
-        })}{' '}
+        <FuenteClima fuente={data.fuente} lluvia={data.lluvia} />{' '}
         {data.actualizadoHasta && t('actualizado', { fecha: fmtFecha(data.actualizadoHasta) })}
       </p>
     </>

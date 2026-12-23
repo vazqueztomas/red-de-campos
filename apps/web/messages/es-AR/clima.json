@@ -1,6 +1,9 @@
 {
   "titulo": "Clima de la zona",
   "fuente": "Estimación satelital de {nombre} ({resolucion}), licencia {licencia}.",
+  "fuenteEstaciones": "Lluvia estimada con {n, plural, one {# estación} other {# estaciones}} de INTA a {distancia} km del campo (no es la lluvia exacta de tu lote). Temperatura y humedad: estimación satelital de {nombre}, licencia {licencia}.",
+  "fuenteLejana": "Las estaciones quedan lejos: la estimación es menos precisa.",
+  "fuenteSatelite": "Lluvia estimada por satélite (CHIRPS, unos 5 km), con una semana de demora: no hay estaciones de INTA a menos de 100 km. Temperatura y humedad: {nombre}, licencia {licencia}.",
   "cargando": "Cargando…",
   "preparando": "Estamos trayendo el historial de la zona. Volvé a mirar en un rato.",
   "error": "No se pudo cargar el clima.",
@@ -42,8 +45,8 @@
     "estimadoMarca": "{n, plural, one {# día estimado} other {# días estimados}}",
     "leyendaPluv": "Cargado en pluviómetros",
     "leyendaEst": "Completado con estimación",
-    "leyendaLinea": "Estimación satelital",
-    "explica": "Los días con carga en tus pluviómetros usan ese dato; el resto se completa con la estimación satelital y queda marcado como estimado.",
+    "leyendaLinea": "Lluvia estimada",
+    "explica": "Los días con carga en tus pluviómetros usan ese dato; el resto se completa con la estimación de las estaciones de INTA cercanas (o satélite) y queda marcado como estimado.",
     "alt": "Lluvia por {agrupar}: {resumen}",
     "vacio": "Sin datos en este período."
   }

@@ -77,6 +77,72 @@ describe('historial de clima', () => {
   });
 });
 
+describe('fuente de la lluvia', () => {
+  const base = {
+    fuente: FUENTE,
+    estado: 'ok',
+    actualizadoHasta: '2026-12-22',
+    agrupar: 'mes',
+    desde: '2026-11-01',
+    hasta: '2026-12-22',
+    incluyePluviometros: false,
+    serie: [periodo('2026-11')],
+  };
+  const inta = {
+    nombre: 'INTA SIGA',
+    url: 'x',
+    licencia: 'datos públicos de INTA',
+    resolucion: 'x',
+  };
+
+  it('con estaciones: dice cuántas y a qué distancia', async () => {
+    apiMock.mockResolvedValue({
+      ...base,
+      lluvia: {
+        origen: 'estaciones',
+        estaciones: 3,
+        distanciaMinKm: 16,
+        distanciaMaxKm: 35,
+        fuente: inta,
+      },
+    });
+    renderIntl(<HistorialClima campoId="c1" />);
+    expect(await screen.findByText(/3 estaciones de INTA a 16–35 km/)).toBeTruthy();
+    expect(screen.queryByText(/quedan lejos/)).toBeNull();
+  });
+
+  it('avisa cuando las estaciones quedan lejos', async () => {
+    apiMock.mockResolvedValue({
+      ...base,
+      lluvia: {
+        origen: 'estaciones',
+        estaciones: 1,
+        distanciaMinKm: 70,
+        distanciaMaxKm: 70,
+        fuente: inta,
+      },
+    });
+    renderIntl(<HistorialClima campoId="c1" />);
+    expect(await screen.findByText(/1 estación de INTA a 70 km/)).toBeTruthy();
+    expect(screen.getByText(/quedan lejos/)).toBeTruthy();
+  });
+
+  it('sin estaciones cercanas: lluvia por satélite CHIRPS', async () => {
+    apiMock.mockResolvedValue({
+      ...base,
+      lluvia: {
+        origen: 'satelite',
+        estaciones: null,
+        distanciaMinKm: null,
+        distanciaMaxKm: null,
+        fuente: null,
+      },
+    });
+    renderIntl(<HistorialClima campoId="c1" />);
+    expect(await screen.findByText(/CHIRPS/)).toBeTruthy();
+  });
+});
+
 describe('condiciones previas', () => {
   it('ventanas con la normal, última lluvia fuerte y aviso de dato regional', async () => {
     apiMock.mockResolvedValue({

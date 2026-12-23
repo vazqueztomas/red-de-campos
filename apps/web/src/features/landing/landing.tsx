@@ -501,7 +501,7 @@ export function Landing() {
               text="Un mapa con la lluvia acumulada de los últimos 7 o 30 días o de la campaña, armado con lo que cargan los campos que eligieron compartir sus lluvias. Abajo, el pronóstico de los próximos días para tu campo, para otro campo o para el punto del mapa que toques."
               bullets={[
                 'Cada zona muestra la mediana de varios campos y solo aparece cuando hay al menos 3: nunca se ve la lluvia ni el lugar de un campo solo.',
-                'Donde todavía no hay campos suficientes, una estimación satelital de NASA POWER, marcada como estimada.',
+                'Donde todavía no hay campos suficientes, una estimación con las estaciones meteorológicas de INTA, marcada como estimada.',
                 'Pronóstico de MET Noruega a 3 y 7 días, con la fuente a la vista; de un campo ajeno solo se usa la zona aproximada.',
                 'Desde la ficha de cualquier campo, un toque en "Ver pronóstico de lluvia".',
               ]}
@@ -522,7 +522,7 @@ export function Landing() {
             />
             <Tarjeta
               title="Clima e historial de la zona"
-              text="Apenas creás el campo se trae solo el historial de su zona: lluvia, temperatura y humedad del suelo día por día de los últimos 10 años, por semana, mes o campaña, y se actualiza todos los días. Tus pluviómetros mandan; los días sin carga se completan con la estimación satelital de NASA POWER, marcada como estimada."
+              text="Apenas creás el campo se trae solo el historial de su zona: lluvia, temperatura y humedad del suelo día por día de los últimos 10 años, por semana, mes o campaña, y se actualiza todos los días. Tus pluviómetros mandan; los días sin carga se completan con la lluvia medida por las estaciones de INTA más cercanas (con cuántas son y a qué distancia están) o, donde no hay estaciones a menos de 100 km, con satélite. Todo queda marcado como estimado."
             />
             <Tarjeta
               title="Compará campañas año contra año"
