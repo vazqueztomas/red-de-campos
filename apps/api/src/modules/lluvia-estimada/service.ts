@@ -164,7 +164,7 @@ export async function requestLluviaSync(db: DbOrTx, jobs: Jobs, now: Date): Prom
 
 /**
  * Lluvia estimada día por día para un punto (ubicación PÚBLICA del campo): estaciones de INTA
- * cercanas (≤ 100 km) por inversa de la distancia al cuadrado; si no hay ninguna, CHIRPS.
+ * cercanas (≤ 40 km) por inversa de la distancia al cuadrado; si no hay ninguna, CHIRPS.
  */
 export async function estimarLluvia(
   db: DbOrTx,
@@ -227,7 +227,7 @@ export async function estimarLluvia(
     }
   }
 
-  // Sin estaciones a ≤ 100 km: CHIRPS (se registra la celda para que el cron la complete). Si la
+  // Sin estaciones a ≤ 40 km: CHIRPS (se registra la celda para que el cron la complete). Si la
   // red todavía no se cargó (primera consulta), no se registra nada: no sabemos si hay estaciones.
   const redCargada =
     hayEstacionCerca ||

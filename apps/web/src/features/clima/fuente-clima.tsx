@@ -2,7 +2,7 @@ import type { ClimaFuente, LluviaEstimacion } from '@campos/shared/clima';
 import { useTranslations } from 'next-intl';
 
 /** Desde esta distancia a la estación se avisa que la estimación es menos precisa. */
-const KM_LEJANA = 45;
+const KM_LEJANA = 25;
 
 /**
  * Pie de las pantallas de clima: de dónde sale la lluvia estimada (estaciones de INTA con su

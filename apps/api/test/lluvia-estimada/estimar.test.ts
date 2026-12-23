@@ -46,23 +46,27 @@ describe('estacionesValidas', () => {
 });
 
 describe('estimarConEstaciones', () => {
-  it('pondera por 1/d² las 3 más cercanas y reporta la distancia', () => {
-    const cerca = est('cerca', -33.9, -60.67, (i) => (i === 29 ? 10 : 1)); // ~9 km
-    const media = est('media', -33.9, -60.97, (i) => (i === 29 ? 0 : 1)); // ~37 km
-    const lejos = est('lejos', -33.9, -61.27, (i) => (i === 29 ? 0 : 1)); // ~65 km
-    const fuera = est('fuera', -33.9, -63, (i) => (i === 29 ? 20 : 1)); // > 100 km
-    const r = estimarConEstaciones(PERGAMINO, FECHA, [cerca, media, lejos, fuera]);
+  it('pondera por 1/d² y reporta la distancia', () => {
+    const a = est('a', -33.9, -60.67, (i) => (i === 29 ? 10 : 1)); // ~9 km
+    const b = est('b', -33.9, -60.72, (i) => (i === 29 ? 0 : 1)); // ~14 km
+    const c = est('c', -33.9, -60.85, (i) => (i === 29 ? 0 : 1)); // ~25 km
+    const r = estimarConEstaciones(PERGAMINO, FECHA, [a, b, c]);
     expect(r).not.toBeNull();
     expect(r!.estaciones).toBe(3);
     expect(r!.distanciaMinKm).toBe(Math.round(distanciaKm(-33.9, -60.57, -33.9, -60.67)));
-    expect(r!.distanciaMaxKm).toBeGreaterThan(60);
-    // Domina la más cercana: 10 · w1 / (w1 + w2 + w3) con w = 1/d².
-    expect(r!.mm).toBeGreaterThan(7);
+    expect(r!.mm).toBeGreaterThan(5);
     expect(r!.mm).toBeLessThan(10);
   });
-  it('devuelve null sin estaciones a menos de 100 km', () => {
+  it('no promedia estaciones mucho más lejos que la más cercana', () => {
+    const cerca = est('cerca', -33.9, -60.58, (i) => (i === 29 ? 10 : 1)); // ~1 km
+    const media = est('media', -33.9, -60.97, (i) => (i === 29 ? 0 : 1)); // ~37 km
+    const r = estimarConEstaciones(PERGAMINO, FECHA, [cerca, media]);
+    expect(r!.estaciones).toBe(1);
+    expect(r!.mm).toBe(10);
+  });
+  it('devuelve null sin estaciones a menos de 40 km', () => {
     expect(
-      estimarConEstaciones(PERGAMINO, FECHA, [est('lejos', -33.9, -62.5, () => 5)]),
+      estimarConEstaciones(PERGAMINO, FECHA, [est('lejos', -33.9, -61.2, () => 5)]), // ~55 km
     ).toBeNull();
   });
 });

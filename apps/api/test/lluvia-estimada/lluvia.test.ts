@@ -44,8 +44,8 @@ function intaFetch(overrides: Record<string, (i: number) => number> = {}): typeo
       id: 238,
       nombre: 'Ferre - EEA Pergamino',
       provincia: 'Buenos Aires',
-      latitud: -34.1,
-      longitud: -61.14,
+      latitud: -34.0,
+      longitud: -60.72,
       visible: true,
     },
     {
@@ -108,7 +108,7 @@ describe('estimarLluvia', () => {
     expect(r.cubreDesde).toBe('2026-11-23');
   });
 
-  it('sin estaciones a ≤ 100 km usa CHIRPS: registra la celda y completa solo lo publicado', async () => {
+  it('sin estaciones a ≤ 40 km usa CHIRPS: registra la celda y completa solo lo publicado', async () => {
     await sincronizarEstaciones(app.db, intaFetch());
     const punto = { lat: -27.5, lng: -60.7 }; // Chaco: sin estaciones en la muestra
     const p = pixelDe(punto.lat, punto.lng);
