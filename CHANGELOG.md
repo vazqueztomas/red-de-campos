@@ -1,3 +1,9 @@
+## [0.9.0](https://github.com/vazqueztomas/red-de-campos/compare/v0.8.0...v0.9.0) (2026-12-23)
+
+### Features
+
+* **clima:** estimate rainfall from nearby INTA stations with CHIRPS fallback ([#50](https://github.com/vazqueztomas/red-de-campos/issues/50)) ([73e3858](https://github.com/vazqueztomas/red-de-campos/commit/73e38581f9fb3c549f0c176869a58d445cf003fb))
+
 ## [0.8.0](https://github.com/vazqueztomas/red-de-campos/compare/v0.7.0...v0.8.0) (2026-12-15)
 
 ### Features
