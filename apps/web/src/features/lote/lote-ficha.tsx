@@ -239,67 +239,71 @@ function Rotacion({
         </details>
       )}
       {escribe && (
-        <form onSubmit={onSubmit} className="space-y-3 rounded border-[1.5px] p-3" noValidate>
-          <h3 className="font-semibold">{t('agregar')}</h3>
-          <label className="block">
-            <span className="text-sm font-semibold">{t('campana')}</span>
-            <input
-              className={inputCls}
-              value={campana}
-              onChange={(e) => setCampana(e.target.value)}
-            />
-          </label>
-          <label className="block">
-            <span className="text-sm font-semibold">{t('cultivo')}</span>
-            <input
-              className={inputCls}
-              list="lote-cultivos"
-              value={cultivo}
-              maxLength={80}
-              onChange={(e) => setCultivo(e.target.value)}
-            />
-            <datalist id="lote-cultivos">
-              {CULTIVOS.map((c) => (
-                <option key={c} value={c} />
-              ))}
-            </datalist>
-          </label>
-          <label className="block">
-            <span className="text-sm font-semibold">{t('siembra')}</span>
-            <input
-              type="date"
-              className={inputCls}
-              value={siembra}
-              onChange={(e) => setSiembra(e.target.value)}
-            />
-          </label>
-          <label className="block">
-            <span className="text-sm font-semibold">{t('cosecha')}</span>
-            <input
-              type="date"
-              className={inputCls}
-              value={cosecha}
-              onChange={(e) => setCosecha(e.target.value)}
-            />
-          </label>
-          <label className="block">
-            <span className="text-sm font-semibold">{t('rindeCampo')}</span>
-            <input
-              className={inputCls}
-              inputMode="decimal"
-              value={rinde}
-              onChange={(e) => setRinde(e.target.value)}
-            />
-          </label>
-          {error && (
-            <p role="alert" className="text-sm text-peligro">
-              {error}
-            </p>
-          )}
-          <button type="submit" className={btnPrimary} disabled={busy}>
-            {t('guardar')}
-          </button>
-        </form>
+        <details className="rounded border-[1.5px] p-3">
+          <summary className="flex min-h-12 cursor-pointer items-center font-semibold text-cultivo">
+            + {t('agregar')}
+          </summary>
+          <form onSubmit={onSubmit} className="mt-3 space-y-3" noValidate>
+            <label className="block">
+              <span className="text-sm font-semibold">{t('campana')}</span>
+              <input
+                className={inputCls}
+                value={campana}
+                onChange={(e) => setCampana(e.target.value)}
+              />
+            </label>
+            <label className="block">
+              <span className="text-sm font-semibold">{t('cultivo')}</span>
+              <input
+                className={inputCls}
+                list="lote-cultivos"
+                value={cultivo}
+                maxLength={80}
+                onChange={(e) => setCultivo(e.target.value)}
+              />
+              <datalist id="lote-cultivos">
+                {CULTIVOS.map((c) => (
+                  <option key={c} value={c} />
+                ))}
+              </datalist>
+            </label>
+            <label className="block">
+              <span className="text-sm font-semibold">{t('siembra')}</span>
+              <input
+                type="date"
+                className={inputCls}
+                value={siembra}
+                onChange={(e) => setSiembra(e.target.value)}
+              />
+            </label>
+            <label className="block">
+              <span className="text-sm font-semibold">{t('cosecha')}</span>
+              <input
+                type="date"
+                className={inputCls}
+                value={cosecha}
+                onChange={(e) => setCosecha(e.target.value)}
+              />
+            </label>
+            <label className="block">
+              <span className="text-sm font-semibold">{t('rindeCampo')}</span>
+              <input
+                className={inputCls}
+                inputMode="decimal"
+                value={rinde}
+                onChange={(e) => setRinde(e.target.value)}
+              />
+            </label>
+            {error && (
+              <p role="alert" className="text-sm text-peligro">
+                {error}
+              </p>
+            )}
+            <button type="submit" className={btnPrimary} disabled={busy}>
+              {t('guardar')}
+            </button>
+          </form>
+        </details>
       )}
     </section>
   );
@@ -411,60 +415,64 @@ function Suelo({
         </div>
       )}
       {escribe && (
-        <form onSubmit={onSubmit} className="space-y-3 rounded border-[1.5px] p-3" noValidate>
-          <h3 className="font-semibold">{t('agregar')}</h3>
-          <label className="block">
-            <span className="text-sm font-semibold">{t('fecha')}</span>
-            <input
-              type="date"
-              className={inputCls}
-              value={fecha}
-              onChange={(e) => setFecha(e.target.value)}
-            />
-          </label>
-          <label className="block">
-            <span className="text-sm font-semibold">{t('laboratorio')}</span>
-            <input
-              className={inputCls}
-              value={lab}
-              maxLength={120}
-              onChange={(e) => setLab(e.target.value)}
-            />
-          </label>
-          <div className="grid grid-cols-2 gap-3">
-            {(
-              [
-                ['ph', ph, setPh],
-                ['mo', mo, setMo],
-                ['p', p, setP],
-                ['nitratos', n, setN],
-              ] as const
-            ).map(([k, v, set]) => (
-              <label key={k} className="block">
-                <span className="text-sm font-semibold">{t(k)}</span>
-                <input
-                  className={inputCls}
-                  inputMode="decimal"
-                  value={v}
-                  onChange={(e) => set(e.target.value)}
-                />
-              </label>
-            ))}
-          </div>
-          {error && (
-            <p role="alert" className="text-sm text-peligro">
-              {error}
-            </p>
-          )}
-          <div className="flex flex-wrap gap-3">
-            <button type="submit" className={btnPrimary} disabled={busy}>
-              {t('guardar')}
-            </button>
-            <Link href={paths.sueloNuevo(campoId)} className={btnSecondary}>
-              {t('detalleCompleto')}
-            </Link>
-          </div>
-        </form>
+        <details className="rounded border-[1.5px] p-3">
+          <summary className="flex min-h-12 cursor-pointer items-center font-semibold text-cultivo">
+            + {t('agregar')}
+          </summary>
+          <form onSubmit={onSubmit} className="mt-3 space-y-3" noValidate>
+            <label className="block">
+              <span className="text-sm font-semibold">{t('fecha')}</span>
+              <input
+                type="date"
+                className={inputCls}
+                value={fecha}
+                onChange={(e) => setFecha(e.target.value)}
+              />
+            </label>
+            <label className="block">
+              <span className="text-sm font-semibold">{t('laboratorio')}</span>
+              <input
+                className={inputCls}
+                value={lab}
+                maxLength={120}
+                onChange={(e) => setLab(e.target.value)}
+              />
+            </label>
+            <div className="grid grid-cols-2 gap-3">
+              {(
+                [
+                  ['ph', ph, setPh],
+                  ['mo', mo, setMo],
+                  ['p', p, setP],
+                  ['nitratos', n, setN],
+                ] as const
+              ).map(([k, v, set]) => (
+                <label key={k} className="block">
+                  <span className="text-sm font-semibold">{t(k)}</span>
+                  <input
+                    className={inputCls}
+                    inputMode="decimal"
+                    value={v}
+                    onChange={(e) => set(e.target.value)}
+                  />
+                </label>
+              ))}
+            </div>
+            {error && (
+              <p role="alert" className="text-sm text-peligro">
+                {error}
+              </p>
+            )}
+            <div className="flex flex-wrap gap-3">
+              <button type="submit" className={btnPrimary} disabled={busy}>
+                {t('guardar')}
+              </button>
+              <Link href={paths.sueloNuevo(campoId)} className={btnSecondary}>
+                {t('detalleCompleto')}
+              </Link>
+            </div>
+          </form>
+        </details>
       )}
     </section>
   );
