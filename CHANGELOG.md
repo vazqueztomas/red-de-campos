@@ -1,3 +1,9 @@
+## [0.10.1](https://github.com/vazqueztomas/red-de-campos/compare/v0.10.0...v0.10.1) (2026-12-24)
+
+### Bug Fixes
+
+* **lotes:** collapse add-crop and soil forms on the lot sheet ([#53](https://github.com/vazqueztomas/red-de-campos/issues/53)) ([5b38b9f](https://github.com/vazqueztomas/red-de-campos/commit/5b38b9f8422bf89f4e9cc8d8ce3b09893782b083))
+
 ## [0.10.0](https://github.com/vazqueztomas/red-de-campos/compare/v0.9.1...v0.10.0) (2026-12-24)
 
 ### Features
