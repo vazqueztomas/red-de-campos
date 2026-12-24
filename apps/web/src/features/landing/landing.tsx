@@ -530,7 +530,7 @@ export function Landing() {
             />
             <Tarjeta
               title="Análisis de suelo"
-              text="Cargá pH, materia orgánica, fósforo, nitratos y otros valores por lote y profundidad, con el PDF del laboratorio adjunto. Buscás un lote por nombre o código y ves todo su historial de análisis.
+              text="Cargá pH, materia orgánica, fósforo, nitratos y otros valores por lote y profundidad, con el PDF del laboratorio adjunto. Buscás un lote por nombre o código y ves todo su historial de análisis."
               visual={<MockSuelo />}
             />
             <Tarjeta
