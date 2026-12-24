@@ -1,3 +1,9 @@
+## [0.10.0](https://github.com/vazqueztomas/red-de-campos/compare/v0.9.1...v0.10.0) (2026-12-24)
+
+### Features
+
+* **lotes:** add per-lot sheet with crop rotation, soil analysis and settings ([#52](https://github.com/vazqueztomas/red-de-campos/issues/52)) ([b6e0cd4](https://github.com/vazqueztomas/red-de-campos/commit/b6e0cd480665dcaf50e0fe96edeab30114f85876))
+
 ## [0.9.1](https://github.com/vazqueztomas/red-de-campos/compare/v0.9.0...v0.9.1) (2026-12-23)
 
 ### Bug Fixes
