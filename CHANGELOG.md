@@ -1,3 +1,9 @@
+## [0.12.0](https://github.com/vazqueztomas/red-de-campos/compare/v0.11.0...v0.12.0) (2026-12-24)
+
+### Features
+
+* **comparar:** compare lots, fields and activity, not only rain and crops ([#55](https://github.com/vazqueztomas/red-de-campos/issues/55)) ([007e11b](https://github.com/vazqueztomas/red-de-campos/commit/007e11b1167a813516847f01a93a1127dfd89d78))
+
 ## [0.11.0](https://github.com/vazqueztomas/red-de-campos/compare/v0.10.1...v0.11.0) (2026-12-24)
 
 ### Features
