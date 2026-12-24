@@ -265,6 +265,34 @@ describe('ficha completa', () => {
     expect(screen.getByText('Lote Norte')).toBeTruthy();
   });
 
+  it('suelo: buscador por lote muestra todo el historial de análisis', async () => {
+    const base = fichaFx();
+    const lote = base.lotes[0]!;
+    const ultimo = base.ultimoAnalisisPorLote[0]!;
+    await open({
+      ...base,
+      lotes: [lote, { ...lote, id: U(900), name: 'Lote Sur', codigo: 'S-2' }],
+    });
+    fireEvent.click(screen.getByRole('tab', { name: 'Suelo' }));
+    apiMock.mockResolvedValueOnce({
+      analisis: [
+        { ...ultimo, loteId: lote.id, fecha: '2026-05-01' },
+        { ...ultimo, id: U(901), loteId: lote.id, fecha: '2024-05-01', ph: 7.7 },
+      ],
+    });
+    fireEvent.change(screen.getByPlaceholderText('Nombre o código del lote'), {
+      target: { value: 'norte' },
+    });
+    await screen.findByTestId('suelo-lote');
+    expect(apiMock.mock.calls[1]?.[0]).toBe(`/campos/${CAMPO}/analisis-suelo`);
+    expect(screen.getByText('7.7')).toBeTruthy();
+    expect(screen.queryByText('Lote Sur')).toBeNull();
+    fireEvent.change(screen.getByPlaceholderText('Nombre o código del lote'), {
+      target: { value: 's-2' },
+    });
+    expect(await screen.findByText('Este lote todavía no tiene análisis.')).toBeTruthy();
+  });
+
   it('vencimiento: "vence en N días" y, si ≤7 días, permite pedir extensión', async () => {
     const en3 = new Date(Date.now() + 3 * 24 * 3600 * 1000 - 60_000).toISOString();
     await open(fichaFx({ role: 'lector', expiresAt: en3 }));
