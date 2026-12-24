@@ -189,6 +189,9 @@ Todos comparten el mismo Postgres local. Cada agente exporta un `TEST_DB_NS` pro
 - Pestaña "Comparar" de la ficha completa (`apps/web/src/features/comparar`) y API `GET /v1/campos/:id/comparar?campanas=2025/26,2024/25` (`modules/comparar`, requiere `campo.read_full`). Hasta 4 campañas; default: la actual y las dos anteriores.
 - La lluvia se compara por CAMPO (pluviómetro manda, si no la estimación NASA POWER, marcada como estimada); los cultivos y rindes, por LOTE, con los mm entre siembra y cosecha. El "promedio" usa solo estimación satelital de campañas completas y aparece con ≥3.
 - Sin versión pública: los visitantes (`datos_publicos`) no la ven.
+- Además de lluvia/cultivos, la respuesta trae `actividad[]` por campaña (`modules/comparar/actividad.ts`): labores hechas por tipo y planificadas, visitas (el lector solo cuenta las suyas), novedades, análisis de suelo, superficie con cultivo y rinde ponderado por hectáreas.
+- Vista "Lotes" de la pestaña: `GET /v1/campos/:id/comparar/lotes?ids=a,b&campana=` (hasta 4 lotes; ficha, cultivo y rinde, rotación, último análisis de suelo y el anterior, actividad). Solo lee `analisis_suelo`, no toca el módulo `suelo`.
+- Pantalla `/comparar` (botón "Comparar campos" en el inicio): `GET /v1/me/comparar-campos?ids=&campana=` (hasta 4 campos míos con acceso vigente; lluvia de la campaña por campo, superficie y actividad). Campo ajeno → 403.
 
 ## Directorio de profesionales
 

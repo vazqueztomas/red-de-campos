@@ -538,8 +538,8 @@ export function Landing() {
               text="Apenas creás el campo se trae solo el historial de su zona: lluvia, temperatura y humedad del suelo día por día de los últimos 10 años, por semana, mes o campaña, y se actualiza todos los días. Tus pluviómetros mandan; los días sin carga se completan con la lluvia medida por las estaciones de INTA más cercanas (con cuántas son y a qué distancia están) o, donde no hay estaciones a menos de 40 km (la lluvia cambia mucho de un campo a otro), con satélite. Todo queda marcado como estimado."
             />
             <Tarjeta
-              title="Compará campañas año contra año"
-              text="En la ficha, la pestaña Comparar pone lado a lado hasta cuatro campañas: lluvia mes a mes y acumulada, contra el promedio de la zona, y qué se sembró en cada lote con su rinde y los milímetros que cayeron entre siembra y cosecha. La lluvia se compara por campo, no por lote."
+              title="Compará campañas, lotes y campos"
+              text="En la ficha, la pestaña Comparar pone lado a lado hasta cuatro campañas: lluvia mes a mes y acumulada, contra el promedio de la zona; qué se sembró en cada lote con su rinde; y qué se hizo (labores, visitas, novedades, análisis de suelo). Con Lotes comparás hasta cuatro lotes del campo: cultivo y rinde, rotación y cambio del suelo entre análisis. Y desde el inicio, Comparar campos pone tus campos lado a lado en una campaña: lluvia, superficie y rinde promedio. La lluvia se compara por campo, no por lote."
             />
             <Tarjeta
               title="Suelo de referencia del INTA"

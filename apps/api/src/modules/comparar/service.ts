@@ -6,6 +6,7 @@ import { cultivosCampana, lotes } from '../../db/schema';
 import { addYears, hoyAr } from '../clima/series';
 import { type ClimaContext, getDias } from '../clima/service';
 import { getCampaignStartMonth } from '../lluvias/acumulados';
+import { getActividad } from './actividad';
 import {
   calcCampana,
   calcCiclo,
@@ -24,6 +25,7 @@ export async function getComparacion(
   db: DbOrTx,
   ctx: ClimaContext,
   seleccion: string[],
+  quien: { userId: string; veTodasLasVisitas: boolean },
 ): Promise<CompararResponse> {
   const startMonth = await getCampaignStartMonth(db, ctx.campoId);
   const hoy = hoyAr(ctx.now);
@@ -95,5 +97,11 @@ export async function getComparacion(
     campanas: elegidas.map((c) => calcCampana(c, map, startMonth, hoy)),
     normal: calcNormal(recientes, map, startMonth, hoy),
     lotes: [...porLote.values()],
+    actividad: await getActividad(db, {
+      campoId: ctx.campoId,
+      campanas: elegidas,
+      startMonth,
+      ...quien,
+    }),
   };
 }
