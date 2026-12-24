@@ -1,3 +1,9 @@
+## [0.11.0](https://github.com/vazqueztomas/red-de-campos/compare/v0.10.1...v0.11.0) (2026-12-24)
+
+### Features
+
+* **suelo:** search soil analyses by lot ([#54](https://github.com/vazqueztomas/red-de-campos/issues/54)) ([e0e00c2](https://github.com/vazqueztomas/red-de-campos/commit/e0e00c2ec143083199d2fbddcdd49796c79aa885))
+
 ## [0.10.1](https://github.com/vazqueztomas/red-de-campos/compare/v0.10.0...v0.10.1) (2026-12-24)
 
 ### Bug Fixes
