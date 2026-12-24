@@ -20,6 +20,9 @@
   "recorrido": {
     "cta": "Planificar recorrido"
   },
+  "comparar": {
+    "cta": "Comparar campos"
+  },
   "climaZona": {
     "cta": "Lluvias y pronóstico"
   },

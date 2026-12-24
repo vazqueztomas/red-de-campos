@@ -6,8 +6,10 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { fmtFecha } from '@/features/clima/api';
 import { ApiError } from '@/lib/api';
+import { ActividadTabla } from './actividad';
 import { fetchComparar } from './api';
 import { AcumuladoChart, Leyenda, MensualChart } from './charts';
+import { LotesComparar } from './lotes-comparar';
 
 type State =
   | { kind: 'loading' }
@@ -22,6 +24,7 @@ export function CompararTab({ campoId }: { campoId: string }) {
   const t = useTranslations('comparar');
   const [elegidas, setElegidas] = useState<string[]>([]);
   const [state, setState] = useState<State>({ kind: 'loading' });
+  const [vista, setVista] = useState<'campanas' | 'lotes'>('campanas');
   const clave = elegidas.join(',');
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: `clave` representa a `elegidas`
@@ -61,17 +64,36 @@ export function CompararTab({ campoId }: { campoId: string }) {
         <h2 className="text-lg font-semibold">{t('titulo')}</h2>
         <p className="text-sm text-tinta-2">{t('intro')}</p>
       </div>
-      {state.kind === 'loading' && (
+      <fieldset aria-label={t('vista')} className="flex gap-2">
+        {(['campanas', 'lotes'] as const).map((v) => (
+          <button
+            key={v}
+            type="button"
+            aria-pressed={vista === v}
+            onClick={() => setVista(v)}
+            data-testid={`comparar-vista-${v}`}
+            className={`min-h-12 rounded border-[1.5px] px-4 text-sm font-semibold ${
+              vista === v
+                ? 'border-cultivo bg-cultivo text-white'
+                : 'border-linea-fuerte bg-superficie'
+            }`}
+          >
+            {t(`vistas.${v}`)}
+          </button>
+        ))}
+      </fieldset>
+      {vista === 'lotes' && <LotesComparar campoId={campoId} />}
+      {vista === 'campanas' && state.kind === 'loading' && (
         <p role="status" className="text-sm">
           {t('cargando')}
         </p>
       )}
-      {state.kind === 'error' && (
+      {vista === 'campanas' && state.kind === 'error' && (
         <p role="alert" className="text-sm text-tinta-2">
           {state.offline ? t('offline') : t('error')}
         </p>
       )}
-      {state.kind === 'ready' && (
+      {vista === 'campanas' && state.kind === 'ready' && (
         <Contenido data={state.data} elegidas={elegidas} onToggle={alternar} />
       )}
     </div>
@@ -123,6 +145,7 @@ function Contenido({
       {data.estado === 'cargando' && <p className="text-sm text-tinta-2">{t('preparando')}</p>}
       <Lluvias data={data} />
       <Cultivos data={data} />
+      <Actividad data={data} />
       <p className="text-xs text-tinta-2">
         {t('fuente', { nombre: data.fuente.nombre, licencia: data.fuente.licencia })}
       </p>
@@ -265,6 +288,19 @@ function Cultivos({ data }: { data: CompararResponse }) {
           </table>
         </div>
       )}
+    </section>
+  );
+}
+
+function Actividad({ data }: { data: CompararResponse }) {
+  const t = useTranslations('comparar.actividad');
+  const items = data.actividad ?? [];
+  if (items.length === 0) return null;
+  return (
+    <section className="space-y-3" data-testid="comparar-actividad-seccion">
+      <h3 className="text-base font-semibold">{t('titulo')}</h3>
+      <ActividadTabla items={items} etiquetas={items.map((a) => a.campana)} />
+      <p className="text-xs text-tinta-2">{t('explica')}</p>
     </section>
   );
 }

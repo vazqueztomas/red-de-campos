@@ -31,6 +31,19 @@ const campana = (c: string, total: number, extra: object = {}) => ({
   acumulado: [0, 10, 20],
   ...extra,
 });
+const act = (c: string, extra: object = {}) => ({
+  campana: c,
+  laboresHechas: {},
+  laboresPlanificadas: 0,
+  visitas: 0,
+  novedades: 0,
+  analisisSuelo: 0,
+  lotesConCultivo: 0,
+  haSembradas: null,
+  rindePromedioKgHa: null,
+  porCultivo: [],
+  ...extra,
+});
 const DATA: CompararResponse = {
   fuente: FUENTE,
   estado: 'ok',
@@ -43,6 +56,15 @@ const DATA: CompararResponse = {
     campana('2024/25', 800),
   ],
   normal: { campanas: 8, totalMm: 850, mensual: Array(12).fill(70) },
+  actividad: [
+    act('2026/27', { visitas: 1 }),
+    act('2025/26', {
+      laboresHechas: { siembra: 2, cosecha: 1 },
+      haSembradas: 150,
+      rindePromedioKgHa: 3500,
+    }),
+    act('2024/25'),
+  ],
   lotes: [
     {
       loteId: 'l1',
@@ -70,6 +92,35 @@ const DATA: CompararResponse = {
     },
   ],
 };
+
+const suelo = (ph: number) => ({
+  fecha: '2025-12-01',
+  profundidadDesdeCm: 0,
+  profundidadHastaCm: 20,
+  ph,
+  moPct: 3,
+  pPpm: 12,
+  nNitratosPpm: 20,
+});
+const lote = (id: string, nombre: string, extra: object = {}) => ({
+  loteId: id,
+  nombre,
+  codigo: null,
+  superficieHa: 100,
+  tipoSuelo: null,
+  serieSuelo: null,
+  aptitud: null,
+  cultivos: [{ cultivo: 'soja', fechaSiembra: null, fechaCosecha: null, rindeKgHa: 3000 }],
+  historial: [{ campana: '2025/26', cultivo: 'soja', rindeKgHa: 3000 }],
+  sueloUltimo: null,
+  sueloAnterior: null,
+  analisisTotal: 0,
+  laboresHechas: {},
+  laboresPlanificadas: 0,
+  visitas: 0,
+  novedades: 0,
+  ...extra,
+});
 
 beforeEach(() => {
   apiMock.mockReset();
@@ -107,6 +158,45 @@ describe('CompararTab', () => {
         '/campos/c1/comparar',
         expect.objectContaining({ query: { campanas: '2026/27,2025/26' } }),
       ),
+    );
+  });
+
+  it('muestra qué se hizo en cada campaña', async () => {
+    apiMock.mockResolvedValue(DATA);
+    renderIntl(<CompararTab campoId="c1" />);
+    await waitFor(() => expect(screen.getByTestId('comparar-actividad')).toBeTruthy());
+    expect(screen.getByText('3 (2 siembra · 1 cosecha)')).toBeTruthy();
+    expect(screen.getByText(/3\.500 kg\/ha/)).toBeTruthy();
+  });
+
+  it('la vista Lotes compara lotes con suelo, rotación y actividad', async () => {
+    apiMock.mockImplementation((url: string) =>
+      Promise.resolve(
+        url.endsWith('/lotes')
+          ? {
+              campana: '2025/26',
+              campanaActual: '2026/27',
+              disponibles: ['2026/27', '2025/26'],
+              lotesDisponibles: [
+                { loteId: 'l1', nombre: 'Norte' },
+                { loteId: 'l2', nombre: 'Sur' },
+              ],
+              lotes: [
+                lote('l1', 'Norte', { sueloUltimo: suelo(6.4), sueloAnterior: suelo(6.1) }),
+                lote('l2', 'Sur'),
+              ],
+            }
+          : DATA,
+      ),
+    );
+    renderIntl(<CompararTab campoId="c1" />);
+    fireEvent.click(screen.getByTestId('comparar-vista-lotes'));
+    await waitFor(() => expect(screen.getByTestId('comparar-lotes-tabla')).toBeTruthy());
+    expect(screen.getByText('6,4 (+0,3)')).toBeTruthy();
+    expect(screen.getByTestId('comparar-rotacion')).toBeTruthy();
+    expect(apiMock).toHaveBeenCalledWith(
+      '/campos/c1/comparar/lotes',
+      expect.objectContaining({ query: { ids: undefined, campana: undefined } }),
     );
   });
 

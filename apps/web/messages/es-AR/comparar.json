@@ -1,6 +1,6 @@
 {
   "titulo": "Comparar campañas",
-  "intro": "Mirá cómo se parece esta campaña a las anteriores: lluvias y cultivos lado a lado.",
+  "intro": "Compará campañas y lotes: lluvias, cultivos, rindes, labores, suelo y todo lo que cargaste. Para comparar entre campos, usá “Comparar campos” en el inicio.",
   "elegir": "Campañas a comparar",
   "maximo": "Podés comparar hasta {n} campañas a la vez.",
   "cargando": "Cargando la comparación…",
@@ -39,5 +39,83 @@
     "siembra": "Siembra {fecha}",
     "cosecha": "Cosecha {fecha}"
   },
-  "fuente": "Fuente de la estimación: {nombre} ({licencia})."
+  "fuente": "Fuente de la estimación: {nombre} ({licencia}).",
+  "vista": "Qué comparar",
+  "vistas": {
+    "campanas": "Campañas",
+    "lotes": "Lotes"
+  },
+  "actividad": {
+    "titulo": "Qué se hizo en cada campaña",
+    "haSembradas": "Superficie con cultivo",
+    "lotesConCultivo": "Lotes con cultivo",
+    "rinde": "Rinde promedio",
+    "laboresHechas": "Labores hechas",
+    "laboresPlanificadas": "Labores planificadas",
+    "visitas": "Visitas",
+    "novedades": "Novedades",
+    "analisisSuelo": "Análisis de suelo",
+    "porCultivo": "Por cultivo",
+    "cultivo": "Cultivo",
+    "lotesN": "{n} lotes",
+    "siembraCosecha": "Siembra {siembra} · cosecha {cosecha}",
+    "tipo": {
+      "siembra": "siembra",
+      "aplicacion": "aplicación",
+      "fertilizacion": "fertilización",
+      "labranza": "labranza",
+      "cosecha": "cosecha",
+      "otro": "otra"
+    },
+    "explica": "El rinde promedio se pondera por la superficie de cada lote. Las visitas que ves dependen de tu rol: el lector solo cuenta las suyas."
+  },
+  "lotes": {
+    "intro": "Elegí lotes del campo para ver, en una campaña, su cultivo y rinde, la rotación, el último análisis de suelo y lo que se hizo.",
+    "cargando": "Cargando la comparación de lotes…",
+    "error": "No pudimos cargar la comparación de lotes.",
+    "offline": "Sin conexión: la comparación se ve cuando vuelve internet.",
+    "elegirLotes": "Lotes a comparar (hasta {n})",
+    "elegirCampana": "Campaña",
+    "pocosLotes": "Este campo tiene un solo lote: sumá otro para poder compararlos.",
+    "campanaTitulo": "Campaña {campana}",
+    "sinAnalisis": "Sin análisis",
+    "rotacion": "Rotación: cultivo y rinde de cada campaña",
+    "fila": {
+      "superficie": "Superficie",
+      "tipoSuelo": "Tipo de suelo",
+      "aptitud": "Aptitud",
+      "cultivo": "Cultivo y rinde",
+      "laboresHechas": "Labores hechas",
+      "laboresPlanificadas": "Labores planificadas",
+      "visitas": "Visitas",
+      "novedades": "Novedades",
+      "sueloFecha": "Último análisis",
+      "ph": "pH (cambio vs. el anterior)",
+      "mo": "Materia orgánica % (cambio)",
+      "fosforo": "Fósforo ppm (cambio)",
+      "nitratos": "Nitratos ppm (cambio)",
+      "campana": "Campaña"
+    },
+    "explica": "El cambio de suelo es contra el análisis anterior del mismo lote. La lluvia se compara por campo (pestaña Campañas), no por lote."
+  },
+  "campos": {
+    "volver": "← Inicio",
+    "titulo": "Comparar campos",
+    "intro": "Tus campos lado a lado en una campaña: lluvia, superficie, cultivos, rindes y actividad.",
+    "cargando": "Cargando la comparación…",
+    "error": "No pudimos cargar la comparación.",
+    "offline": "Sin conexión: la comparación se ve cuando vuelve internet.",
+    "preparando": "Estamos trayendo el historial de lluvias de alguna zona. Probá de nuevo en unos minutos.",
+    "elegirCampos": "Campos a comparar (hasta {n})",
+    "elegirCampana": "Campaña",
+    "pocos": "Necesitás al menos dos campos para compararlos.",
+    "campanaTitulo": "Campaña {campana}",
+    "lotes": "Lotes",
+    "hectareas": "Superficie",
+    "lluviaTotal": "Lluvia de la campaña",
+    "diasLluvia": "Días con lluvia",
+    "estimados": "Días estimados (sin pluviómetro)",
+    "enCurso": "en curso",
+    "explica": "La lluvia es la que cargaste en los pluviómetros de cada campo; los días sin carga se completan con la estimación de la zona."
+  }
 }
