@@ -94,6 +94,8 @@ function fichaFx(over: Partial<Ficha> = {}, modoLotes = true): Ficha {
         id: LOTE,
         campoId: CAMPO,
         name: 'Lote Norte',
+        codigo: null,
+        notas: null,
         superficieHa: 80,
         geom: null,
         punto: null,

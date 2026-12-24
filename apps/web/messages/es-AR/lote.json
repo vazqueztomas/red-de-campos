@@ -1,0 +1,80 @@
+{
+  "ficha": {
+    "cargando": "Cargando el lote…",
+    "error": "No se pudo cargar el lote.",
+    "volver": "Volver al campo",
+    "codigo": "N.º {codigo}",
+    "superficie": "{ha} ha",
+    "rotacion": {
+      "titulo": "Rotación",
+      "ayuda": "El antecesor sale de las campañas anteriores. El siguiente lo podés planificar antes de sembrar.",
+      "antecesor": "Antecesor",
+      "actual": "Campaña actual",
+      "siguiente": "Siguiente",
+      "sinDato": "Sin datos",
+      "planificado": "Planificado",
+      "historial": "Historial",
+      "repetido": "Ojo: {cultivos} se repite en campañas seguidas.",
+      "rinde": "{kg} kg/ha",
+      "agregar": "Agregar cultivo a la rotación",
+      "campana": "Campaña (ej. 2026/27)",
+      "cultivo": "Cultivo",
+      "siembra": "Siembra (opcional)",
+      "cosecha": "Cosecha (opcional)",
+      "rindeCampo": "Rinde en kg/ha (opcional)",
+      "guardar": "Guardar cultivo",
+      "borrar": "Quitar {cultivo} {campana}",
+      "errores": {
+        "campana": "La campaña debe verse como 2026/27.",
+        "cultivo": "Ingresá el cultivo.",
+        "cultivo_duplicado": "Ese cultivo ya está cargado en esa campaña.",
+        "generico": "No se pudo guardar. Probá de nuevo."
+      }
+    },
+    "suelo": {
+      "titulo": "Análisis de suelo",
+      "vacio": "Todavía no hay análisis de este lote.",
+      "agregar": "Cargar análisis de suelo",
+      "fecha": "Fecha del análisis",
+      "laboratorio": "Laboratorio (opcional)",
+      "ph": "pH",
+      "mo": "Materia orgánica (%)",
+      "p": "Fósforo (ppm)",
+      "nitratos": "Nitratos (ppm)",
+      "guardar": "Guardar análisis",
+      "pdf": "Ver PDF",
+      "detalleCompleto": "Cargar con más parámetros y PDF",
+      "errores": {
+        "fecha": "Ingresá la fecha del análisis.",
+        "numero": "Revisá los valores: tienen que ser números.",
+        "validation_error": "Algún valor está fuera de rango.",
+        "generico": "No se pudo guardar. Probá de nuevo."
+      }
+    },
+    "config": {
+      "titulo": "Configuración del lote",
+      "nombre": "Nombre",
+      "codigo": "Número o código (opcional)",
+      "superficie": "Superficie (ha)",
+      "tipoSuelo": "Tipo de suelo",
+      "serieSuelo": "Serie de suelo",
+      "aptitud": "Aptitud",
+      "aptitudes": {
+        "": "Sin definir",
+        "agricola": "Agrícola",
+        "ganadero": "Ganadero",
+        "mixto": "Mixto"
+      },
+      "notas": "Notas del lote",
+      "notasAyuda": "Napa, anegamiento, malezas, restricciones: lo que quieras recordar de este lote.",
+      "guardar": "Guardar cambios",
+      "guardado": "Cambios guardados.",
+      "errores": {
+        "nombre": "El nombre no puede quedar vacío.",
+        "superficie": "La superficie tiene que ser mayor a 0.",
+        "generico": "No se pudo guardar. Probá de nuevo."
+      }
+    },
+    "lectura": "Podés ver el lote, pero solo el responsable o un editor puede cambiarlo."
+  }
+}

@@ -12,6 +12,7 @@ import {
   MockInvitar,
   MockLabores,
   MockLluvia,
+  MockLote,
   MockLotes,
   MockNovedad,
   MockProfesionales,
@@ -481,6 +482,18 @@ export function Landing() {
                 'Con "Invitar a mi campo" elegís campo, qué puede hacer y por cuánto tiempo; la persona recibe un aviso en la app.',
               ]}
               visual={<MockProfesionales />}
+            />
+            <Funcion
+              invertida
+              eyebrow="Ficha de cada lote"
+              title="La rotación y el suelo de cada lote, en un solo lugar"
+              text="Cada lote tiene su propia ficha, con el nombre o número que quieras: ves de un vistazo el cultivo antecesor, el de esta campaña y el siguiente que planificás, y cargás ahí mismo los análisis de suelo."
+              bullets={[
+                'Te avisamos si un cultivo se repite en campañas seguidas.',
+                'Configurás cada lote: número o código, superficie, tipo y serie de suelo, aptitud y notas propias.',
+                'Solo la ve quien tiene acceso completo al campo, nunca la vista pública.',
+              ]}
+              visual={<MockLote />}
             />
             <Funcion
               eyebrow="Calendario de labores"

@@ -1,3 +1,4 @@
+import { campanaDe } from '@campos/shared/campana';
 import { UuidSchema } from '@campos/shared/ids';
 import {
   CreateCultivoInput,
@@ -9,6 +10,8 @@ import type { FastifyPluginAsync } from 'fastify';
 import { z } from 'zod';
 import { authorize } from '../access/authorize';
 import { requireUser } from '../auth/session';
+import { getCampaignStartMonth } from '../lluvias/acumulados';
+import { listAnalisis, serializeAnalisis } from '../suelo/service';
 import { listLotes } from './queries';
 import {
   createCultivo,
@@ -55,6 +58,23 @@ const routes: FastifyPluginAsync = async (app) => {
   app.get('/lotes/:id', async (req) => {
     const { id } = IdParams.parse(req.params);
     return lote(req, id, 'campo.read_full');
+  });
+
+  /** Ficha del lote: datos, todos sus cultivos (rotación) y sus análisis de suelo. */
+  app.get('/lotes/:id/ficha', async (req) => {
+    const { id } = IdParams.parse(req.params);
+    const row = await lote(req, id, 'campo.read_full');
+    const startMonth = await getCampaignStartMonth(app.db, row.campoId);
+    const [cultivos, analisis] = await Promise.all([
+      listCultivos(app.db, id),
+      listAnalisis(app.db, row.campoId, { loteId: id }),
+    ]);
+    return {
+      lote: row,
+      campanaActual: campanaDe(app.clock.now(), startMonth),
+      cultivos,
+      analisis: await Promise.all(analisis.map((a) => serializeAnalisis(app.storage, a))),
+    };
   });
 
   app.patch('/lotes/:id', async (req) => {

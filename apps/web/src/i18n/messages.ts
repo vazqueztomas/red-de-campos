@@ -13,6 +13,7 @@ import informe from '../../messages/es-AR/informe.json';
 import invitar from '../../messages/es-AR/invitar.json';
 import labores from '../../messages/es-AR/labores.json';
 import lluvias from '../../messages/es-AR/lluvias.json';
+import lote from '../../messages/es-AR/lote.json';
 import notificaciones from '../../messages/es-AR/notificaciones.json';
 import novedades from '../../messages/es-AR/novedades.json';
 import opiniones from '../../messages/es-AR/opiniones.json';
@@ -56,6 +57,7 @@ export const messages = {
   labores,
   visitas,
   profesionales,
+  lote,
 };
 
 export const LOCALE = 'es-AR';

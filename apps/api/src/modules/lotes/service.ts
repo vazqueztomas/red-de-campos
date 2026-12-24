@@ -70,6 +70,8 @@ export async function createLote(
       .values({
         campoId,
         name: input.name,
+        codigo: input.codigo ?? null,
+        notas: input.notas ?? null,
         superficieHa: superficie,
         geom: input.geom ?? null,
         punto: input.punto ?? null,
@@ -87,6 +89,8 @@ export async function createLote(
 export async function updateLote(db: Db, loteId: string, input: UpdateLoteInput): Promise<LoteRow> {
   const set: Partial<typeof lotes.$inferInsert> = { updatedAt: new Date() };
   if (input.name !== undefined) set.name = input.name;
+  if (input.codigo !== undefined) set.codigo = input.codigo;
+  if (input.notas !== undefined) set.notas = input.notas;
   if (input.tipoSuelo !== undefined) set.tipoSuelo = input.tipoSuelo;
   if (input.serieSuelo !== undefined) set.serieSuelo = input.serieSuelo;
   if (input.aptitud !== undefined) set.aptitud = input.aptitud;
