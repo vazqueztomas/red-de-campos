@@ -52,6 +52,8 @@ export const FichaLoteSchema = z.object({
   id: UuidSchema,
   campoId: UuidSchema,
   name: z.string(),
+  codigo: z.string().nullable(),
+  notas: z.string().nullable(),
   superficieHa: z.number().nullable(),
   geom: GeoPolygonSchema.nullable(),
   punto: GeoPointSchema.nullable(),

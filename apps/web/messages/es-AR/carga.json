@@ -11,6 +11,7 @@
     "nombre": "Nombre del lote",
     "superficie": "Superficie (ha, opcional)",
     "tipoSuelo": "Tipo de suelo (opcional)",
+    "codigo": "Número o código del lote (opcional)",
     "serieSuelo": "Serie de suelo (opcional)",
     "aptitud": "Aptitud (opcional)",
     "aptitudes": {

@@ -550,6 +550,34 @@ export function MockLabores() {
   );
 }
 
+export function MockLote() {
+  const tarjetas = [
+    ['Antecesor', 'Maíz', '2025/26'],
+    ['Campaña actual', 'Soja', '2026/27'],
+    ['Siguiente', 'Trigo', '2027/28 · planificado'],
+  ] as const;
+  return (
+    <Screen
+      label="Ejemplo de la ficha de un lote: tres tarjetas con el cultivo antecesor, el actual y el siguiente, y debajo el último análisis de suelo del lote."
+      title="Lote 12 · La Cañada"
+    >
+      <div className="grid grid-cols-3 gap-2">
+        {tarjetas.map(([rol, cultivo, campana]) => (
+          <div key={rol} className={card}>
+            <span className="block text-[10px] uppercase text-tinta-2">{rol}</span>
+            <span className="block font-bold">{cultivo}</span>
+            <span className="block text-[10px] text-tinta-2">{campana}</span>
+          </div>
+        ))}
+      </div>
+      <div className={`${card} mt-2`}>
+        <span className="block font-bold">Análisis de suelo · 1 oct</span>
+        <span className="block text-sm">pH 6,4 · MO 3,1 % · P 18 ppm</span>
+      </div>
+    </Screen>
+  );
+}
+
 export function MockZona() {
   const celdas = [
     ['bg-[#dbe9f6]', 'bg-[#a3c9e8]', 'bg-[#5b9fd3]', 'bg-[#a3c9e8]'],

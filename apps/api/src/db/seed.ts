@@ -293,12 +293,14 @@ export async function runSeed(db: Db, opts: { now?: Date } = {}): Promise<SeedRe
     if (cfg.modoLotes) {
       const l1 = await createLote(db, campo.id, {
         name: 'Lote Norte',
+        codigo: '1',
         geom: rect(cfg.lat, cfg.lng, 0.006, 0.006),
         tipoSuelo: 'Argiudol típico',
         aptitud: 'agricola',
       });
       const l2 = await createLote(db, campo.id, {
         name: 'Lote Sur',
+        codigo: '2',
         geom: rect(cfg.lat - 0.007, cfg.lng, 0.006, 0.006),
         tipoSuelo: 'Hapludol típico',
         aptitud: 'mixto',

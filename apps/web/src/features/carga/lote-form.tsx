@@ -27,6 +27,7 @@ function LoteFormulario({ campo, esResponsable }: { campo: CampoCarga; esRespons
   const [modoLotes, setModoLotes] = useState(campo.modoLotes);
   const [activando, setActivando] = useState(false);
   const [name, setName] = useState('');
+  const [codigo, setCodigo] = useState('');
   const [superficie, setSuperficie] = useState('');
   const [tipoSuelo, setTipoSuelo] = useState('');
   const [serieSuelo, setSerieSuelo] = useState('');
@@ -64,6 +65,7 @@ function LoteFormulario({ campo, esResponsable }: { campo: CampoCarga; esRespons
 
     const body = {
       name: name.trim(),
+      ...(codigo.trim() ? { codigo: codigo.trim() } : {}),
       ...(sup !== null ? { superficieHa: sup } : {}),
       ...(modo === 'poligono' && polygon ? { geom: polygon } : {}),
       ...(modo === 'punto' && punto ? { punto } : {}),
@@ -222,6 +224,15 @@ function LoteFormulario({ campo, esResponsable }: { campo: CampoCarga; esRespons
           className={inputCls}
           value={tipoSuelo}
           onChange={(e) => setTipoSuelo(e.target.value)}
+        />
+      </label>
+      <label className="block">
+        <span className="text-sm font-semibold">{t('codigo')}</span>
+        <input
+          className={inputCls}
+          value={codigo}
+          maxLength={20}
+          onChange={(e) => setCodigo(e.target.value)}
         />
       </label>
       <label className="block">

@@ -196,7 +196,13 @@ export function LotesTab({ ficha, puedeEscribir }: { ficha: Ficha; puedeEscribir
         <ul className="space-y-1 text-sm">
           {lotes.map((l) => (
             <li key={l.id} className="rounded border-[1.5px] bg-superficie p-2">
-              <span className="font-medium">{l.name}</span>
+              <Link
+                href={paths.loteFicha(campo.id, l.id)}
+                className="min-h-12 font-medium text-cultivo underline"
+              >
+                {l.codigo ? `${l.codigo} · ` : ''}
+                {l.name}
+              </Link>
               {l.superficieHa != null && <span> · {l.superficieHa} ha</span>}
               <span className="block text-tinta-2">
                 {l.cultivosActuales.length > 0

@@ -37,6 +37,7 @@ export const ROUTES = {
   lluviaNueva: { pattern: '/campos/[id]/lluvias/nueva', access: 'auth', task: '8.7' },
   pluviometros: { pattern: '/campos/[id]/pluviometros', access: 'auth', task: '8.7' },
   loteNuevo: { pattern: '/campos/[id]/lotes/nuevo', access: 'auth', task: '8.7' },
+  loteFicha: { pattern: '/campos/[id]/lotes/[loteId]', access: 'auth', task: 'lote-ficha' },
   cultivoNuevo: {
     pattern: '/campos/[id]/lotes/[loteId]/cultivos/nuevo',
     access: 'auth',
@@ -86,6 +87,7 @@ export const paths = {
   lluviaNueva: (id: string) => `/campos/${id}/lluvias/nueva`,
   pluviometros: (id: string) => `/campos/${id}/pluviometros`,
   loteNuevo: (id: string) => `/campos/${id}/lotes/nuevo`,
+  loteFicha: (id: string, loteId: string) => `/campos/${id}/lotes/${loteId}`,
   cultivoNuevo: (id: string, loteId: string) => `/campos/${id}/lotes/${loteId}/cultivos/nuevo`,
   sueloNuevo: (id: string) => `/campos/${id}/suelo/nuevo`,
   novedadNueva: (id: string) => `/campos/${id}/novedades/nueva`,

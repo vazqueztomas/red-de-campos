@@ -357,3 +357,51 @@ describe('getLotesConCultivoActual', () => {
     );
   });
 });
+
+describe('ficha del lote', () => {
+  it('trae datos, cultivos de todas las campañas y análisis del lote; guarda código y notas', async () => {
+    const { campo, cookie } = await setup();
+    const n = (
+      await req(cookie, 'POST', `/campos/${campo.id}/lotes`, {
+        name: 'La Cañada',
+        codigo: '12',
+        notas: 'Napa alta en años húmedos',
+      })
+    ).json();
+    expect(n.codigo).toBe('12');
+    await req(cookie, 'POST', `/lotes/${n.id}/cultivos`, { campana: '2024/25', cultivo: 'maiz' });
+    await req(cookie, 'POST', `/lotes/${n.id}/cultivos`, { campana: '2035/36', cultivo: 'soja' });
+    const a = await req(cookie, 'POST', `/campos/${campo.id}/analisis-suelo`, {
+      loteId: n.id,
+      fecha: '2026-10-01',
+      ph: 6.4,
+    });
+    expect(a.statusCode).toBe(201);
+    const res = await req(cookie, 'GET', `/lotes/${n.id}/ficha`);
+    expect(res.statusCode).toBe(200);
+    const body = res.json();
+    expect(body.lote.name).toBe('La Cañada');
+    expect(body.lote.notas).toBe('Napa alta en años húmedos');
+    expect(body.campanaActual).toMatch(/^\d{4}\/\d{2}$/);
+    expect(body.cultivos.map((c: { campana: string }) => c.campana).sort()).toEqual([
+      '2024/25',
+      '2035/36',
+    ]);
+    expect(body.analisis).toHaveLength(1);
+    expect(body.analisis[0].ph).toBe(6.4);
+    const upd = await req(cookie, 'PATCH', `/lotes/${n.id}`, { codigo: null, notas: null });
+    expect(upd.json().codigo).toBeNull();
+  });
+
+  it('no mezcla análisis de otro lote y respeta permisos', async () => {
+    const { campo, cookie } = await setup();
+    const a = (await req(cookie, 'POST', `/campos/${campo.id}/lotes`, { name: 'A' })).json();
+    const b = (await req(cookie, 'POST', `/campos/${campo.id}/lotes`, { name: 'B' })).json();
+    await req(cookie, 'POST', `/campos/${campo.id}/analisis-suelo`, {
+      loteId: b.id,
+      fecha: '2026-10-01',
+    });
+    expect((await req(cookie, 'GET', `/lotes/${a.id}/ficha`)).json().analisis).toEqual([]);
+    expect((await req(null, 'GET', `/lotes/${a.id}/ficha`)).statusCode).toBe(401);
+  });
+});

@@ -33,6 +33,8 @@ export const AptitudSchema = z.enum(['agricola', 'ganadero', 'mixto']);
 
 const loteFields = {
   name: z.string().trim().min(1).max(120),
+  codigo: z.string().trim().min(1).max(20),
+  notas: z.string().trim().min(1).max(2000),
   superficieHa: z.number().positive().max(1_000_000),
   geom: GeoPolygonSchema,
   punto: GeoPointSchema,
@@ -43,6 +45,8 @@ const loteFields = {
 
 export const CreateLoteInput = z.object({
   name: loteFields.name,
+  codigo: loteFields.codigo.nullish(),
+  notas: loteFields.notas.nullish(),
   superficieHa: loteFields.superficieHa.optional(),
   geom: loteFields.geom.optional(),
   punto: loteFields.punto.optional(),
@@ -55,6 +59,8 @@ export type CreateLoteInput = z.infer<typeof CreateLoteInput>;
 export const UpdateLoteInput = z
   .object({
     name: loteFields.name,
+    codigo: loteFields.codigo.nullable(),
+    notas: loteFields.notas.nullable(),
     superficieHa: loteFields.superficieHa.nullable(),
     geom: loteFields.geom.nullable(),
     punto: loteFields.punto.nullable(),

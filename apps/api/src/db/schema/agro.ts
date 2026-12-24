@@ -27,6 +27,10 @@ export const lotes = pgTable(
       .notNull()
       .references(() => campos.id, { onDelete: 'cascade' }),
     name: text('name').notNull(),
+    /** Número o código propio del lote ("3", "A-12"); opcional, para ordenar y buscar. */
+    codigo: text('codigo'),
+    /** Notas libres de configuración del lote (napa, anegamiento, restricciones...). */
+    notas: text('notas'),
     superficieHa: numeric('superficie_ha', { precision: 12, scale: 2, mode: 'number' }),
     geom: geographyPolygon('geom'),
     punto: geographyPoint('punto'),
