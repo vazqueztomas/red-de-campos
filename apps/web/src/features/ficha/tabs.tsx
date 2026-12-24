@@ -10,6 +10,7 @@ import { api } from '@/lib/api';
 import { paths } from '@/lib/routes';
 import { CampoMapaLazy } from './campo-mapa-lazy';
 import { LluviaChart } from './lluvia-chart';
+import { SueloBuscador } from './suelo-buscador';
 
 const fmtFecha = (f: string) =>
   new Intl.DateTimeFormat('es-AR', { dateStyle: 'medium', timeZone: 'UTC' }).format(
@@ -246,6 +247,9 @@ export function SueloTab({
         <Link href={paths.sueloNuevo(ficha.campo.id)} className={btnPrincipal}>
           {t('cargar')}
         </Link>
+      )}
+      {mostrarLote && ficha.lotes.length > 0 && (
+        <SueloBuscador campoId={ficha.campo.id} lotes={ficha.lotes} />
       )}
       {rows.length === 0 ? (
         <p className="text-sm text-tinta-2">{t('vacio')}</p>

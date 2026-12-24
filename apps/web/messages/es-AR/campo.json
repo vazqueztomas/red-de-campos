@@ -222,7 +222,13 @@
       "nitratos": "N-nitratos (ppm)",
       "pdf": "Informe",
       "verPdf": "Ver PDF",
-      "cargar": "Cargar análisis de suelo"
+      "cargar": "Cargar análisis de suelo",
+      "buscarLabel": "Buscar un lote",
+      "buscarPlaceholder": "Nombre o código del lote",
+      "buscando": "Buscando…",
+      "buscarError": "No se pudieron cargar los análisis.",
+      "buscarSinLotes": "Ningún lote coincide.",
+      "loteSinAnalisis": "Este lote todavía no tiene análisis."
     },
     "novedades": {
       "nueva": "Nueva novedad",
