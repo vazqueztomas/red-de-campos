@@ -110,3 +110,29 @@ input[type="checkbox"] {
   font-size: 15px;
   font-weight: 600;
 }
+
+/* Mapa en pantalla completa (botón de <Mapa>): sin Fullscreen API, anda también en iOS. */
+.mapa-pantalla-completa {
+  position: fixed !important;
+  inset: 0;
+  z-index: 60;
+  width: 100% !important;
+  height: 100dvh !important;
+  max-height: none !important;
+  border-radius: 0 !important;
+}
+
+html.mapa-sin-scroll {
+  overflow: hidden;
+}
+
+.maplibregl-ctrl-group button.mapa-ctrl-pantalla {
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 26px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231a2b1e' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'/%3E%3C/svg%3E");
+}
+
+.maplibregl-ctrl-group button.mapa-ctrl-pantalla[aria-pressed="true"] {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231a2b1e' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5'/%3E%3C/svg%3E");
+}

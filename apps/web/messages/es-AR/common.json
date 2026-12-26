@@ -24,6 +24,8 @@
     "label": "Mapa",
     "satelite": "Satélite",
     "mapa": "Mapa",
+    "pantallaCompleta": "Ver el mapa en pantalla completa",
+    "salirPantallaCompleta": "Salir de pantalla completa",
     "marcador": {
       "exacto": "{nombre}: ubicación del campo",
       "aprox": "{nombre}: zona aproximada",
