@@ -188,35 +188,68 @@ async function open(f: Ficha) {
   return screen.findByTestId('ficha-completa');
 }
 
+/** Va a una sección: las principales están en la barra, el resto detrás de "Más". */
+function ir(nombre: string) {
+  const tab = screen.queryByRole('tab', { name: nombre });
+  if (tab) return fireEvent.click(tab);
+  fireEvent.click(screen.getByTestId('mas'));
+  fireEvent.click(
+    within(screen.getByRole('dialog')).getByRole('button', { name: new RegExp(nombre) }),
+  );
+}
+const gestionar = () => fireEvent.click(screen.getByTestId('gestionar'));
+
 describe('ficha completa', () => {
+  beforeEach(() => {
+    window.scrollTo = vi.fn();
+  });
+
+  it('resumen: la tarjeta de lluvia lleva a Lluvias y las filas a Novedades', async () => {
+    await open(fichaFx());
+    fireEvent.click(screen.getByTestId('resumen-lluvia'));
+    expect(screen.getByRole('tab', { name: 'Lluvias' }).getAttribute('aria-selected')).toBe('true');
+    ir('Resumen');
+    fireEvent.click(screen.getByRole('button', { name: /Novedades recientes/ }));
+    expect(screen.getByTestId('mas').textContent).toBe('Novedades');
+  });
+
   it('responsable: rol, botones de gestión y pestañas', async () => {
     await open(fichaFx());
     expect(screen.getByTestId('rol').textContent).toBe('Responsable');
+    gestionar();
     expect(screen.getByRole('link', { name: 'Editar campo' }).getAttribute('href')).toBe(
       `/campos/${CAMPO}/editar`,
     );
     expect(screen.getByRole('link', { name: 'Accesos' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Informe' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: /Invitar/ })).toBeTruthy();
+    expect(screen.getByTestId('ver-pronostico')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Cerrar' }));
     expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual([
       'Resumen',
       'Lluvias',
-      'Clima',
-      'Comparar',
-      'Labores',
-      'Stock',
       'Lotes',
-      'Suelo',
-      'Novedades',
+      'Labores',
     ]);
+    fireEvent.click(screen.getByTestId('mas'));
+    expect(
+      within(screen.getByRole('dialog'))
+        .getAllByRole('button')
+        .map((b) => b.textContent?.replace('›', '')),
+    ).toEqual(['Clima', 'Comparar', 'Stock', 'Suelo', 'Novedades']);
     expect(apiMock.mock.calls[0]?.[0]).toBe(`/campos/${CAMPO}/ficha`);
   });
 
   it('lector: sin gestión ni "Cargar lluvia", pero sí "Nueva novedad"', async () => {
     await open(fichaFx({ role: 'lector' }));
+    gestionar();
     expect(screen.queryByRole('link', { name: 'Editar campo' })).toBeNull();
     expect(screen.queryByRole('link', { name: 'Accesos' })).toBeNull();
-    fireEvent.click(screen.getByRole('tab', { name: 'Lluvias' }));
+    expect(screen.getByTestId('ver-pronostico')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Cerrar' }));
+    ir('Lluvias');
     expect(screen.queryByRole('link', { name: 'Cargar lluvia' })).toBeNull();
-    fireEvent.click(screen.getByRole('tab', { name: 'Novedades' }));
+    ir('Novedades');
     expect(screen.getByRole('link', { name: 'Nueva novedad' }).getAttribute('href')).toBe(
       `/campos/${CAMPO}/novedades/nueva`,
     );
@@ -225,7 +258,7 @@ describe('ficha completa', () => {
   it('editor: ve "Cargar lluvia" sin botones de gestión', async () => {
     await open(fichaFx({ role: 'editor' }));
     expect(screen.queryByRole('link', { name: 'Editar campo' })).toBeNull();
-    fireEvent.click(screen.getByRole('tab', { name: 'Lluvias' }));
+    ir('Lluvias');
     expect(screen.getByRole('link', { name: 'Cargar lluvia' }).getAttribute('href')).toBe(
       `/campos/${CAMPO}/lluvias/nueva`,
     );
@@ -234,20 +267,20 @@ describe('ficha completa', () => {
   it('modo simple oculta la pestaña Lotes y la columna de lote', async () => {
     await open(fichaFx({}, false));
     expect(screen.queryByRole('tab', { name: 'Lotes' })).toBeNull();
-    fireEvent.click(screen.getByRole('tab', { name: 'Suelo' }));
+    ir('Suelo');
     expect(screen.queryByRole('columnheader', { name: 'Lote' })).toBeNull();
   });
 
   it('modo lotes: la pestaña Lotes muestra mapa y cultivo actual', async () => {
     await open(fichaFx());
-    fireEvent.click(screen.getByRole('tab', { name: 'Lotes' }));
+    ir('Lotes');
     expect(screen.getByTestId('lotes-mapa')).toBeTruthy();
     expect(screen.getByText(/Cultivo actual: Soja/)).toBeTruthy();
   });
 
   it('gráfico: 12 barras por serie, texto alternativo con totales y selector de campaña', async () => {
     await open(fichaFx());
-    fireEvent.click(screen.getByRole('tab', { name: 'Lluvias' }));
+    ir('Lluvias');
     expect(screen.getAllByTestId('lluvia-barra')).toHaveLength(24);
     const img = screen.getByRole('img');
     expect(img.getAttribute('aria-label')).toContain('Pluviómetro 1: 186 mm');
@@ -260,7 +293,7 @@ describe('ficha completa', () => {
 
   it('suelo: último análisis con link al PDF firmado', async () => {
     await open(fichaFx());
-    fireEvent.click(screen.getByRole('tab', { name: 'Suelo' }));
+    ir('Suelo');
     const link = screen.getByRole('link', { name: 'Ver PDF' });
     expect(link.getAttribute('href')).toBe('https://files.test/a.pdf');
     expect(screen.getByText('Lote Norte')).toBeTruthy();
@@ -274,7 +307,7 @@ describe('ficha completa', () => {
       ...base,
       lotes: [lote, { ...lote, id: U(900), name: 'Lote Sur', codigo: 'S-2' }],
     });
-    fireEvent.click(screen.getByRole('tab', { name: 'Suelo' }));
+    ir('Suelo');
     apiMock.mockResolvedValueOnce({
       analisis: [
         { ...ultimo, loteId: lote.id, fecha: '2026-05-01' },
@@ -314,7 +347,7 @@ describe('ficha completa', () => {
     const first = base.ultimasNovedades[0]!;
     const veinte = Array.from({ length: 20 }, (_, i) => ({ ...first, id: U(100 + i) }));
     await open({ ...base, ultimasNovedades: veinte });
-    fireEvent.click(screen.getByRole('tab', { name: 'Novedades' }));
+    ir('Novedades');
     expect(screen.getAllByTestId('novedad')).toHaveLength(20);
     expect(screen.getAllByRole('img')[0]?.getAttribute('src')).toBe('https://files.test/f.jpg');
     // Sin cursor llega la primera página (ya conocida) y luego la siguiente.
@@ -330,18 +363,18 @@ describe('ficha completa', () => {
 
   it('editor: accesos para agregar lotes, cultivos, análisis de suelo y pluviómetros', async () => {
     await open(fichaFx({ role: 'editor' }));
-    fireEvent.click(screen.getByRole('tab', { name: 'Lotes' }));
+    ir('Lotes');
     expect(screen.getByRole('link', { name: 'Agregar un lote' }).getAttribute('href')).toBe(
       `/campos/${CAMPO}/lotes/nuevo`,
     );
     expect(
       screen.getByRole('link', { name: 'Cargar cultivo en Lote Norte' }).getAttribute('href'),
     ).toBe(`/campos/${CAMPO}/lotes/${LOTE}/cultivos/nuevo`);
-    fireEvent.click(screen.getByRole('tab', { name: 'Suelo' }));
+    ir('Suelo');
     expect(
       screen.getByRole('link', { name: 'Cargar análisis de suelo' }).getAttribute('href'),
     ).toBe(`/campos/${CAMPO}/suelo/nuevo`);
-    fireEvent.click(screen.getByRole('tab', { name: 'Lluvias' }));
+    ir('Lluvias');
     expect(screen.getByRole('link', { name: 'Mis pluviómetros' }).getAttribute('href')).toBe(
       `/campos/${CAMPO}/pluviometros`,
     );
@@ -349,17 +382,17 @@ describe('ficha completa', () => {
 
   it('suelo vacío: igual se puede cargar el primer análisis', async () => {
     await open(fichaFx({ ultimoAnalisisPorLote: [] }));
-    fireEvent.click(screen.getByRole('tab', { name: 'Suelo' }));
+    ir('Suelo');
     expect(screen.getByText('Todavía no hay análisis de suelo.')).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Cargar análisis de suelo' })).toBeTruthy();
   });
 
   it('lector: no ve accesos de carga de lotes ni de suelo', async () => {
     await open(fichaFx({ role: 'lector' }));
-    fireEvent.click(screen.getByRole('tab', { name: 'Lotes' }));
+    ir('Lotes');
     expect(screen.queryByRole('link', { name: 'Agregar un lote' })).toBeNull();
     expect(screen.queryByRole('link', { name: /Cargar cultivo/ })).toBeNull();
-    fireEvent.click(screen.getByRole('tab', { name: 'Suelo' }));
+    ir('Suelo');
     expect(screen.queryByRole('link', { name: 'Cargar análisis de suelo' })).toBeNull();
   });
 
