@@ -142,10 +142,16 @@ export function AccesosScreen({
   }
 
   return (
-    <main className="mx-auto flex max-w-3xl flex-col gap-8 p-4" data-testid="accesos-screen">
-      <header className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold">{t('gestion.title')}</h1>
-        <Link href={paths.campoCompleta(campoId)} className="text-sm underline">
+    <main
+      className="mx-auto flex w-full max-w-3xl flex-col gap-8 px-4 py-6"
+      data-testid="accesos-screen"
+    >
+      <header className="flex flex-col gap-1">
+        <h1 className="text-3xl leading-tight">{t('gestion.title')}</h1>
+        <Link
+          href={paths.campoCompleta(campoId)}
+          className="inline-flex min-h-11 items-center text-base font-semibold text-cultivo underline"
+        >
           {t('gestion.back')}
         </Link>
       </header>
@@ -231,7 +237,7 @@ function RequestsSection({
   const t = useGestionT();
   return (
     <section aria-labelledby="sec-requests" className="flex flex-col gap-3">
-      <h2 id="sec-requests" className="font-semibold">
+      <h2 id="sec-requests" className="text-xl">
         {t('gestion.requests.title')}
       </h2>
       {requests.length === 0 && (
@@ -349,7 +355,7 @@ function MembersSection({
   const t = useGestionT();
   return (
     <section aria-labelledby="sec-members" className="flex flex-col gap-3">
-      <h2 id="sec-members" className="font-semibold">
+      <h2 id="sec-members" className="text-xl">
         {t('gestion.members.title')}
       </h2>
       {members.length === 0 && <p className="text-sm text-tinta-2">{t('gestion.members.empty')}</p>}
@@ -501,7 +507,7 @@ function InviteSection({
   const [busy, setBusy] = useState(false);
   return (
     <section aria-labelledby="sec-invite" className="flex flex-col gap-3">
-      <h2 id="sec-invite" className="font-semibold">
+      <h2 id="sec-invite" className="text-xl">
         {t('gestion.invite.title')}
       </h2>
       <form
@@ -567,7 +573,7 @@ function InvitationsSection({ invitations }: { invitations: PendingInvitation[] 
   const t = useGestionT();
   return (
     <section aria-labelledby="sec-invitations" className="flex flex-col gap-3">
-      <h2 id="sec-invitations" className="font-semibold">
+      <h2 id="sec-invitations" className="text-xl">
         {t('gestion.invitations.title')}
       </h2>
       {invitations.length === 0 && (

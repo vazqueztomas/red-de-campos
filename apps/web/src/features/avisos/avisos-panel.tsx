@@ -7,7 +7,7 @@ import { currentEnv, detectSupport, type PushSupport, urlBase64ToUint8Array } fr
 import { avisosApi } from './client';
 
 const BTN =
-  'inline-flex min-h-12 items-center justify-center rounded border-[1.5px] border-linea-fuerte bg-superficie px-4 py-2 font-semibold disabled:opacity-50';
+  'inline-flex min-h-14 w-full items-center justify-center rounded border-[1.5px] border-linea-fuerte bg-superficie px-4 py-2 text-lg font-semibold disabled:opacity-50';
 
 /**
  * Avisos push de este dispositivo: activar/desactivar y elegir qué avisar. El permiso del navegador
@@ -108,14 +108,14 @@ export function AvisosPanel() {
 
   return (
     <section
-      className="flex flex-col gap-3 rounded border-[1.5px] bg-superficie p-3"
+      className="flex flex-col gap-3 rounded border-[1.5px] border-linea-fuerte bg-superficie p-4"
       data-testid="avisos"
       aria-labelledby="avisos-title"
     >
-      <h2 id="avisos-title" className="text-lg font-semibold">
+      <h2 id="avisos-title" className="text-xl">
         {t('title')}
       </h2>
-      <p className="text-sm text-tinta-2">{t('intro')}</p>
+      <p className="text-base text-tinta-2">{t('intro')}</p>
 
       {support === 'unsupported' && <p role="status">{t('unsupported')}</p>}
       {support === 'ios-install' && <p role="status">{t('iosInstall')}</p>}
@@ -125,7 +125,9 @@ export function AvisosPanel() {
         <div className="flex flex-col gap-2">
           {subscribed ? (
             <>
-              <p role="status">{t('on')}</p>
+              <p role="status" className="font-semibold text-cultivo">
+                {t('on')}
+              </p>
               <button type="button" className={BTN} disabled={busy} onClick={disable}>
                 {busy ? t('working') : t('disable')}
               </button>
@@ -143,9 +145,9 @@ export function AvisosPanel() {
 
       {state && (subscribed || state.devices > 0) && (
         <fieldset className="flex flex-col gap-1">
-          <legend className="font-medium">{t('whichTitle')}</legend>
+          <legend className="mb-1 text-base font-semibold">{t('whichTitle')}</legend>
           {PUSH_GROUPS.map((g) => (
-            <label key={g} className="flex min-h-12 items-start gap-2">
+            <label key={g} className="flex min-h-14 items-start gap-3 border-t border-linea py-2">
               <input
                 type="checkbox"
                 className="mt-1"
@@ -154,7 +156,7 @@ export function AvisosPanel() {
               />
               <span className="flex flex-col">
                 <span>{t(`groups.${g}.label`)}</span>
-                <span className="text-xs text-tinta-2">{t(`groups.${g}.hint`)}</span>
+                <span className="text-sm text-tinta-2">{t(`groups.${g}.hint`)}</span>
               </span>
             </label>
           ))}

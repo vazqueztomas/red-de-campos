@@ -4,6 +4,7 @@ import type { DemoPersona, DemoStatus } from '@campos/shared/demo';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
+import { Pantalla } from '@/components/layout/pantalla';
 import { ApiError } from '@/lib/api';
 import { paths } from '@/lib/routes';
 import { demoApi, reloadAs } from './client';
@@ -16,7 +17,7 @@ type State =
   | { kind: 'ready'; data: DemoStatus };
 
 const btn =
-  'inline-flex min-h-12 items-center justify-center rounded border-[1.5px] px-4 py-2 font-semibold disabled:opacity-50';
+  'inline-flex min-h-14 w-full items-center justify-center rounded border-[1.5px] px-4 py-2 text-lg font-semibold disabled:opacity-50 sm:w-auto';
 
 function stateFromError(e: unknown): State {
   if (e instanceof ApiError && e.status === 404) return { kind: 'unavailable' };
@@ -41,9 +42,8 @@ function UnlockForm({ onUnlocked }: { onUnlocked: (d: DemoStatus) => void }) {
     }
   };
   return (
-    <main className="mx-auto flex max-w-md flex-col gap-3 p-4" data-testid="demo-locked">
-      <p>{t('text')}</p>
-      <form onSubmit={(e) => void submit(e)} className="flex flex-col gap-2">
+    <Pantalla titulo={t('title')} intro={t('text')} marca data-testid="demo-locked">
+      <form onSubmit={(e) => void submit(e)} className="flex flex-col gap-3">
         <label className="flex flex-col gap-1 font-semibold">
           {t('label')}
           <input
@@ -52,15 +52,23 @@ function UnlockForm({ onUnlocked }: { onUnlocked: (d: DemoStatus) => void }) {
             required
             value={key}
             onChange={(e) => setKey(e.target.value)}
-            className="min-h-12 rounded border-[1.5px] border-linea-fuerte bg-superficie px-3"
+            className="min-h-14 rounded border-[1.5px] border-linea-fuerte bg-superficie px-4 text-lg font-normal"
           />
         </label>
-        <button type="submit" className={`${btn} border-tinta bg-tinta text-fondo`} disabled={busy}>
+        <button
+          type="submit"
+          className={`${btn} border-cultivo bg-cultivo text-white`}
+          disabled={busy}
+        >
           {t('submit')}
         </button>
       </form>
-      {error && <p role="alert">{error}</p>}
-    </main>
+      {error && (
+        <p role="alert" className="text-base font-medium text-peligro">
+          {error}
+        </p>
+      )}
+    </Pantalla>
   );
 }
 
@@ -77,10 +85,15 @@ export function DemoScreen() {
       .catch((e) => setState(stateFromError(e)));
   }, []);
 
-  if (state.kind === 'loading') return <main className="p-4">{t('loading')}</main>;
+  if (state.kind === 'loading')
+    return (
+      <main className="mx-auto max-w-2xl p-4 text-lg" role="status">
+        {t('loading')}
+      </main>
+    );
   if (state.kind === 'unavailable') {
     return (
-      <main className="p-4" data-testid="demo-unavailable">
+      <main className="mx-auto max-w-2xl p-4 text-lg" data-testid="demo-unavailable">
         {t('unavailable')}
       </main>
     );
@@ -90,7 +103,7 @@ export function DemoScreen() {
   }
   if (state.kind === 'error')
     return (
-      <main className="p-4" role="alert">
+      <main className="mx-auto max-w-2xl p-4 text-lg text-peligro" role="alert">
         {t('error')}
       </main>
     );
@@ -129,36 +142,34 @@ export function DemoScreen() {
   const activeNombre = data.personas.find((p) => p.key === data.active)?.nombre;
 
   return (
-    <main className="mx-auto flex max-w-2xl flex-col gap-5 p-4" data-testid="demo-screen">
-      <header className="flex flex-col gap-1">
-        <h1 className="font-display text-2xl font-extrabold">{t('title')}</h1>
-        <p className="text-tinta-2">{t('intro')}</p>
-        <p className="text-sm">{t('originAs', { email: data.originEmail })}</p>
+    <Pantalla titulo={t('title')} intro={t('intro')} ancho="lg" marca data-testid="demo-screen">
+      <div className="flex flex-col gap-1 text-base">
+        <p>{t('originAs', { email: data.originEmail })}</p>
         {activeNombre && (
-          <p className="text-sm font-semibold">{t('activeAs', { nombre: activeNombre })}</p>
+          <p className="font-semibold text-cultivo">{t('activeAs', { nombre: activeNombre })}</p>
         )}
-      </header>
+      </div>
 
       <ul className="flex flex-col gap-3">
         {data.personas.map((p) => (
           <li
             key={p.key}
-            className="flex flex-col gap-2 rounded border-[1.5px] border-linea-fuerte bg-superficie p-4"
+            className="flex flex-col gap-2 rounded border-[1.5px] border-linea-fuerte bg-superficie p-4 text-lg"
           >
             <div className="flex items-center justify-between gap-2">
               <strong>
                 {t(`personas.${p.key}`)} · {p.nombre}
               </strong>
               {data.active === p.key && (
-                <span className="rounded bg-paja px-2 py-0.5 text-xs font-bold text-tinta">
+                <span className="rounded bg-paja px-2 py-0.5 text-sm font-bold text-tinta">
                   {t('personaActive')}
                 </span>
               )}
             </div>
-            <p className="text-sm text-tinta-2">{p.descripcion}</p>
+            <p className="text-base text-tinta-2">{p.descripcion}</p>
             <button
               type="button"
-              className={`${btn} border-tinta bg-tinta text-fondo`}
+              className={`${btn} border-cultivo bg-cultivo text-white`}
               disabled={busy || data.active === p.key}
               onClick={() => void enter(p.key)}
               data-testid={`demo-enter-${p.key}`}
@@ -169,7 +180,7 @@ export function DemoScreen() {
         ))}
       </ul>
 
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-col gap-2 sm:flex-row">
         {data.active && (
           <button
             type="button"
@@ -194,13 +205,16 @@ export function DemoScreen() {
       {notice && <p role="status">{notice}</p>}
 
       <section className="flex flex-col gap-2">
-        <h2 className="text-lg font-semibold">{t('camposTitle')}</h2>
+        <h2 className="text-xl">{t('camposTitle')}</h2>
         {data.campos.length === 0 ? (
           <p className="text-sm text-tinta-2">{t('camposEmpty')}</p>
         ) : (
-          <ul className="flex flex-col gap-1">
+          <ul className="overflow-hidden rounded border-[1.5px] border-linea-fuerte bg-superficie">
             {data.campos.map((c) => (
-              <li key={c.id}>
+              <li
+                key={c.id}
+                className="flex min-h-14 items-center border-b border-linea px-4 text-lg last:border-b-0"
+              >
                 {data.active ? (
                   <Link href={paths.campo(c.id)} className="underline">
                     {c.name}
@@ -213,6 +227,6 @@ export function DemoScreen() {
           </ul>
         )}
       </section>
-    </main>
+    </Pantalla>
   );
 }

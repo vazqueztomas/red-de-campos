@@ -5,6 +5,7 @@
   "error": "No se pudo cargar. Probá de nuevo.",
   "actionError": "No se pudo completar la acción.",
   "locked": {
+    "title": "Administración",
     "text": "Esta área necesita la clave del modo super admin. La pedimos una vez por navegador (vale 30 días).",
     "label": "Clave",
     "submit": "Entrar",

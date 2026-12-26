@@ -100,12 +100,12 @@ export function RegisterForm() {
         hint={t('fields.passwordHint')}
       />
       <div className="flex flex-col gap-1">
-        <label htmlFor={actId} className="text-sm font-medium">
+        <label htmlFor={actId} className="text-base font-semibold">
           {t('actividad.label')}
         </label>
         <select
           id={actId}
-          className="w-full min-h-12 rounded border-[1.5px] border-linea-fuerte bg-superficie px-3 py-2"
+          className="w-full min-h-14 rounded border-[1.5px] border-linea-fuerte bg-superficie px-4 py-2 text-lg"
           value={actividad}
           onChange={(e) => setActividad(e.target.value)}
           aria-invalid={errors.actividad ? true : undefined}
@@ -118,7 +118,7 @@ export function RegisterForm() {
           ))}
         </select>
         {errors.actividad && (
-          <p role="alert" className="text-sm text-peligro">
+          <p role="alert" className="text-base font-medium text-peligro">
             {errors.actividad}
           </p>
         )}
@@ -132,7 +132,7 @@ export function RegisterForm() {
             checked={acceptTerms}
             onChange={(e) => setAcceptTerms(e.target.checked)}
           />
-          <label htmlFor={termsId} className="text-sm">
+          <label htmlFor={termsId} className="text-base">
             {t.rich('register.terms', {
               version: TERMS_VERSION,
               terms: (chunks) => (
@@ -149,7 +149,7 @@ export function RegisterForm() {
           </label>
         </div>
         {errors.terms && (
-          <p role="alert" className="text-sm text-peligro">
+          <p role="alert" className="text-base font-medium text-peligro">
             {errors.terms}
           </p>
         )}
@@ -162,7 +162,7 @@ export function RegisterForm() {
           checked={aggregateDataOk}
           onChange={(e) => setAggregateDataOk(e.target.checked)}
         />
-        <label htmlFor={aggId} className="text-sm">
+        <label htmlFor={aggId} className="text-base">
           {t('register.aggregate')}
         </label>
       </div>
@@ -170,7 +170,7 @@ export function RegisterForm() {
       <button type="submit" className={buttonCls} disabled={busy}>
         {busy ? t('register.submitting') : t('register.submit')}
       </button>
-      <p className="text-sm">
+      <p className="text-base">
         {t('register.haveAccount')}{' '}
         <Link href={paths.login(rawNext ? next : undefined)} className={linkCls}>
           {t('register.loginLink')}

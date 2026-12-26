@@ -50,7 +50,7 @@ export function Markdown({ source }: { source: string }) {
   const flush = () => {
     if (para.length) {
       blocks.push(
-        <p key={key++} className="my-3">
+        <p key={key++} className="my-3 text-lg leading-relaxed">
           {inline(para.join(' '), `p${key}`)}
         </p>,
       );
@@ -59,7 +59,7 @@ export function Markdown({ source }: { source: string }) {
     if (list.length) {
       const k = key++;
       blocks.push(
-        <ul key={k} className="my-3 list-disc pl-6">
+        <ul key={k} className="my-3 list-disc pl-6 text-lg leading-relaxed">
           {list.map((l, j) => (
             // biome-ignore lint/suspicious/noArrayIndexKey: lista estática
             <li key={j}>{inline(l, `l${k}-${j}`)}</li>
@@ -76,7 +76,7 @@ export function Markdown({ source }: { source: string }) {
     else if (h) {
       flush();
       const level = (h[1] as string).length;
-      const cls = level === 1 ? 'mt-2 text-2xl font-semibold' : 'mt-6 text-lg font-semibold';
+      const cls = level === 1 ? 'text-3xl' : 'mt-8 border-t border-linea pt-5 text-xl';
       blocks.push(
         level === 1 ? (
           <h1 key={key++} className={cls}>

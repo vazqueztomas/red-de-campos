@@ -87,7 +87,7 @@ export function OpinionForm({ pantalla }: { pantalla?: string }) {
         <p>{estado === 'enviada' ? t('gracias.texto') : t('offline.texto')}</p>
         <Link
           href={paths.home()}
-          className="inline-flex min-h-12 items-center justify-center rounded border-[1.5px] border-tinta bg-tinta px-4 font-bold text-fondo"
+          className="inline-flex min-h-14 items-center justify-center rounded bg-cultivo px-4 text-lg font-semibold text-white hover:bg-cultivo-oscuro"
         >
           {t('gracias.volver')}
         </Link>
@@ -120,7 +120,7 @@ export function OpinionForm({ pantalla }: { pantalla?: string }) {
                 }`}
               >
                 <span aria-hidden="true">{cara}</span>
-                <span className="text-[0.65rem] font-semibold leading-tight">
+                <span className="text-xs font-semibold leading-tight">
                   {t(`puntaje.${n}` as 'puntaje.1')}
                 </span>
               </button>
@@ -135,9 +135,9 @@ export function OpinionForm({ pantalla }: { pantalla?: string }) {
           {OPINION_TIPOS.map((v) => (
             <label
               key={v}
-              className={`flex min-h-11 cursor-pointer items-center rounded border-[1.5px] px-3 font-semibold ${
+              className={`flex min-h-12 cursor-pointer items-center rounded border-[1.5px] px-4 font-semibold ${
                 tipo === v
-                  ? 'border-tinta bg-tinta text-fondo'
+                  ? 'border-cultivo bg-cultivo text-white'
                   : 'border-linea-fuerte bg-superficie'
               }`}
             >
@@ -166,7 +166,7 @@ export function OpinionForm({ pantalla }: { pantalla?: string }) {
           className={`${inputCls} py-2 font-normal`}
           data-testid="opinion-mensaje"
         />
-        <span className="text-xs font-normal text-tinta-2">
+        <span className="text-sm font-normal text-tinta-2">
           {t('mensaje.restan', { n: OPINION_MENSAJE_MAX - mensaje.length })}
         </span>
       </label>
@@ -211,7 +211,7 @@ export function OpinionForm({ pantalla }: { pantalla?: string }) {
         </label>
       </div>
 
-      <p className="text-xs text-tinta-2">
+      <p className="text-sm text-tinta-2">
         {t.rich('privacidad', {
           link: (c) => (
             <Link href="/privacidad" className="underline">
@@ -229,7 +229,7 @@ export function OpinionForm({ pantalla }: { pantalla?: string }) {
       <button
         type="submit"
         disabled={busy}
-        className="inline-flex min-h-12 items-center justify-center rounded border-[1.5px] border-tinta bg-tinta px-4 font-bold text-fondo disabled:opacity-50"
+        className="inline-flex min-h-14 items-center justify-center rounded bg-cultivo px-4 text-lg font-semibold text-white hover:bg-cultivo-oscuro disabled:opacity-60"
         data-testid="opinion-enviar"
       >
         {busy ? t('enviando') : t('enviar')}

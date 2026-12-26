@@ -60,7 +60,7 @@ export function ForgotForm() {
 
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
-      <p className="text-sm">{t('forgot.intro')}</p>
+      <p className="text-base text-tinta-2">{t('forgot.intro')}</p>
       <FormError message={formError} />
       <TextField
         label={t('fields.email')}

@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
+import { Pantalla } from '@/components/layout/pantalla';
 import { ApiError } from '@/lib/api';
 import { paths } from '@/lib/routes';
 import { superAdminApi } from './client';
@@ -16,13 +17,13 @@ type State =
   | { kind: 'ready'; email: string };
 
 export const btn =
-  'inline-flex min-h-11 items-center justify-center rounded border-[1.5px] px-3 py-1.5 font-semibold disabled:opacity-50';
-export const btnPrimary = `${btn} border-tinta bg-tinta text-fondo`;
+  'inline-flex min-h-12 items-center justify-center rounded border-[1.5px] px-4 py-2 font-semibold disabled:opacity-50';
+export const btnPrimary = `${btn} border-cultivo bg-cultivo text-white hover:bg-cultivo-oscuro`;
 export const btnSecondary = `${btn} border-linea-fuerte bg-superficie`;
 export const btnDanger = `${btn} border-peligro bg-peligro text-white`;
-export const card = 'rounded border-[1.5px] border-linea bg-superficie p-4';
+export const card = 'rounded border-[1.5px] border-linea-fuerte bg-superficie p-4';
 export const input =
-  'min-h-11 w-full rounded border-[1.5px] border-linea-fuerte bg-superficie px-3';
+  'min-h-12 w-full rounded border-[1.5px] border-linea-fuerte bg-superficie px-3 text-base';
 
 const NAV = [
   ['dashboard', paths.superadmin()],
@@ -51,9 +52,8 @@ function UnlockForm({ onUnlocked }: { onUnlocked: (email: string) => void }) {
     }
   };
   return (
-    <main className="mx-auto flex max-w-md flex-col gap-3 p-4" data-testid="superadmin-locked">
-      <p>{t('text')}</p>
-      <form onSubmit={(e) => void submit(e)} className="flex flex-col gap-2">
+    <Pantalla titulo={t('title')} intro={t('text')} marca data-testid="superadmin-locked">
+      <form onSubmit={(e) => void submit(e)} className="flex flex-col gap-3">
         <label className="flex flex-col gap-1 font-semibold">
           {t('label')}
           <input
@@ -69,8 +69,12 @@ function UnlockForm({ onUnlocked }: { onUnlocked: (email: string) => void }) {
           {t('submit')}
         </button>
       </form>
-      {error && <p role="alert">{error}</p>}
-    </main>
+      {error && (
+        <p role="alert" className="text-base font-medium text-peligro">
+          {error}
+        </p>
+      )}
+    </Pantalla>
   );
 }
 
@@ -95,10 +99,15 @@ export function SuperAdminShell({ children }: { children: React.ReactNode }) {
       });
   }, []);
 
-  if (state.kind === 'loading') return <main className="p-4">{t('loading')}</main>;
+  if (state.kind === 'loading')
+    return (
+      <main className="mx-auto max-w-5xl p-4 text-lg" role="status">
+        {t('loading')}
+      </main>
+    );
   if (state.kind === 'unavailable')
     return (
-      <main className="p-4" data-testid="superadmin-unavailable">
+      <main className="mx-auto max-w-5xl p-4 text-lg" data-testid="superadmin-unavailable">
         {t('unavailable')}
       </main>
     );
@@ -106,7 +115,7 @@ export function SuperAdminShell({ children }: { children: React.ReactNode }) {
     return <UnlockForm onUnlocked={(email) => setState({ kind: 'ready', email })} />;
   if (state.kind === 'error')
     return (
-      <main className="p-4" role="alert">
+      <main className="mx-auto max-w-5xl p-4 text-lg text-peligro" role="alert">
         {t('error')}
       </main>
     );
@@ -114,9 +123,9 @@ export function SuperAdminShell({ children }: { children: React.ReactNode }) {
   return (
     <main className="mx-auto flex w-full max-w-5xl flex-col gap-4 p-4" data-testid="superadmin">
       <header className="flex flex-col gap-2">
-        <h1 className="font-display text-2xl font-extrabold">{t('title')}</h1>
-        <p className="text-sm text-tinta-2">{t('operador', { email: state.email })}</p>
-        <nav className="-mx-4 flex gap-1 overflow-x-auto px-4 text-sm font-semibold">
+        <h1 className="text-3xl">{t('title')}</h1>
+        <p className="text-base text-tinta-2">{t('operador', { email: state.email })}</p>
+        <nav className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 text-base font-semibold">
           {NAV.map(([key, href]) => {
             const active =
               href === paths.superadmin() ? pathname === href : pathname.startsWith(href);
@@ -125,8 +134,10 @@ export function SuperAdminShell({ children }: { children: React.ReactNode }) {
                 key={key}
                 href={href}
                 aria-current={active ? 'page' : undefined}
-                className={`flex min-h-11 shrink-0 items-center rounded px-3 ${
-                  active ? 'bg-tinta text-fondo' : 'bg-superficie'
+                className={`flex min-h-12 shrink-0 items-center rounded border-[1.5px] px-4 ${
+                  active
+                    ? 'border-cultivo bg-cultivo text-white'
+                    : 'border-linea-fuerte bg-superficie'
                 }`}
               >
                 {t(`nav.${key}`)}

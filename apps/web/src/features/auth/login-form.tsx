@@ -65,7 +65,7 @@ export function LoginForm() {
       <button type="submit" className={buttonCls} disabled={busy}>
         {busy ? t('login.submitting') : t('login.submit')}
       </button>
-      <p className="flex flex-col gap-1 text-sm">
+      <p className="flex flex-col gap-1 text-base">
         {emailEnabled && (
           <Link href={ROUTES.recuperar.pattern} className={linkCls}>
             {t('login.forgot')}
