@@ -90,7 +90,20 @@
       },
       "imagenDel": "imagen del {fecha}",
       "limpio": "{pct}% del lote sin nubes",
-      "fuente": "Fuente: {nombre}. Resolución {resolucion}."
+      "fuente": "Fuente: {nombre}. Resolución {resolucion}.",
+      "mapa": {
+        "titulo": "Mapa del lote",
+        "explicacion": "Cada cuadrito es una parte del lote: más verde oscuro, más vigor; amarillo y marrón, menos. Sirve para ver manchones y saber dónde ir a mirar. Las partes tapadas por nubes quedan sin color.",
+        "imagen": "Imagen del",
+        "nivel": {
+          "suelo": "suelo o rastrojo",
+          "bajo": "naciendo",
+          "medio": "en desarrollo",
+          "alto": "vigor alto"
+        },
+        "pie": "Cada cuadrito mide {lado} m. {pct}% del lote sin nubes en esta imagen.",
+        "promedio": "Promedio del lote: {ndvi}."
+      }
     }
   }
 }

@@ -4,6 +4,7 @@ import { type NdviOut, type NdviPunto, nivelNdvi } from '@campos/shared/ndvi';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { api } from '@/lib/api';
+import { MapaIndiceVerde } from './ndvi-mapa';
 
 const REINTENTOS = 8;
 const ESPERA_MS = 6000;
@@ -142,6 +143,7 @@ export function IndiceVerde({ loteId }: { loteId: string }) {
               {ultimo.validoPct < 100 && ` · ${t('limpio', { pct: Math.round(ultimo.validoPct) })}`}
             </span>
           </p>
+          <MapaIndiceVerde loteId={loteId} />
           <GraficoNdvi serie={data.serie} />
           {data.actualizando && <p className="text-sm text-tinta-2">{t('buscando')}</p>}
         </>

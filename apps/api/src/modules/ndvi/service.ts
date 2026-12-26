@@ -1,16 +1,23 @@
 import { createHash } from 'node:crypto';
-import { NDVI_FUENTE, type NdviOut, type NdviPunto } from '@campos/shared/ndvi';
-import { asc, eq, inArray } from 'drizzle-orm';
+import {
+  NDVI_FUENTE,
+  type NdviCeldas,
+  type NdviMapaOut,
+  type NdviOut,
+  type NdviPunto,
+} from '@campos/shared/ndvi';
+import { and, asc, desc, eq, inArray, isNotNull } from 'drizzle-orm';
 import type { DbOrTx } from '../../db/client';
 import { loteNdvi, loteNdviEstado } from '../../db/schema';
 import type { GeoPolygon } from '../../db/types/geography';
+import { AppError } from '../../http/errors';
 import { addDays, hoyAr } from '../clima/series';
 import type { Jobs } from '../jobs';
 import { getLoteRow, type LoteRow } from '../lotes/queries';
-import { type Grilla, ndviDeLote, offsetDe, type Punto } from './calc';
+import { type Grilla, mapaNdviDeLote, ndviDeLote, offsetDe, type Punto } from './calc';
 import { lectorCog, type RasterReader } from './cog';
 import { type Escena, earthSearch, type StacClient } from './stac';
-import { lngLatAUtm, zonaDeEpsg } from './utm';
+import { lngLatAUtm, utmALngLat, zonaDeEpsg } from './utm';
 
 export const NDVI_SYNC = 'ndvi_sync';
 /** Cuánto atrás se mira. */
@@ -47,12 +54,20 @@ function centro(anillo: Punto[]): { lat: number; lng: number } {
   };
 }
 
-/** Calcula el NDVI de un lote para una escena; null si la imagen no lo cubre o falla la lectura. */
-export async function medirEscena(
+interface Bandas {
+  zona: NonNullable<ReturnType<typeof zonaDeEpsg>>;
+  utm: Punto[];
+  red: Grilla;
+  nir: Grilla;
+  scl: Grilla;
+}
+
+/** Lee las tres bandas recortadas al lote. `null` si la imagen no lo cubre o no es UTM. */
+async function leerBandas(
   anillo: Punto[],
   escena: Escena,
   raster: RasterReader,
-): Promise<{ ndvi: number | null; validoPct: number } | null> {
+): Promise<Bandas | 'vacio' | null> {
   const zona = zonaDeEpsg(escena.epsg);
   if (!zona) return null;
   const utm = anillo.map(([lng, lat]) => lngLatAUtm(lng, lat, zona));
@@ -69,8 +84,20 @@ export async function medirEscena(
     raster.leer(escena.nir, caja),
     raster.leer(escena.scl, caja),
   ]);
-  if (!red || !nir || !scl) return { ndvi: null, validoPct: 0 };
-  const r = ndviDeLote(red, nir, scl, utm, offsetDe(escena.fecha));
+  if (!red || !nir || !scl) return 'vacio';
+  return { zona, utm, red, nir, scl };
+}
+
+/** Calcula el NDVI de un lote para una escena; null si la imagen no lo cubre o falla la lectura. */
+export async function medirEscena(
+  anillo: Punto[],
+  escena: Escena,
+  raster: RasterReader,
+): Promise<{ ndvi: number | null; validoPct: number } | null> {
+  const b = await leerBandas(anillo, escena, raster);
+  if (!b) return null;
+  if (b === 'vacio') return { ndvi: null, validoPct: 0 };
+  const r = ndviDeLote(b.red, b.nir, b.scl, b.utm, offsetDe(escena.fecha));
   return { ndvi: r.ndvi, validoPct: r.validoPct };
 }
 
@@ -215,4 +242,103 @@ export async function ultimoNdviPorLote(
       mapa.set(f.loteId, { fecha: f.fecha, ndvi: f.ndvi, validoPct: f.validoPct });
   }
   return mapa;
+}
+
+type MapaCalculado = Pick<NdviMapaOut, 'ndvi' | 'validoPct' | 'ladoM' | 'distribucion' | 'celdas'>;
+
+/** Releer una imagen cuesta (bandas por HTTP): se recuerdan las últimas mapas calculados. */
+const CACHE_MAX = 40;
+const cacheMapas = new Map<string, MapaCalculado>();
+
+/** Mapa de celdas del NDVI de una escena sobre el contorno del lote (coordenadas lng/lat). */
+export async function calcularMapa(
+  anillo: Punto[],
+  escena: Escena,
+  raster: RasterReader,
+): Promise<MapaCalculado | null> {
+  const b = await leerBandas(anillo, escena, raster);
+  if (!b || b === 'vacio') return null;
+  const m = mapaNdviDeLote(b.red, b.nir, b.scl, b.utm, offsetDe(escena.fecha));
+  const redondeo = (n: number) => Math.round(n * 1e6) / 1e6;
+  const features: NdviCeldas['features'] = m.celdas.map((c) => {
+    const esquinas: [number, number][] = [
+      [c.x0, c.y0],
+      [c.x0 + m.lado, c.y0],
+      [c.x0 + m.lado, c.y0 - m.lado],
+      [c.x0, c.y0 - m.lado],
+      [c.x0, c.y0],
+    ];
+    return {
+      type: 'Feature',
+      properties: { ndvi: c.ndvi },
+      geometry: {
+        type: 'Polygon',
+        coordinates: [
+          esquinas.map(([x, y]) => {
+            const [lng, lat] = utmALngLat(x, y, b.zona);
+            return [redondeo(lng), redondeo(lat)];
+          }),
+        ],
+      },
+    };
+  });
+  return {
+    ndvi: m.ndvi,
+    validoPct: m.validoPct,
+    ladoM: m.lado,
+    distribucion: m.distribucion,
+    celdas: { type: 'FeatureCollection', features },
+  };
+}
+
+/**
+ * NDVI dentro del lote para una imagen (la más nueva con valor, o la `fecha` pedida): celdas de
+ * 10 m para ver manchones. No se guarda en la base: se vuelve a leer la imagen y se recuerda un rato.
+ */
+export async function mapaNdvi(
+  db: DbOrTx,
+  lote: LoteRow,
+  opts: { fecha?: string; apagado: boolean },
+  deps: NdviDeps = defaultNdviDeps(),
+): Promise<NdviMapaOut> {
+  const vacio = (estado: NdviMapaOut['estado'], fechas: string[] = []): NdviMapaOut => ({
+    estado,
+    fecha: null,
+    fechas,
+    ndvi: null,
+    validoPct: 0,
+    ladoM: 10,
+    distribucion: { suelo: 0, bajo: 0, medio: 0, alto: 0 },
+    celdas: { type: 'FeatureCollection', features: [] },
+    fuente: NDVI_FUENTE,
+  });
+  if (!lote.geom) return vacio('sin_poligono');
+  const hash = hashGeom(lote.geom);
+  const [estado] = await db.select().from(loteNdviEstado).where(eq(loteNdviEstado.loteId, lote.id));
+  if (!estado || estado.geomHash !== hash) return vacio(opts.apagado ? 'apagado' : 'sin_datos');
+  const filas = await db
+    .select()
+    .from(loteNdvi)
+    .where(and(eq(loteNdvi.loteId, lote.id), isNotNull(loteNdvi.ndvi)))
+    .orderBy(desc(loteNdvi.fecha));
+  const fechas = filas.map((f) => f.fecha);
+  if (filas.length === 0) return vacio('sin_datos');
+  const fila = opts.fecha ? filas.find((f) => f.fecha === opts.fecha) : filas[0];
+  if (!fila) throw new AppError('not_found', 404, 'No hay imagen de ese día');
+
+  const clave = `${lote.id}:${hash}:${fila.escena}`;
+  let m = cacheMapas.get(clave) ?? null;
+  if (!m) {
+    const escena = await deps.stac.porId(fila.escena);
+    if (!escena) throw new AppError('ndvi_imagen_no_disponible', 502, 'No se pudo leer la imagen');
+    try {
+      m = await calcularMapa(anilloDe(lote.geom), escena, deps.raster);
+    } catch {
+      throw new AppError('ndvi_imagen_no_disponible', 502, 'No se pudo leer la imagen');
+    }
+    if (!m) throw new AppError('ndvi_imagen_no_disponible', 502, 'No se pudo leer la imagen');
+    if (cacheMapas.size >= CACHE_MAX) cacheMapas.delete(cacheMapas.keys().next().value!);
+    cacheMapas.set(clave, m);
+  }
+  return { estado: 'ok', fecha: fila.fecha, fechas, fuente: NDVI_FUENTE, ...m };
 }

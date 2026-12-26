@@ -1,3 +1,6 @@
+import type { NdviNivel } from '@campos/shared/ndvi';
+import { nivelNdvi } from '@campos/shared/ndvi';
+
 /** Cuenta de NDVI sobre un lote a partir de ventanas de las bandas B04 (rojo), B08 (NIR) y SCL. */
 
 /** Un recorte de raster: píxeles por filas, con el borde superior izquierdo en UTM. */
@@ -91,6 +94,99 @@ export function ndviDeLote(
       ? Math.round((suma / limpios) * 10000) / 10000
       : null;
   return { ndvi, validoPct, pixeles };
+}
+
+export interface CeldaNdvi {
+  /** UTM (m) del borde izquierdo y superior. */
+  x0: number;
+  y0: number;
+  ndvi: number;
+}
+
+export interface MapaNdviCalc {
+  celdas: CeldaNdvi[];
+  /** Lado de la celda (m). */
+  lado: number;
+  ndvi: number | null;
+  validoPct: number;
+  distribucion: Record<NdviNivel, number>;
+}
+
+/**
+ * Igual que `ndviDeLote` pero sin promediar todo: agrupa los píxeles limpios en celdas (de a
+ * `factor`×`factor` píxeles, el menor que deje `maxCeldas` o menos) y devuelve el NDVI de cada una.
+ * Las celdas sin ningún píxel limpio no salen.
+ */
+export function mapaNdviDeLote(
+  red: Grilla,
+  nir: Grilla,
+  scl: Grilla,
+  anillo: Punto[],
+  offset: number,
+  maxCeldas = 2500,
+): MapaNdviCalc {
+  const dentro: { col: number; row: number; v: number | null }[] = [];
+  for (let row = 0; row < red.height; row++) {
+    const y = red.y0 - (row + 0.5) * red.res;
+    for (let col = 0; col < red.width; col++) {
+      const x = red.x0 + (col + 0.5) * red.res;
+      if (!puntoEnAnillo([x, y], anillo)) continue;
+      let v: number | null = null;
+      const clase = valorEn(scl, x, y);
+      const r = red.data[row * red.width + col] ?? 0;
+      const n = valorEn(nir, x, y) ?? 0;
+      if (clase !== null && SCL_LIMPIO.has(clase) && r !== 0 && n !== 0) {
+        const rr = Math.max(0, r - offset);
+        const nn = Math.max(0, n - offset);
+        if (rr + nn > 0) v = (nn - rr) / (nn + rr);
+      }
+      dentro.push({ col, row, v });
+    }
+  }
+  const vacio = { celdas: [], lado: red.res, ndvi: null, validoPct: 0 };
+  const distribucion: Record<NdviNivel, number> = { suelo: 0, bajo: 0, medio: 0, alto: 0 };
+  if (dentro.length === 0) return { ...vacio, distribucion };
+  const factor = Math.max(1, Math.ceil(Math.sqrt(dentro.length / maxCeldas)));
+  const cubetas = new Map<string, { bc: number; br: number; suma: number; n: number }>();
+  let limpios = 0;
+  let total = 0;
+  const niveles: Record<NdviNivel, number> = { suelo: 0, bajo: 0, medio: 0, alto: 0 };
+  for (const p of dentro) {
+    if (p.v === null) continue;
+    limpios++;
+    total += p.v;
+    niveles[nivelNdvi(p.v)]++;
+    const bc = Math.floor(p.col / factor);
+    const br = Math.floor(p.row / factor);
+    const k = `${bc}:${br}`;
+    const c = cubetas.get(k);
+    if (c) {
+      c.suma += p.v;
+      c.n++;
+    } else cubetas.set(k, { bc, br, suma: p.v, n: 1 });
+  }
+  const lado = factor * red.res;
+  const celdas = [...cubetas.values()].map((c) => ({
+    x0: red.x0 + c.bc * lado,
+    y0: red.y0 - c.br * lado,
+    ndvi: Math.round((c.suma / c.n) * 1000) / 1000,
+  }));
+  if (limpios > 0) {
+    for (const k of Object.keys(niveles) as NdviNivel[]) {
+      distribucion[k] = Math.round((niveles[k] / limpios) * 1000) / 10;
+    }
+  }
+  const validoPct = Math.round((limpios / dentro.length) * 10000) / 100;
+  return {
+    celdas,
+    lado,
+    ndvi:
+      validoPct >= MIN_VALIDO_PCT && limpios > 0
+        ? Math.round((total / limpios) * 10000) / 10000
+        : null,
+    validoPct,
+    distribucion,
+  };
 }
 
 export { SCL_TAPADO };

@@ -561,7 +561,7 @@ export function MockNdvi() {
   const y = (v: number) => 90 - v * 80;
   return (
     <Screen
-      label="Ejemplo del índice verde de un lote: el último valor, 0,74, vigor alto, y una línea que sube de 0,18 a 0,74 en cuatro imágenes del satélite."
+      label="Ejemplo del índice verde de un lote: un mapa del lote pintado en cuadritos, de verde oscuro a amarillo, con un manchón amarillo; el último valor, 0,74, vigor alto, y una línea que sube de 0,18 a 0,74 en cuatro imágenes del satélite."
       title="Lote 12 · Índice verde"
     >
       <div className={card}>
@@ -572,6 +572,27 @@ export function MockNdvi() {
         <span className="block text-xs text-tinta-2">
           imagen del 20 dic · 92 % del lote sin nubes
         </span>
+        <svg viewBox="0 0 300 96" className="mt-2 w-full" aria-hidden="true">
+          {Array.from({ length: 12 * 5 }, (_, i) => {
+            const c = i % 12;
+            const r = Math.floor(i / 12);
+            // manchón de bajo vigor en la esquina inferior derecha
+            const d = Math.hypot(c - 9, r - 3.2);
+            const v = d < 1.4 ? 0.22 : d < 2.6 ? 0.45 : 0.68 + ((c * 7 + r * 3) % 5) * 0.03;
+            const color =
+              v < 0.3 ? '#d8b04a' : v < 0.55 ? '#b5cf4e' : v < 0.72 ? '#5bab45' : '#1c6b30';
+            return (
+              <rect
+                key={`${c}-${r}`}
+                x={30 + c * 20}
+                y={4 + r * 18}
+                width="19"
+                height="17"
+                fill={color}
+              />
+            );
+          })}
+        </svg>
         <svg viewBox="0 0 300 110" className="mt-2 w-full text-cultivo" aria-hidden="true">
           <line x1="20" x2="280" y1={y(0)} y2={y(0)} stroke="currentColor" opacity="0.2" />
           <line x1="20" x2="280" y1={y(1)} y2={y(1)} stroke="currentColor" opacity="0.2" />

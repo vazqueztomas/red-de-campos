@@ -3,7 +3,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { lotes } from '../../src/db/schema';
 import type { Grilla } from '../../src/modules/ndvi/calc';
 import type { RasterReader } from '../../src/modules/ndvi/cog';
-import { leerNdvi, sincronizarNdvi } from '../../src/modules/ndvi/service';
+import { leerNdvi, mapaNdvi, sincronizarNdvi } from '../../src/modules/ndvi/service';
 import { type Escena, epsgDe, escenaDe, type StacClient } from '../../src/modules/ndvi/stac';
 import { addMember, createCampo, createUser, ensureGeo, inject, loginAs } from '../factories';
 import { buildTestApp, resetDb } from '../helpers';
@@ -85,6 +85,7 @@ describe('sincronizarNdvi', () => {
     const { loteId } = await setup();
     const stac: StacClient = {
       buscar: async () => [escena('2026-12-20'), escena('2026-12-15'), escena('2026-12-10')],
+      porId: async () => null,
     };
     const raster = rasterFalso({
       red: 1500,
@@ -121,6 +122,7 @@ describe('sincronizarNdvi', () => {
         { ...escena('2026-12-20', 40), id: 'A' },
         { ...escena('2026-12-20', 3), id: 'B' },
       ],
+      porId: async () => null,
     };
     const now = new Date('2026-12-26T12:00:00Z');
     await sincronizarNdvi(app.db, loteId, now, { stac, raster });
@@ -133,7 +135,10 @@ describe('sincronizarNdvi', () => {
   it('si el contorno cambia, descarta la serie vieja', async () => {
     const { loteId, cookie, campo } = await setup();
     const now = new Date('2026-12-26T12:00:00Z');
-    const stac: StacClient = { buscar: async () => [escena('2026-12-20')] };
+    const stac: StacClient = {
+      buscar: async () => [escena('2026-12-20')],
+      porId: async () => null,
+    };
     const raster = rasterFalso({ red: 1500, nir: 5000, scl: () => 4 });
     await sincronizarNdvi(app.db, loteId, now, { stac, raster });
     const mover = {
@@ -159,7 +164,10 @@ describe('sincronizarNdvi', () => {
   it('una lectura fallida no se guarda y se reintenta después', async () => {
     const { loteId } = await setup();
     const now = new Date('2026-12-26T12:00:00Z');
-    const stac: StacClient = { buscar: async () => [escena('2026-12-20')] };
+    const stac: StacClient = {
+      buscar: async () => [escena('2026-12-20')],
+      porId: async () => null,
+    };
     const roto: RasterReader = {
       leer: async () => {
         throw new Error('red');
@@ -245,5 +253,59 @@ describe('STAC', () => {
     });
     expect(e).toMatchObject({ fecha: '2026-12-20', nubesPct: 12.5, epsg: 32720, red: 'r' });
     expect(escenaDe({ id: 'x', properties: {}, assets: {} })).toBeNull();
+  });
+});
+
+describe('mapaNdvi', () => {
+  it('devuelve las celdas de la imagen más nueva y la lista de fechas', async () => {
+    const { loteId } = await setup();
+    const now = new Date('2026-12-26T12:00:00Z');
+    const stac: StacClient = {
+      buscar: async () => [escena('2026-12-20'), escena('2026-12-10')],
+      porId: async (id) => escena(id.replace('S2_', '')),
+    };
+    const raster = rasterFalso({ red: 1500, nir: 5000, scl: () => 4 });
+    await sincronizarNdvi(app.db, loteId, now, { stac, raster });
+    const [row] = await app.db.select().from(lotes).where(eq(lotes.id, loteId));
+    const lote = { ...row!, geom: SQUARE } as never;
+    const out = await mapaNdvi(app.db, lote, { apagado: false }, { stac, raster });
+    expect(out.estado).toBe('ok');
+    expect(out.fecha).toBe('2026-12-20');
+    expect(out.fechas).toEqual(['2026-12-20', '2026-12-10']);
+    expect(out.celdas.features.length).toBeGreaterThan(20);
+    const f = out.celdas.features[0]!;
+    expect(f.properties.ndvi).toBeCloseTo(0.7778, 3);
+    const [lng, lat] = f.geometry.coordinates[0]![0]!;
+    expect(lng).toBeCloseTo(-60.57, 2);
+    expect(lat).toBeCloseTo(-33.89, 2);
+    expect(out.distribucion.alto).toBe(100);
+    const otra = await mapaNdvi(
+      app.db,
+      lote,
+      { fecha: '2026-12-10', apagado: false },
+      { stac, raster },
+    );
+    expect(otra.fecha).toBe('2026-12-10');
+    await expect(
+      mapaNdvi(app.db, lote, { fecha: '2026-01-01', apagado: false }, { stac, raster }),
+    ).rejects.toMatchObject({ status: 404 });
+  });
+
+  it('GET /v1/lotes/:id/ndvi/mapa: apagado sin datos y exige acceso', async () => {
+    const { loteId, cookie } = await setup();
+    const res = await inject(app, {
+      method: 'GET',
+      url: `/v1/lotes/${loteId}/ndvi/mapa`,
+      headers: { cookie },
+    });
+    expect(res.statusCode).toBe(200);
+    expect(res.json()).toMatchObject({ estado: 'apagado', celdas: { features: [] } });
+    const otro = await loginAs(app, await createUser(app, {}));
+    const r2 = await inject(app, {
+      method: 'GET',
+      url: `/v1/lotes/${loteId}/ndvi/mapa`,
+      headers: { cookie: otro },
+    });
+    expect([403, 404]).toContain(r2.statusCode);
   });
 });
