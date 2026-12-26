@@ -93,7 +93,7 @@ export function ClimaZonaScreen({ campoId }: { campoId?: string }) {
 
   return (
     <main className="mx-auto max-w-2xl p-4">
-      <h1 className="text-2xl">{t('title')}</h1>
+      <h1 className="text-2xl leading-tight">{t('title')}</h1>
       <p className="mt-1 text-sm text-tinta-2">{t('intro')}</p>
 
       <fieldset className="mt-4 flex gap-2 border-0 p-0">

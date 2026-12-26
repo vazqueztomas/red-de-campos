@@ -105,7 +105,7 @@ function LoteFormulario({ campo, esResponsable }: { campo: CampoCarga; esRespons
   if (creado) {
     return (
       <section className="space-y-3" data-testid="lote-creado">
-        <h1 className="text-2xl font-semibold">{t('titulo')}</h1>
+        <h1 className="text-2xl leading-tight">{t('titulo')}</h1>
         <p role="status">
           {t('guardado')} «{creado.name}»
         </p>
@@ -127,7 +127,7 @@ function LoteFormulario({ campo, esResponsable }: { campo: CampoCarga; esRespons
   if (!modoLotes) {
     return (
       <section className="space-y-3" data-testid="lote-modo-simple">
-        <h1 className="text-2xl font-semibold">{t('modoSimple.titulo')}</h1>
+        <h1 className="text-2xl leading-tight">{t('modoSimple.titulo')}</h1>
         <p>{t('modoSimple.cuerpo')}</p>
         {esResponsable ? (
           <button type="button" className={btnPrimary} disabled={activando} onClick={activarModo}>
@@ -147,7 +147,7 @@ function LoteFormulario({ campo, esResponsable }: { campo: CampoCarga; esRespons
 
   return (
     <form onSubmit={onSubmit} className="space-y-4 pb-28" noValidate>
-      <h1 className="text-2xl font-semibold">{t('titulo')}</h1>
+      <h1 className="text-2xl leading-tight">{t('titulo')}</h1>
       <label className="block">
         <span className="text-sm font-semibold">{t('nombre')}</span>
         <input

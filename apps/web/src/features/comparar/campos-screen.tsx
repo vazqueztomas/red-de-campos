@@ -54,7 +54,7 @@ export function CompararCamposScreen() {
         {t('volver')}
       </Link>
       <div>
-        <h1 className="text-2xl font-semibold">{t('titulo')}</h1>
+        <h1 className="text-2xl leading-tight">{t('titulo')}</h1>
         <p className="text-sm text-tinta-2">{t('intro')}</p>
       </div>
       {state.kind === 'loading' && (

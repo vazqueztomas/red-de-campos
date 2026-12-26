@@ -123,7 +123,7 @@ export function SuperAdminShell({ children }: { children: React.ReactNode }) {
   return (
     <main className="mx-auto flex w-full max-w-5xl flex-col gap-4 p-4" data-testid="superadmin">
       <header className="flex flex-col gap-2">
-        <h1 className="text-3xl">{t('title')}</h1>
+        <h1 className="text-2xl leading-tight">{t('title')}</h1>
         <p className="text-base text-tinta-2">{t('operador', { email: state.email })}</p>
         <nav className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 text-base font-semibold">
           {NAV.map(([key, href]) => {

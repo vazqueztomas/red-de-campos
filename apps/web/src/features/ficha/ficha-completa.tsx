@@ -97,7 +97,7 @@ export function FichaCompleta({ campoId }: { campoId: string }) {
       {fromCache && <OfflineBanner savedAt={savedAt} />}
       <header className="flex items-start gap-2">
         <div className="min-w-0 flex-1 space-y-1">
-          <h1 className="text-2xl font-semibold">{campo.name}</h1>
+          <h1 className="text-2xl leading-tight">{campo.name}</h1>
           <p className="text-sm text-tinta-2">
             <span data-testid="rol">{t(`rol.${role}`)}</span>
             {dias !== null && <span data-testid="vencimiento"> · {t('vence', { dias })}</span>}

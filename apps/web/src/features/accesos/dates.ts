@@ -21,7 +21,11 @@ export function formatDate(iso: string | null | undefined): string {
 
 export function formatDateTime(iso: string): string {
   const d = new Date(iso);
-  const hora = new Intl.DateTimeFormat('es-AR', { timeStyle: 'short' }).format(d);
+  const hora = new Intl.DateTimeFormat('es-AR', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).format(d);
   return `${formatDate(iso)} · ${hora} h`;
 }
 

@@ -260,7 +260,7 @@ export function RecorridoScreen({ now }: { now?: Date }) {
       <Link href={paths.home()} className="text-sm text-cultivo underline">
         {tc('nav.home')}
       </Link>
-      <h1 className="mt-1 text-2xl font-semibold">{t('title')}</h1>
+      <h1 className="mt-1 text-2xl leading-tight">{t('title')}</h1>
       <p className="mt-1 text-sm text-tinta-2">{t('intro')}</p>
 
       {error && (

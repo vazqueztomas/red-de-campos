@@ -70,7 +70,7 @@ export function buildBaseStyle(
   };
 }
 
-/** Botón "Satélite / Mapa" que alterna la capa satelital. */
+/** Selector "Mapa | Satélite" que alterna la capa satelital. */
 class SateliteControl implements IControl {
   private container?: HTMLDivElement;
   constructor(private labels: { satelite: string; mapa: string }) {}
@@ -78,17 +78,26 @@ class SateliteControl implements IControl {
   onAdd(map: MapLibreMap) {
     const div = document.createElement('div');
     div.className = 'maplibregl-ctrl maplibregl-ctrl-group';
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'mapa-ctrl-texto';
-    const render = (on: boolean) => {
-      btn.textContent = on ? this.labels.mapa : this.labels.satelite;
-      btn.setAttribute('aria-pressed', String(on));
+    div.classList.add('mapa-ctrl-segmentado');
+    div.setAttribute('role', 'group');
+    // Dos opciones siempre visibles ("Mapa" | "Satélite"): la activa va resaltada y la otra es
+    // la forma de volver, sin tener que adivinar qué hace un solo botón que cambia de texto.
+    const mkBtn = (label: string, satelite: boolean) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'mapa-ctrl-texto';
+      btn.textContent = label;
+      btn.addEventListener('click', () => set(satelite));
+      return btn;
     };
-    render(false);
-    btn.addEventListener('click', () => {
+    const btnMapa = mkBtn(this.labels.mapa, false);
+    const btnSat = mkBtn(this.labels.satelite, true);
+    const render = (on: boolean) => {
+      btnMapa.setAttribute('aria-pressed', String(!on));
+      btnSat.setAttribute('aria-pressed', String(on));
+    };
+    const set = (on: boolean) => {
       if (!map.getLayer(SATELITE_LAYER)) return;
-      const on = map.getLayoutProperty(SATELITE_LAYER, 'visibility') !== 'visible';
       const vis = on ? 'visible' : 'none';
       map.setLayoutProperty(SATELITE_LAYER, 'visibility', vis);
       for (const l of map.getStyle().layers) {
@@ -96,8 +105,9 @@ class SateliteControl implements IControl {
           map.setLayoutProperty(l.id, 'visibility', vis);
       }
       render(on);
-    });
-    div.appendChild(btn);
+    };
+    render(false);
+    div.append(btnMapa, btnSat);
     this.container = div;
     return div;
   }

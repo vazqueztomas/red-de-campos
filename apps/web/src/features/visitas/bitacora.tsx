@@ -85,7 +85,7 @@ function BitacoraLista({
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-xl font-semibold">{t('bitacora.titulo')}</h1>
+        <h1 className="text-2xl leading-tight">{t('bitacora.titulo')}</h1>
         <p className="text-sm text-tinta-2">
           {campoNombre} · {veTodo ? t('bitacora.todas') : t('bitacora.propias')}
         </p>

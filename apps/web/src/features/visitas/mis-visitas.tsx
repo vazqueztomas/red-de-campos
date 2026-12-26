@@ -43,7 +43,7 @@ export function MisVisitas() {
 
   return (
     <main className="mx-auto max-w-xl space-y-4 p-4" data-testid="mis-visitas-pantalla">
-      <h1 className="text-xl font-semibold">{t('mias.titulo')}</h1>
+      <h1 className="text-2xl leading-tight">{t('mias.titulo')}</h1>
 
       {pendientes.length > 0 && (
         <ul className="space-y-2" data-testid="visitas-pendientes">

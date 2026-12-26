@@ -113,7 +113,7 @@ export function CrearCampo() {
 
   return (
     <main className="mx-auto max-w-2xl space-y-5 p-4" data-testid="crear-campo">
-      <h1 className="text-xl font-semibold">{t('titulo')}</h1>
+      <h1 className="text-2xl leading-tight">{t('titulo')}</h1>
       {unverified && <EmailNoVerificado />}
       <p className="text-sm text-tinta-2" aria-live="polite">
         {t('pasoDe', { actual: idx + 1, total: steps.length, nombre: t(`pasos.${step}`) })}

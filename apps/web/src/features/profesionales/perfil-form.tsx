@@ -86,7 +86,7 @@ export function PerfilForm() {
 
   return (
     <main className="mx-auto max-w-xl space-y-4 p-4" data-testid="perfil-profesional">
-      <h1 className="text-xl font-semibold">{t('perfil.titulo')}</h1>
+      <h1 className="text-2xl leading-tight">{t('perfil.titulo')}</h1>
       <p className="text-sm text-tinta-2">{t('perfil.intro')}</p>
       {perfil?.moderado && (
         <p role="alert" className="rounded border-[1.5px] bg-aviso p-3 text-sm text-aviso-tinta">

@@ -69,7 +69,7 @@ function CultivoFormulario({ campoId, loteId }: { campoId: string; loteId: strin
   if (guardado) {
     return (
       <section className="space-y-3" data-testid="cultivo-guardado">
-        <h1 className="text-2xl font-semibold">{t('titulo')}</h1>
+        <h1 className="text-2xl leading-tight">{t('titulo')}</h1>
         <p role="status">{t('guardado')}</p>
         <div className="flex flex-wrap gap-3">
           <button
@@ -95,7 +95,7 @@ function CultivoFormulario({ campoId, loteId }: { campoId: string; loteId: strin
 
   return (
     <form onSubmit={onSubmit} className="space-y-4 pb-28" noValidate>
-      <h1 className="text-2xl font-semibold">{t('titulo')}</h1>
+      <h1 className="text-2xl leading-tight">{t('titulo')}</h1>
       <label className="block">
         <span className="text-sm font-semibold">{t('campana')}</span>
         <input className={inputCls} value={campana} onChange={(e) => setCampana(e.target.value)} />

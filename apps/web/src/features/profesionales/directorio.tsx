@@ -61,7 +61,7 @@ export function Directorio() {
   return (
     <main className="mx-auto max-w-2xl space-y-4 p-4" data-testid="directorio">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl">{t('directorio.titulo')}</h1>
+        <h1 className="text-2xl leading-tight">{t('directorio.titulo')}</h1>
         <Link href={paths.perfilProfesional()} className={btnSecondary} data-testid="mi-perfil">
           {t('directorio.miPerfil')}
         </Link>

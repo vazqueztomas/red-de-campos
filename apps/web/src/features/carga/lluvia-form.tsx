@@ -144,7 +144,7 @@ function LluviaFormulario({ campoId }: { campoId: string }) {
     const sigueEnCola = enCola.some((i) => i.id === pendiente.lluviaId);
     return (
       <section className="space-y-3" data-testid="lluvia-pendiente">
-        <h1 className="text-xl font-semibold">{t('nueva.titulo')}</h1>
+        <h1 className="text-2xl leading-tight">{t('nueva.titulo')}</h1>
         <p role="status" data-testid={sigueEnCola ? 'lluvia-en-cola' : 'lluvia-enviada'}>
           {sigueEnCola || !colaLeida ? tOutbox('guardadaOffline') : tOutbox('enviadaDespues')}{' '}
           {pendiente.mm} mm · {pendiente.fecha}
@@ -165,7 +165,7 @@ function LluviaFormulario({ campoId }: { campoId: string }) {
   if (guardada) {
     return (
       <section className="space-y-3" data-testid="lluvia-guardada">
-        <h1 className="text-xl font-semibold">{t('nueva.titulo')}</h1>
+        <h1 className="text-2xl leading-tight">{t('nueva.titulo')}</h1>
         <p role="status">
           {t('nueva.guardada')} {guardada.mm} mm · {guardada.fecha}
         </p>
@@ -183,7 +183,7 @@ function LluviaFormulario({ campoId }: { campoId: string }) {
 
   return (
     <form onSubmit={onSubmit} className="mx-auto max-w-md space-y-4 pb-28" noValidate>
-      <h1 className="text-2xl font-semibold">{t('nueva.titulo')}</h1>
+      <h1 className="text-2xl leading-tight">{t('nueva.titulo')}</h1>
       <OutboxLista campoId={campoId} />
       <label className="block">
         <span className="text-sm font-semibold">{t('nueva.mm')}</span>

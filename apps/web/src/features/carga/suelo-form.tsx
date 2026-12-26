@@ -172,7 +172,7 @@ function SueloFormulario({ campoId }: { campoId: string }) {
   if (guardado) {
     return (
       <section className="space-y-3" data-testid="suelo-guardado">
-        <h1 className="text-2xl font-semibold">{t('nuevo.titulo')}</h1>
+        <h1 className="text-2xl leading-tight">{t('nuevo.titulo')}</h1>
         <p role="status">{t('nuevo.guardado')}</p>
         <div className="flex flex-wrap gap-3">
           <button type="button" className={btnPrimary} onClick={reset}>
@@ -208,7 +208,7 @@ function SueloFormulario({ campoId }: { campoId: string }) {
 
   return (
     <form onSubmit={onSubmit} className="space-y-4 pb-28" noValidate>
-      <h1 className="text-2xl font-semibold">{t('nuevo.titulo')}</h1>
+      <h1 className="text-2xl leading-tight">{t('nuevo.titulo')}</h1>
       <label className="block">
         <span className="text-sm font-semibold">{t('nuevo.lote')}</span>
         <select className={inputCls} value={loteId} onChange={(e) => setLoteId(e.target.value)}>

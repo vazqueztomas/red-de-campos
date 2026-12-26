@@ -112,7 +112,7 @@ function Gestion({ campoId }: { campoId: string }) {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-xl font-semibold">{t('titulo')}</h1>
+      <h1 className="text-2xl leading-tight">{t('titulo')}</h1>
 
       {items === null ? (
         <p role="status">{t('cargando')}</p>

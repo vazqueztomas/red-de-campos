@@ -277,7 +277,7 @@ export function HomeScreen({ now }: { now?: Date }) {
     <main className="mx-auto max-w-2xl p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="text-2xl">{t('title')}</h1>
+          <h1 className="text-2xl leading-tight">{t('title')}</h1>
           {user?.nombre && (
             <p className="truncate text-sm text-tinta-2">{t('saludo', { nombre: user.nombre })}</p>
           )}

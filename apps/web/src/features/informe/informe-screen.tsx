@@ -120,7 +120,7 @@ export function InformeScreen({ campoId }: { campoId: string }) {
         <Link href={paths.campoCompleta(campoId)} className="text-sm text-cultivo underline">
           {t('volver')}
         </Link>
-        <h1 className="text-2xl font-semibold">{t('titulo')}</h1>
+        <h1 className="text-2xl leading-tight">{t('titulo')}</h1>
         <p className="text-sm text-tinta-2">{t('intro', { campo: campo.name })}</p>
       </header>
       <ResumenSemanal campoId={campoId} />
