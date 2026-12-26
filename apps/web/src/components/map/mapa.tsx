@@ -10,6 +10,8 @@ import { attributionFor, refreshAttribution } from './attribution';
 import { type MapProviders, type RasterProvider, resolveMapProviders } from './providers';
 
 export const SATELITE_LAYER = 'satelite';
+/** Prefijo de las capas de rutas y nombres que se prenden junto con el satélite. */
+export const SATELITE_OVERLAY_PREFIX = 'satelite-ref-';
 
 /**
  * URL del worker de MapLibre (copiado a `public/` por `scripts/copy-maplibre-worker.mjs`).
@@ -43,10 +45,27 @@ export function buildBaseStyle(
 ): StyleSpecification {
   return {
     version: 8,
-    sources: { base: rasterSource(providers.base), satelite: rasterSource(providers.satellite) },
+    sources: {
+      base: rasterSource(providers.base),
+      satelite: rasterSource(providers.satellite),
+      ...Object.fromEntries(
+        providers.satelliteOverlays.map((o, i) => [
+          `${SATELITE_OVERLAY_PREFIX}${i}`,
+          rasterSource(o),
+        ]),
+      ),
+    },
     layers: [
       { id: 'base', type: 'raster', source: 'base' },
       { id: SATELITE_LAYER, type: 'raster', source: 'satelite', layout: { visibility: 'none' } },
+      // Rutas y nombres encima del satélite. Sin fundido: no se ven "apagadas" al mover el mapa.
+      ...providers.satelliteOverlays.map((_, i) => ({
+        id: `${SATELITE_OVERLAY_PREFIX}${i}`,
+        type: 'raster' as const,
+        source: `${SATELITE_OVERLAY_PREFIX}${i}`,
+        layout: { visibility: 'none' as const },
+        paint: { 'raster-fade-duration': 0 },
+      })),
     ],
   };
 }
@@ -70,7 +89,12 @@ class SateliteControl implements IControl {
     btn.addEventListener('click', () => {
       if (!map.getLayer(SATELITE_LAYER)) return;
       const on = map.getLayoutProperty(SATELITE_LAYER, 'visibility') !== 'visible';
-      map.setLayoutProperty(SATELITE_LAYER, 'visibility', on ? 'visible' : 'none');
+      const vis = on ? 'visible' : 'none';
+      map.setLayoutProperty(SATELITE_LAYER, 'visibility', vis);
+      for (const l of map.getStyle().layers) {
+        if (l.id.startsWith(SATELITE_OVERLAY_PREFIX))
+          map.setLayoutProperty(l.id, 'visibility', vis);
+      }
       render(on);
     });
     div.appendChild(btn);
