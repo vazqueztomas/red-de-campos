@@ -45,10 +45,13 @@ export function NotificacionesList() {
   const roleLabel = (r: string) => (t.has(`roles.${r}`) ? t(`roles.${r}`) : r);
 
   return (
-    <main className="mx-auto flex max-w-2xl flex-col gap-4 p-4" data-testid="notificaciones">
-      <header className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-xl font-semibold">{t('title')}</h1>
-        <div className="flex items-center gap-3 text-sm">
+    <main
+      className="mx-auto flex w-full max-w-2xl flex-col gap-5 px-4 py-6"
+      data-testid="notificaciones"
+    >
+      <header className="flex flex-col gap-3">
+        <h1 className="text-3xl leading-tight">{t('title')}</h1>
+        <div className="flex flex-wrap items-center justify-between gap-3 text-base">
           <label className="flex min-h-14 items-center gap-2">
             <input
               type="checkbox"
@@ -60,7 +63,7 @@ export function NotificacionesList() {
           <button
             type="button"
             disabled={unreadCount === 0}
-            className="inline-flex min-h-12 items-center justify-center rounded border-[1.5px] border-linea-fuerte bg-superficie px-4 py-2 font-semibold disabled:opacity-50"
+            className="inline-flex min-h-14 items-center justify-center rounded border-[1.5px] border-linea-fuerte bg-superficie px-4 py-2 font-semibold disabled:opacity-50"
             onClick={() => markRead({ all: true })}
           >
             {t('markAll')}
@@ -72,7 +75,11 @@ export function NotificacionesList() {
 
       {state === 'loading' && <p role="status">{t('loading')}</p>}
       {state === 'error' && <p role="alert">{t('loadError')}</p>}
-      {state === 'ready' && items.length === 0 && <p className="text-tinta-2">{t('empty')}</p>}
+      {state === 'ready' && items.length === 0 && (
+        <p className="rounded border-[1.5px] border-dashed border-linea-fuerte p-6 text-center text-lg text-tinta-2">
+          {t('empty')}
+        </p>
+      )}
 
       <ul className="flex flex-col gap-2">
         {items.map((n) => {
@@ -83,7 +90,7 @@ export function NotificacionesList() {
             <li
               key={n.id}
               data-testid={`notification-${n.id}`}
-              className={`flex items-start justify-between gap-3 rounded border-[1.5px] p-3 ${unread ? 'bg-cultivo-suave font-medium' : 'bg-superficie'}`}
+              className={`flex items-start justify-between gap-3 rounded border-[1.5px] p-4 text-lg ${unread ? 'border-cultivo bg-cultivo-suave font-semibold' : 'border-linea-fuerte bg-superficie'}`}
             >
               <div className="flex flex-col gap-1">
                 {view.href ? (
@@ -92,21 +99,21 @@ export function NotificacionesList() {
                     onClick={() => {
                       if (unread) void markRead({ ids: [n.id] });
                     }}
-                    className="underline"
+                    className="underline decoration-2"
                   >
                     {text}
                   </Link>
                 ) : (
                   <span>{text}</span>
                 )}
-                <time dateTime={n.createdAt} className="text-xs text-tinta-2">
+                <time dateTime={n.createdAt} className="text-sm text-tinta-2">
                   {formatDateTime(n.createdAt)}
                 </time>
               </div>
               {unread && (
                 <button
                   type="button"
-                  className="shrink-0 text-xs underline"
+                  className="inline-flex min-h-11 shrink-0 items-center text-sm font-semibold underline"
                   onClick={() => markRead({ ids: [n.id] })}
                 >
                   {t('markOne')}

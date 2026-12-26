@@ -3,6 +3,7 @@
 import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
+import { btnPrimario, btnSecundario, Pantalla, Tarjeta } from '@/components/layout/pantalla';
 import { ApiError } from '@/lib/api';
 import { type DecideResult, decideByToken, type PreviewByToken, previewByToken } from './api';
 import { useErrorText } from './use-error-text';
@@ -70,26 +71,26 @@ export function DecidirScreen() {
   }
 
   return (
-    <main className="mx-auto max-w-md p-6" data-testid="acceso-decidir">
-      <h1 className="mb-4 text-xl font-semibold">{t('titulo')}</h1>
-
+    <Pantalla titulo={t('titulo')} marca data-testid="acceso-decidir">
       {state.kind === 'loading' && <p role="status">{t('cargando')}</p>}
 
       {state.kind === 'error' && (
-        <p role="alert" className="text-peligro">
-          {state.message}
-        </p>
+        <Tarjeta tono="aviso">
+          <p role="alert" className="text-lg">
+            {state.message}
+          </p>
+        </Tarjeta>
       )}
 
       {state.kind === 'ready' && (
-        <div className="flex flex-col gap-4">
-          <p className="font-medium">
+        <Tarjeta className="flex flex-col gap-4">
+          <p className="text-xl font-semibold">
             {t('resumen', {
               nombre: state.preview.solicitante.nombre,
               campo: state.preview.campo.name,
             })}
           </p>
-          <ul className="text-sm">
+          <ul className="text-base text-tinta-2">
             {state.preview.solicitante.actividad && (
               <li>{t('actividad', { actividad: state.preview.solicitante.actividad })}</li>
             )}
@@ -97,13 +98,13 @@ export function DecidirScreen() {
               <li>{t('empresa', { empresa: state.preview.solicitante.empresa })}</li>
             )}
           </ul>
-          <blockquote className="rounded border-l-4 p-2 text-sm">
+          <blockquote className="rounded border-l-4 border-cultivo bg-fondo p-3 text-base">
             <strong>{t('mensaje')}: </strong>
             {state.preview.message ?? t('sinMensaje')}
           </blockquote>
-          <fieldset className="flex flex-col gap-1 text-sm">
-            <legend className="mb-1 font-medium">{t('vencimiento')}</legend>
-            <label className="flex items-center gap-2">
+          <fieldset className="flex flex-col gap-1 text-base">
+            <legend className="mb-1 font-semibold">{t('vencimiento')}</legend>
+            <label className="flex min-h-12 items-center gap-3">
               <input
                 type="radio"
                 name="vencimiento"
@@ -112,7 +113,7 @@ export function DecidirScreen() {
               />
               {t('dias30')}
             </label>
-            <label className="flex items-center gap-2">
+            <label className="flex min-h-12 items-center gap-3">
               <input
                 type="radio"
                 name="vencimiento"
@@ -124,16 +125,16 @@ export function DecidirScreen() {
             <p className="text-tinta-2">{t('rolAviso')}</p>
           </fieldset>
           {actionError && (
-            <p role="alert" className="text-sm text-peligro">
+            <p role="alert" className="text-base font-medium text-peligro">
               {actionError}
             </p>
           )}
-          <div className="flex gap-2">
+          <div className="flex flex-col gap-2">
             <button
               type="button"
               disabled={busy}
               onClick={() => decide('approve')}
-              className="inline-flex min-h-12 items-center justify-center rounded bg-cultivo px-4 py-2 font-semibold text-white disabled:opacity-60"
+              className={btnPrimario}
             >
               {busy ? t('procesando') : t('aprobar')}
             </button>
@@ -141,21 +142,23 @@ export function DecidirScreen() {
               type="button"
               disabled={busy}
               onClick={() => decide('reject')}
-              className="inline-flex min-h-12 items-center justify-center rounded border-[1.5px] border-linea-fuerte bg-superficie px-4 py-2 font-semibold disabled:opacity-60"
+              className={btnSecundario}
             >
               {t('rechazar')}
             </button>
           </div>
-        </div>
+        </Tarjeta>
       )}
 
       {state.kind === 'done' && (
-        <p role="status" data-testid="decidir-resultado">
-          {t(state.result.status === 'approved' ? 'aprobada' : 'rechazada', {
-            nombre: state.preview.solicitante.nombre,
-          })}
-        </p>
+        <Tarjeta tono="cultivo">
+          <p role="status" data-testid="decidir-resultado" className="text-lg font-semibold">
+            {t(state.result.status === 'approved' ? 'aprobada' : 'rechazada', {
+              nombre: state.preview.solicitante.nombre,
+            })}
+          </p>
+        </Tarjeta>
       )}
-    </main>
+    </Pantalla>
   );
 }

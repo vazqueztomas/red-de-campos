@@ -62,8 +62,11 @@ export function ReportesScreen({ base = '/admin/reportes' }: { base?: ReportesBa
   };
 
   return (
-    <main className="mx-auto flex max-w-3xl flex-col gap-4 p-4" data-testid="admin-reportes">
-      <h1 className="text-xl font-semibold">{t('reportes.title')}</h1>
+    <main
+      className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-4 py-6"
+      data-testid="admin-reportes"
+    >
+      <h1 className="text-3xl leading-tight">{t('reportes.title')}</h1>
       <div role="tablist" className="flex gap-2">
         {FILTERS.map((f) => (
           <button
@@ -118,7 +121,10 @@ function ReporteRow({
   const open = r.status === 'abierto';
   const validUser = UUID_RE.test(userId.trim());
   return (
-    <li className="rounded border-[1.5px] bg-superficie p-3" data-testid={`reporte-${r.id}`}>
+    <li
+      className="rounded border-[1.5px] border-linea-fuerte bg-superficie p-4"
+      data-testid={`reporte-${r.id}`}
+    >
       <p className="font-medium">
         {t(`reportes.tipo.${r.tipo}`)} ·{' '}
         <Link href={paths.campo(r.campoId)} className="underline">

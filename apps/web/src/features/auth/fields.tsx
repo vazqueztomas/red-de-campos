@@ -3,7 +3,7 @@
 import { useId } from 'react';
 
 const inputCls =
-  'min-h-12 w-full rounded border-[1.5px] border-linea-fuerte bg-superficie px-3 py-2 text-base';
+  'min-h-14 w-full rounded border-[1.5px] border-linea-fuerte bg-superficie px-4 py-2 text-lg';
 
 export function TextField({
   label,
@@ -17,8 +17,8 @@ export function TextField({
 } & React.InputHTMLAttributes<HTMLInputElement>) {
   const id = useId();
   return (
-    <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="text-sm font-medium">
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={id} className="text-base font-semibold">
         {label}
       </label>
       <input
@@ -28,9 +28,9 @@ export function TextField({
         aria-describedby={error ? `${id}-err` : undefined}
         {...props}
       />
-      {hint && !error && <p className="text-xs text-tinta-2">{hint}</p>}
+      {hint && !error && <p className="text-sm text-tinta-2">{hint}</p>}
       {error && (
-        <p id={`${id}-err`} role="alert" className="text-sm text-peligro">
+        <p id={`${id}-err`} role="alert" className="text-base font-medium text-peligro">
           {error}
         </p>
       )}
@@ -43,7 +43,7 @@ export function FormError({ message }: { message: string | null }) {
   return (
     <p
       role="alert"
-      className="rounded border border-peligro bg-peligro-suave p-2 text-sm text-peligro"
+      className="rounded border border-peligro bg-peligro-suave p-2 text-base font-medium text-peligro"
     >
       {message}
     </p>
@@ -51,5 +51,6 @@ export function FormError({ message }: { message: string | null }) {
 }
 
 export const buttonCls =
-  'inline-flex min-h-14 items-center justify-center rounded bg-cultivo px-5 py-2 font-semibold text-white hover:bg-cultivo-oscuro disabled:opacity-60';
-export const linkCls = 'text-cultivo underline';
+  'inline-flex min-h-14 w-full items-center justify-center rounded bg-cultivo px-5 py-3 text-lg font-semibold text-white hover:bg-cultivo-oscuro disabled:opacity-60';
+export const linkCls = 'inline-flex min-h-11 items-center text-cultivo font-semibold underline';
+export const selectCls = `${inputCls} appearance-auto`;

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { Pantalla, Tarjeta } from '@/components/layout/pantalla';
 import { useAuth } from '@/features/auth/auth-provider';
 import { ApiError } from '@/lib/api';
 import { paths } from '@/lib/routes';
@@ -86,7 +87,7 @@ export function InvitacionScreen({ token }: { token: string }) {
   if (!preview && !closed) {
     return (
       <main className="mx-auto max-w-md p-6">
-        <p role="status" className="text-lg">
+        <p role="status" className="text-xl">
           {t('loading')}
         </p>
       </main>
@@ -95,21 +96,25 @@ export function InvitacionScreen({ token }: { token: string }) {
 
   if (closed) {
     return (
-      <main className="mx-auto flex max-w-md flex-col gap-4 p-6" data-testid="invitacion-cerrada">
-        <h1 className="text-2xl font-semibold">{t(`states.${closed}.title`)}</h1>
-        {preview?.campo && <p className="text-lg">{preview.campo.name}</p>}
-        <p role="alert" className="text-lg">
-          {t(`states.${closed}.body`, { inviter })}
-        </p>
+      <Pantalla titulo={t(`states.${closed}.title`)} marca data-testid="invitacion-cerrada">
+        {preview?.campo && <p className="text-xl font-semibold">{preview.campo.name}</p>}
+        <Tarjeta tono="aviso">
+          <p role="alert" className="text-lg">
+            {t(`states.${closed}.body`, { inviter })}
+          </p>
+        </Tarjeta>
         {closed === 'error' && (
           <button type="button" className={`${bigBtn} bg-cultivo text-white`} onClick={load}>
             {t('retry')}
           </button>
         )}
-        <Link href={paths.home()} className="min-h-12 text-base underline">
+        <Link
+          href={paths.home()}
+          className="inline-flex min-h-12 items-center text-base font-semibold underline"
+        >
           {t('home')}
         </Link>
-      </main>
+      </Pantalla>
     );
   }
 
@@ -121,22 +126,25 @@ export function InvitacionScreen({ token }: { token: string }) {
   const role = p.role!;
 
   return (
-    <main className="mx-auto flex max-w-md flex-col gap-5 p-6" data-testid="invitacion">
-      <p className="text-base font-semibold uppercase tracking-wide text-cultivo">{t('kicker')}</p>
-      <h1 className="text-2xl font-semibold leading-tight">
-        {p.invitadoPorNombre
+    <Pantalla
+      kicker={t('kicker')}
+      titulo={
+        p.invitadoPorNombre
           ? t('title', { inviter: p.invitadoPorNombre, campo: campo.name })
-          : t('titleNoInviter', { campo: campo.name })}
-      </h1>
-      {lugar && <p className="text-lg">{t('where', { lugar })}</p>}
-      <div className="rounded border-2 border-cultivo bg-cultivo-suave p-4">
+          : t('titleNoInviter', { campo: campo.name })
+      }
+      intro={lugar ? t('where', { lugar }) : undefined}
+      marca
+      data-testid="invitacion"
+    >
+      <Tarjeta tono="cultivo" className="border-2">
         <p className="text-base font-semibold">{t('canDo')}</p>
         <p className="text-xl font-semibold">{tr(`${role}.title`)}</p>
         <p className="text-lg">{tr(`${role}.desc`)}</p>
         <p className="mt-2 text-base text-tinta-2">
           {p.accessDays ? t('accessFor', { days: p.accessDays }) : t('accessForever')}
         </p>
-      </div>
+      </Tarjeta>
 
       {p.alreadyMember && p.campoId ? (
         <>
@@ -179,6 +187,6 @@ export function InvitacionScreen({ token }: { token: string }) {
           </Link>
         </>
       )}
-    </main>
+    </Pantalla>
   );
 }

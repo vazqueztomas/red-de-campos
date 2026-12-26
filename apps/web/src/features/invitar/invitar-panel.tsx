@@ -481,7 +481,7 @@ export function InvitarPanel({
       data-testid="invitar-panel"
       id="invitar"
     >
-      <h2 id="sec-invitar" className="text-xl font-semibold">
+      <h2 id="sec-invitar" className="text-2xl">
         {t('panel.title')}
       </h2>
       {notice && (
@@ -537,7 +537,7 @@ export function InvitarPanel({
       <ComoFunciona />
 
       <div className="flex flex-col gap-2">
-        <h3 className="text-lg font-semibold">{t('list.title')}</h3>
+        <h3 className="text-xl">{t('list.title')}</h3>
         {links.length === 0 && <p className="text-base text-tinta-2">{t('list.empty')}</p>}
         <ul className="flex flex-col gap-3">
           {[...current, ...(showOld ? old : [])].map((l) => (

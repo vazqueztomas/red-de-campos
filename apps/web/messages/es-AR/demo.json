@@ -25,6 +25,7 @@
     "exit": "Volver a mi cuenta"
   },
   "locked": {
+    "title": "Modo demo",
     "text": "Ingresá la clave del modo demo. Se pide una sola vez en este navegador.",
     "label": "Clave",
     "submit": "Desbloquear",

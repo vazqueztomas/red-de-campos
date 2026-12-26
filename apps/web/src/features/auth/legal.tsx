@@ -33,12 +33,14 @@ export async function LegalPage({ doc, testId }: { doc: LegalDoc; testId: string
   const t = await getTranslations('auth.legal');
   const source = await readLegalDoc(doc);
   return (
-    <main className="mx-auto max-w-2xl p-6" data-testid={testId}>
-      {source ? (
-        <Markdown source={prepareLegal(source)} />
-      ) : (
-        <p role="status">{t('placeholder')}</p>
-      )}
+    <main className="mx-auto w-full max-w-2xl px-4 py-6" data-testid={testId}>
+      <div className="rounded border-[1.5px] border-linea-fuerte bg-superficie p-5 sm:p-8">
+        {source ? (
+          <Markdown source={prepareLegal(source)} />
+        ) : (
+          <p role="status">{t('placeholder')}</p>
+        )}
+      </div>
     </main>
   );
 }
