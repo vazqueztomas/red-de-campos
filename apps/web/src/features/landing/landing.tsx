@@ -17,6 +17,7 @@ import {
   MockNdvi,
   MockNovedad,
   MockProfesionales,
+  MockPulverizar,
   MockRecorrido,
   MockSolicitud,
   MockStock,
@@ -548,6 +549,18 @@ export function Landing() {
                 'Desde la ficha de cualquier campo, un toque en "Ver pronóstico de lluvia".',
               ]}
               visual={<MockZona />}
+            />
+            <Funcion
+              eyebrow="Semáforo para pulverizar"
+              title="¿Es buen momento para pulverizar? Mirá el semáforo antes de salir"
+              text="En la pestaña Clima de tu campo, un semáforo cruza el pronóstico de viento, lluvia, humedad y temperatura, hora por hora, y te dice si conviene aplicar, si hay que tener cuidado o si es mejor esperar."
+              bullets={[
+                'Cada color viene con su motivo: por ejemplo, viento de 22 km/h (deriva) o lluvia en las próximas 3 horas (se lava el producto).',
+                'Te muestra las próximas 24 horas y la próxima ventana de al menos 2 horas seguidas en verde.',
+                'Es una guía orientativa según el pronóstico de la zona, no una recomendación técnica: antes de aplicar, mirá la etiqueta del producto y consultá a tu asesor.',
+                'Pronóstico de MET Noruega, con la fuente a la vista. Lo ve quien tiene acceso completo al campo, nunca la vista pública.',
+              ]}
+              visual={<MockPulverizar />}
             />
           </div>
 

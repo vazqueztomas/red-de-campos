@@ -2,6 +2,7 @@ import { eq } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { pronosticoCache } from '../../db/schema';
 import { addDays, hoyAr } from '../clima/series';
+import type { HoraPronostico } from '../pulverizar/semaforo';
 import type { ForecastProvider, Pt, TramoLluvia } from '../recorrido/providers';
 
 /** MET pide no consultar de más: el pronóstico se reutiliza por 3 horas. */
@@ -21,7 +22,8 @@ export async function tramosDeCelda(
 ): Promise<TramoLluvia[] | null> {
   const key = celdaKey(fp, celda);
   const [cached] = await app.db.select().from(pronosticoCache).where(eq(pronosticoCache.key, key));
-  if (cached && now.getTime() - cached.fetchedAt.getTime() < PRONOSTICO_TTL_MS) return cached.data;
+  if (cached && now.getTime() - cached.fetchedAt.getTime() < PRONOSTICO_TTL_MS)
+    return cached.data as TramoLluvia[];
   try {
     const fresh = await fp.fetch(celda);
     await app.db
@@ -31,7 +33,33 @@ export async function tramosDeCelda(
     return fresh;
   } catch (err) {
     app.log.warn({ err }, 'pronostico: falló el proveedor');
-    return cached?.data ?? null;
+    return (cached?.data as TramoLluvia[] | undefined) ?? null;
+  }
+}
+
+/** Horas del pronóstico (semáforo de pulverizar), con el mismo caché de 3 h y la misma tolerancia a fallas. */
+export async function horasDeCelda(
+  app: FastifyInstance,
+  fp: ForecastProvider,
+  celda: Pt,
+  now: Date,
+): Promise<HoraPronostico[] | null> {
+  if (!fp.fetchHoras) return null;
+  const key = `${fp.id}:horas:${celda.lat},${celda.lng}`;
+  const [cached] = await app.db.select().from(pronosticoCache).where(eq(pronosticoCache.key, key));
+  if (cached && now.getTime() - cached.fetchedAt.getTime() < PRONOSTICO_TTL_MS) {
+    return cached.data as HoraPronostico[];
+  }
+  try {
+    const fresh = await fp.fetchHoras(celda);
+    await app.db
+      .insert(pronosticoCache)
+      .values({ key, data: fresh, fetchedAt: now })
+      .onConflictDoUpdate({ target: pronosticoCache.key, set: { data: fresh, fetchedAt: now } });
+    return fresh;
+  } catch (err) {
+    app.log.warn({ err }, 'pronostico: falló el proveedor (horas)');
+    return (cached?.data as HoraPronostico[] | undefined) ?? null;
   }
 }
 

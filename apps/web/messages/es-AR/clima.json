@@ -49,5 +49,50 @@
     "explica": "Los días con carga en tus pluviómetros usan ese dato; el resto se completa con la estimación de las estaciones de INTA cercanas (o satélite) y queda marcado como estimado.",
     "alt": "Lluvia por {agrupar}: {resumen}",
     "vacio": "Sin datos en este período."
+  },
+  "pulverizar": {
+    "titulo": "Semáforo para pulverizar",
+    "aviso": "Es una guía orientativa según el pronóstico de la zona, no una recomendación técnica. Antes de aplicar, mirá la etiqueta del producto y consultá a tu asesor.",
+    "ahora": "Ahora",
+    "nivel": {
+      "verde": "Buen momento",
+      "amarillo": "Con cuidado",
+      "rojo": "No conviene"
+    },
+    "factor": {
+      "viento": "Viento",
+      "lluvia": "Lluvia (próximas 3 h)",
+      "humedad": "Humedad",
+      "temperatura": "Temperatura"
+    },
+    "motivo": {
+      "ok": "Dentro de lo recomendable",
+      "calma": "Casi sin viento: riesgo de que las gotas queden suspendidas (inversión térmica)",
+      "viento_alto": "Viento fuerte: las gotas pueden derivar a otros lotes",
+      "viento_muy_alto": "Viento muy fuerte: hay mucha deriva",
+      "humedad_baja": "Aire seco: las gotas se evaporan rápido",
+      "humedad_muy_baja": "Aire muy seco: mucha evaporación",
+      "calor": "Calor: más evaporación y deriva",
+      "calor_extremo": "Calor extremo: mucha evaporación",
+      "frio": "Frío: algunos productos funcionan peor",
+      "frio_extremo": "Mucho frío: casi no hay actividad de las plantas",
+      "lluvia_posible": "Puede llover enseguida y lavar el producto",
+      "lluvia_prevista": "Se espera lluvia: el producto se lava"
+    },
+    "valor": {
+      "viento": "{valor} km/h",
+      "lluvia": "{valor} mm",
+      "humedad": "{valor} %",
+      "temperatura": "{valor} °C"
+    },
+    "ventana": "Próxima ventana buena: {desde} a {hasta} h",
+    "sinVentana": "En las próximas 48 horas no hay un tramo seguido de 2 horas o más en verde.",
+    "proximas": "Próximas horas",
+    "hora": "{hora} h: {nivel}",
+    "sinPronostico": "No hay pronóstico disponible por ahora.",
+    "cargando": "Cargando…",
+    "error": "No se pudo cargar el semáforo.",
+    "offline": "Sin conexión: el semáforo se ve con internet.",
+    "fuente": "Pronóstico: {nombre}, licencia {licencia}. Es de una zona de unos 10 km alrededor del campo."
   }
 }

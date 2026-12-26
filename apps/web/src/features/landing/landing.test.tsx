@@ -92,6 +92,15 @@ describe('índice verde satelital', () => {
   });
 });
 
+describe('semáforo para pulverizar', () => {
+  it('se muestra como función disponible, orientativa, con su ejemplo', () => {
+    renderEs(<Landing />);
+    expect(screen.getByRole('heading', { name: /Es buen momento para pulverizar/ })).toBeTruthy();
+    expect(screen.getByText(/guía orientativa según el pronóstico/)).toBeTruthy();
+    expect(screen.getByRole('img', { name: /Ejemplo del semáforo para pulverizar/ })).toBeTruthy();
+  });
+});
+
 describe('stock de insumos', () => {
   it('se muestra como función disponible, con su ejemplo', () => {
     renderEs(<Landing />);
