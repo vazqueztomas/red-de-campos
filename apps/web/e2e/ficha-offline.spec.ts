@@ -43,6 +43,7 @@ test('cerrar sesión borra la caché de fichas', async ({ loginAs }) => {
   await page.waitForURL(/\/campos\/[^/]+\/completa/);
   await expect(page.getByTestId('ficha-completa')).toBeVisible();
   await page.waitForTimeout(1000);
+  await page.getByTestId('nav-menu').click();
   await page.getByTestId('logout').click();
   await page.waitForURL('/');
   const cuenta = await page.evaluate(

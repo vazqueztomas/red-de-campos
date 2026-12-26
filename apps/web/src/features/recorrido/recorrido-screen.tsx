@@ -359,7 +359,7 @@ export function RecorridoScreen({ now }: { now?: Date }) {
             )}
           </section>
 
-          <div className="fixed inset-x-0 bottom-0 z-40 border-t-[1.5px] bg-superficie p-3">
+          <div className="fixed inset-x-0 bottom-[var(--barra-h,0px)] z-40 border-t-[1.5px] bg-superficie p-3">
             <button
               type="button"
               data-testid="armar-recorrido"

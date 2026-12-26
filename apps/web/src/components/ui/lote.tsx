@@ -6,6 +6,8 @@ import Link from 'next/link';
  */
 
 const ICONOS = {
+  inicio: 'M4 11l8-7 8 7M6 10v10h12V10M10 20v-6h4v6',
+  menu: 'M5 7h14M5 12h14M5 17h14',
   buscar: 'M11 4a7 7 0 100 14 7 7 0 000-14zM21 21l-5-5',
   campana: 'M6 16V11a6 6 0 1112 0v5l2 2H4zM10 21h4',
   visitas: 'M12 21s7-6 7-11a7 7 0 10-14 0c0 5 7 11 7 11zM12 12a2 2 0 100-4 2 2 0 000 4z',

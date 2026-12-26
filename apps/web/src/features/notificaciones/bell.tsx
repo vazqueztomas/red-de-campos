@@ -15,8 +15,8 @@ export function notifyBellRefresh() {
   if (typeof window !== 'undefined') window.dispatchEvent(new Event(BELL_REFRESH_EVENT));
 }
 
-export function NotificationBell() {
-  const t = useTranslations('notificaciones');
+/** Cantidad de avisos sin leer (se actualiza cada minuto y al marcar como leídos). */
+export function useUnreadCount() {
   const { status } = useAuth();
   const [count, setCount] = useState(0);
 
@@ -40,6 +40,13 @@ export function NotificationBell() {
       window.removeEventListener(BELL_REFRESH_EVENT, load);
     };
   }, [status]);
+  return count;
+}
+
+export function NotificationBell() {
+  const t = useTranslations('notificaciones');
+  const { status } = useAuth();
+  const count = useUnreadCount();
 
   if (status !== 'authenticated') return null;
   return (
