@@ -23,6 +23,7 @@
     "lluvia_cargada": "Se cargaron {mm} mm de lluvia en {campoName}.",
     "pronostico_lluvia": "Lluvia prevista: {resumen}.",
     "labor_manana": "Mañana en {campoName}: {resumen}.",
+    "resumen_semanal": "Ya está el resumen semanal de {campoName}: {resumen}.",
     "visita_nueva": "{authorNombre} registró una visita en {campoName}."
   },
   "roles": {
