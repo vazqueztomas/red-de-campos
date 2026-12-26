@@ -1,0 +1,48 @@
+{
+  "titulo": "Stock de insumos",
+  "intro": "Llevá el saldo de gasoil, semillas, químicos, fertilizantes y alambre: cargás lo que entra y lo que sale. Sin precios.",
+  "cargando": "Cargando el stock…",
+  "nuevoInsumo": "Nuevo insumo",
+  "vacio": "Todavía no hay insumos cargados.",
+  "vacioEscribe": "Todavía no hay insumos. Cargá el primero con «Nuevo insumo».",
+  "registrarEntrada": "Entró",
+  "registrarSalida": "Salió",
+  "editar": "Editar",
+  "borrar": "Borrar",
+  "confirmarBorrarInsumo": "¿Borrar {nombre} y todos sus movimientos?",
+  "ultimoMov": "último movimiento {fecha}",
+  "bajo": "Stock bajo: queda el mínimo o menos ({minimo}).",
+  "movimientos": "Últimos movimientos",
+  "categorias": {
+    "gasoil": "Gasoil",
+    "semillas": "Semillas",
+    "quimicos": "Químicos",
+    "fertilizantes": "Fertilizantes",
+    "alambre": "Alambre",
+    "otro": "Otro"
+  },
+  "form": {
+    "nuevoInsumo": "Nuevo insumo",
+    "editarInsumo": "Editar insumo",
+    "categoria": "Categoría",
+    "nombre": "Nombre (ej. Gasoil, Glifosato, Semilla DM 46i)",
+    "unidad": "Unidad (l, kg, bolsas…)",
+    "minimo": "Avisar si queda menos de (opcional)",
+    "tituloEntrada": "Entrada de {nombre}",
+    "tituloSalida": "Salida de {nombre}",
+    "cantidad": "Cantidad ({unidad})",
+    "fecha": "Fecha",
+    "lote": "Lote (opcional)",
+    "sinLote": "Sin lote",
+    "nota": "Nota (opcional)",
+    "guardar": "Guardar",
+    "cancelar": "Cancelar",
+    "invalido": "Revisá los datos: el nombre, la unidad y una cantidad mayor a cero son obligatorios."
+  },
+  "errores": {
+    "insuficiente": "No alcanza el saldo: la salida es mayor que lo que hay.",
+    "offline": "Sin conexión: el stock se guarda solo con internet. Probá de nuevo cuando tengas señal.",
+    "offlineLeer": "Sin conexión: para ver el stock hace falta internet.",
+    "generico": "No se pudo completar. Probá de nuevo."
+  }
+}
