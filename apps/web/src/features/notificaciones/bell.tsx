@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
+import { Icono } from '@/components/ui/lote';
 import { useAuth } from '@/features/auth/auth-provider';
 import { notificacionesApi } from './client';
 
@@ -45,14 +46,14 @@ export function NotificationBell() {
     <Link
       href="/notificaciones"
       aria-label={count > 0 ? t('bell.labelUnread', { count }) : t('bell.label')}
-      className="relative inline-flex items-center"
+      className="relative inline-flex min-h-12 min-w-12 items-center justify-center"
       data-testid="notification-bell"
     >
-      <span aria-hidden="true">🔔</span>
+      <Icono nombre="campana" className="size-6" />
       {count > 0 && (
         <span
           data-testid="notification-count"
-          className="absolute -right-2 -top-2 min-w-4 rounded-full bg-peligro px-1 text-center text-xs text-white"
+          className="absolute right-0.5 top-1.5 min-w-4 rounded-full bg-peligro px-1 text-center text-xs text-white"
         >
           {count > 99 ? '99+' : count}
         </span>

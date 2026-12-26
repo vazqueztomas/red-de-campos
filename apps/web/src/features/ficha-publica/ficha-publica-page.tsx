@@ -150,12 +150,12 @@ export function FichaPublicaPage({ id }: { id: string }) {
   return (
     <main className="mx-auto flex max-w-2xl flex-col gap-4 p-4" data-testid="ficha-publica">
       <header>
-        <h1 className="text-3xl leading-tight">{ficha.name}</h1>
+        <h1 className="text-2xl leading-tight">{ficha.name}</h1>
         <p className="mt-1 text-tinta-2">{[ficha.localidad, zona].filter(Boolean).join(' · ')}</p>
       </header>
 
       {expiresAt && (
-        <section className="rounded border border-aviso-borde bg-aviso p-3 text-sm text-tinta">
+        <section className="rounded-sm border border-aviso-borde bg-aviso p-3 text-sm text-tinta">
           <p>{ta('extension.aviso', { fecha: formatDate(expiresAt) })}</p>
           <div className="mt-2 flex gap-2">
             <button type="button" onClick={() => setModal('solicitar')} className={btnPrimary}>
@@ -190,7 +190,7 @@ export function FichaPublicaPage({ id }: { id: string }) {
       )}
 
       <dl className="grid grid-cols-2 gap-2">
-        <div className="rounded border-[1.5px] bg-superficie p-3">
+        <div className="rounded-sm border-[1.5px] border-linea bg-tarjeta p-3">
           <dt className="text-sm text-tinta-2">{t('superficie')}</dt>
           <dd className="font-display text-lg font-bold tabular-nums">
             {t('superficieValor', { rango: ficha.superficieRango })}
@@ -199,7 +199,7 @@ export function FichaPublicaPage({ id }: { id: string }) {
         {ficha.responsableNombre && (
           <div
             data-testid="responsable"
-            className="rounded border-[1.5px] bg-superficie p-3 font-semibold"
+            className="rounded-sm border-[1.5px] border-linea bg-tarjeta p-3 font-semibold"
           >
             <dd>{t('responsable', { nombre: ficha.responsableNombre })}</dd>
           </div>
@@ -239,7 +239,7 @@ export function FichaPublicaPage({ id }: { id: string }) {
 
       {access === 'pending' && (
         <section
-          className="rounded border-[1.5px] bg-superficie p-3 text-sm"
+          className="rounded-sm border-[1.5px] border-linea bg-tarjeta p-3 text-sm"
           data-testid="solicitud-pendiente"
         >
           <p className="font-medium">{ta('pendiente.estado')}</p>

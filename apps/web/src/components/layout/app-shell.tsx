@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { BetaBadge } from '@/components/brand/beta-badge';
 import { LogoSimbolo } from '@/components/brand/logo';
+import { Icono } from '@/components/ui/lote';
 import { useAuth } from '@/features/auth/auth-provider';
 import { EmailVerificationBanner } from '@/features/auth/email-verification-banner';
 import { DemoBanner } from '@/features/demo/demo-banner';
@@ -37,24 +38,37 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-dvh flex-col">
       {!landing && (
-        <header className="flex items-center justify-between gap-3 bg-tinta px-4 py-1 text-fondo">
+        <header className="flex items-center justify-between gap-3 border-b-[1.5px] border-linea bg-tarjeta px-4 py-1 text-tinta">
           <Link
             href={paths.home()}
             className="flex min-h-14 items-center gap-2 font-display text-lg font-extrabold tracking-tight"
           >
-            <LogoSimbolo className="size-7 shrink-0 text-paja" />
+            <LogoSimbolo className="size-7 shrink-0 text-tierra" />
             <span className="max-[420px]:sr-only">{t('appName')}</span>
-            <BetaBadge tono="oscuro" />
+            <BetaBadge />
           </Link>
-          <nav className="flex items-center gap-1 text-sm font-semibold [&>a]:flex [&>a]:min-h-14 [&>a]:items-center [&>a]:px-2 [&>button]:min-h-14 [&>button]:whitespace-nowrap [&>button]:px-2">
-            <Link href={paths.buscar()}>{t('nav.search')}</Link>
+          <nav className="flex items-center gap-1 text-sm font-semibold [&>a]:flex [&>a]:min-h-14 [&>a]:items-center [&>a]:gap-1.5 [&>a]:px-2 [&>button]:min-h-14 [&>button]:whitespace-nowrap [&>button]:px-2">
+            <Link href={paths.buscar()}>
+              <Icono nombre="buscar" />
+              {t('nav.search')}
+            </Link>
             <NotificationBell />
             {status === 'authenticated' && (
-              <button type="button" onClick={() => void logout()} data-testid="logout">
+              <button
+                type="button"
+                onClick={() => void logout()}
+                data-testid="logout"
+                className="text-tinta-2"
+              >
                 {t('nav.logout')}
               </button>
             )}
-            {status === 'anonymous' && <Link href={paths.login()}>{t('nav.login')}</Link>}
+            {status === 'anonymous' && (
+              <Link href={paths.login()}>
+                <Icono nombre="entrar" />
+                {t('nav.login')}
+              </Link>
+            )}
           </nav>
         </header>
       )}

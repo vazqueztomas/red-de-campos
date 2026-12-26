@@ -276,7 +276,7 @@ export function Landing() {
         Tranquera está en BETA: todavía no es la versión final y puede tener errores. Tu opinión nos
         ayuda a mejorarla.
       </p>
-      <header className="sticky top-0 z-40 border-b border-tinta/10 bg-fondo/90 backdrop-blur">
+      <header className="sticky top-0 z-40 border-b-[1.5px] border-linea bg-tarjeta/95 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2 sm:px-6">
           <Link
             href={paths.home()}
@@ -354,7 +354,10 @@ export function Landing() {
         </section>
 
         {/* Franja de garantías (en lugar de logos o números que no tenemos). */}
-        <section aria-label="Lo esencial" className="border-y border-tinta/10 bg-tinta text-fondo">
+        <section
+          aria-label="Lo esencial"
+          className="border-y-[1.5px] border-linea bg-tarjeta text-tinta"
+        >
           <ul className="mx-auto grid max-w-6xl gap-6 px-4 py-8 sm:grid-cols-3 sm:px-6">
             {[
               [
@@ -365,8 +368,8 @@ export function Landing() {
               ['Funciona sin señal', 'Las fichas se guardan y las lluvias esperan a la conexión.'],
             ].map(([t, d]) => (
               <li key={t}>
-                <p className="font-display text-lg font-extrabold text-paja">{t}</p>
-                <p className="mt-1 text-sm text-fondo/80">{d}</p>
+                <p className="font-display text-lg font-extrabold text-cultivo">{t}</p>
+                <p className="mt-1 text-sm text-tinta-2">{d}</p>
               </li>
             ))}
           </ul>
