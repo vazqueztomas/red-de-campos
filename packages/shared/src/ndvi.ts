@@ -43,3 +43,47 @@ export function nivelNdvi(ndvi: number): NdviNivel {
   if (ndvi < 0.65) return 'medio';
   return 'alto';
 }
+
+/** Una celda cuadrada del mapa de índice verde del lote (promedio de los píxeles limpios de la celda). */
+export interface NdviCeldaProps {
+  ndvi: number;
+}
+
+export interface NdviCeldas {
+  type: 'FeatureCollection';
+  features: {
+    type: 'Feature';
+    properties: NdviCeldaProps;
+    geometry: { type: 'Polygon'; coordinates: number[][][] };
+  }[];
+}
+
+/**
+ * Mapa del NDVI dentro del lote para una imagen. `sin_poligono`/`sin_datos`/`apagado` igual que
+ * en `NdviEstado`. Las zonas tapadas por nubes no tienen celda (se ve el mapa de abajo).
+ */
+export interface NdviMapaOut {
+  estado: NdviEstado;
+  /** Día de la imagen mostrada. */
+  fecha: string | null;
+  /** Días con imagen útil, del más nuevo al más viejo (para elegir otra). */
+  fechas: string[];
+  /** Promedio del lote en esa imagen. */
+  ndvi: number | null;
+  validoPct: number;
+  /** Lado de cada celda en metros (10 m, o más si el lote es muy grande). */
+  ladoM: number;
+  /** Porcentaje de la superficie limpia en cada nivel (suma ~100). */
+  distribucion: Record<NdviNivel, number>;
+  celdas: NdviCeldas;
+  fuente: typeof NDVI_FUENTE;
+}
+
+/** Escala de color continua del mapa (de suelo desnudo a cultivo pleno). Misma para todos los lotes. */
+export const NDVI_COLORES: readonly (readonly [number, string])[] = [
+  [0, '#8c5a2b'],
+  [0.2, '#d8b04a'],
+  [0.4, '#b5cf4e'],
+  [0.6, '#5bab45'],
+  [0.8, '#1c6b30'],
+];

@@ -514,11 +514,12 @@ export function Landing() {
               invertida
               eyebrow="Índice verde satelital"
               title="Mirá cómo viene cada lote desde el satélite, sin pisar el campo"
-              text="Dibujás el contorno del lote y Tranquera busca las imágenes del satélite Sentinel-2 y te muestra el índice verde (NDVI): qué tan verde y vigoroso está el cultivo, con su evolución en el tiempo."
+              text="Dibujás el contorno del lote y Tranquera busca las imágenes del satélite Sentinel-2 y te muestra el índice verde (NDVI): qué tan verde y vigoroso está el cultivo, con su evolución en el tiempo y un mapa del lote pintado por colores para ver manchones."
               bullets={[
-                'Una imagen nueva cada unos 5 días, con 10 metros de detalle: se ven diferencias entre lotes y de una semana a otra.',
+                'Mapa dentro del lote, en cuadritos de 10 metros: ves dónde el cultivo viene más flojo (manchones) y vas directo a mirar.',
+                'Una imagen nueva cada unos 5 días: elegís la fecha y comparás cómo cambió cada zona.',
                 'Solo cuentan las imágenes sin nubes ni sombras: te decimos de qué parte del lote es cada medición.',
-                'Es un promedio del lote, una guía para saber dónde ir a mirar, no reemplaza el recorrido.',
+                'Es una guía para saber dónde ir a mirar, no reemplaza el recorrido: las partes tapadas por nubes quedan sin color.',
                 'Datos abiertos de Copernicus (Sentinel-2). Lo ve quien tiene acceso completo al campo, nunca la vista pública.',
               ]}
               visual={<MockNdvi />}

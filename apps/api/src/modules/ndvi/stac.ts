@@ -17,6 +17,8 @@ export interface Escena {
 
 export interface StacClient {
   buscar(punto: { lat: number; lng: number }, desde: string, hasta: string): Promise<Escena[]>;
+  /** Una escena por su id (para volver a leer una imagen ya medida). */
+  porId(id: string): Promise<Escena | null>;
 }
 
 interface Feature {
@@ -79,6 +81,21 @@ export function earthSearch(doFetch: typeof fetch = fetch): StacClient {
       if (!res.ok) throw new Error(`Earth Search respondió ${res.status}`);
       const json = (await res.json()) as { features?: Feature[] };
       return (json.features ?? []).flatMap((f) => escenaDe(f) ?? []);
+    },
+    async porId(id) {
+      const res = await doFetch(API, {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          'user-agent': 'Tranquera (tranquera-app.vercel.app)',
+        },
+        body: JSON.stringify({ collections: ['sentinel-2-l2a'], ids: [id], limit: 1 }),
+        signal: AbortSignal.timeout(20_000),
+      });
+      if (!res.ok) throw new Error(`Earth Search respondió ${res.status}`);
+      const json = (await res.json()) as { features?: Feature[] };
+      const f = json.features?.[0];
+      return f ? escenaDe(f) : null;
     },
   };
 }

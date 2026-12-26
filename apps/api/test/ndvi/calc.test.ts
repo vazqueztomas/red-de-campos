@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { type Grilla, ndviDeLote, offsetDe, puntoEnAnillo } from '../../src/modules/ndvi/calc';
-import { lngLatAUtm, zonaDeEpsg } from '../../src/modules/ndvi/utm';
+import {
+  type Grilla,
+  mapaNdviDeLote,
+  ndviDeLote,
+  offsetDe,
+  puntoEnAnillo,
+} from '../../src/modules/ndvi/calc';
+import { lngLatAUtm, utmALngLat, zonaDeEpsg } from '../../src/modules/ndvi/utm';
 
 function grilla(w: number, h: number, f: (c: number, r: number) => number, res = 10): Grilla {
   const data = new Uint16Array(w * h);
@@ -107,5 +113,72 @@ describe('UTM', () => {
     expect(zonaDeEpsg(32720)).toEqual({ zona: 20, sur: true });
     expect(zonaDeEpsg(32614)).toEqual({ zona: 14, sur: false });
     expect(zonaDeEpsg(4326)).toBeNull();
+  });
+});
+
+describe('mapaNdviDeLote', () => {
+  it('devuelve una celda por píxel limpio con su NDVI y la distribución por nivel', () => {
+    // mitad izquierda del lote (cols 0-1) suelo/rastrojo, mitad derecha vegetación fuerte
+    const red = grilla(6, 6, (c) => (c < 2 ? 3000 : 1500));
+    const nir = grilla(6, 6, (c) => (c < 2 ? 3400 : 5000));
+    const m = mapaNdviDeLote(
+      red,
+      nir,
+      grilla(3, 3, () => 4, 20),
+      ANILLO,
+      1000,
+    );
+    expect(m.lado).toBe(10);
+    expect(m.celdas).toHaveLength(16);
+    const izq = m.celdas.find((c) => c.x0 === 1000)!;
+    const der = m.celdas.find((c) => c.x0 === 1030)!;
+    expect(izq.ndvi).toBeCloseTo((2400 - 2000) / (2400 + 2000), 3);
+    expect(der.ndvi).toBeCloseTo(0.7778, 3);
+    expect(m.distribucion.suelo).toBe(50);
+    expect(m.distribucion.alto).toBe(50);
+    expect(m.validoPct).toBe(100);
+  });
+
+  it('omite las celdas tapadas por nubes', () => {
+    const red = grilla(6, 6, () => 1500);
+    const nir = grilla(6, 6, () => 5000);
+    const m = mapaNdviDeLote(
+      red,
+      nir,
+      grilla(3, 3, (c) => (c === 0 ? 9 : 4), 20),
+      ANILLO,
+      1000,
+    );
+    expect(m.celdas).toHaveLength(8);
+    expect(m.validoPct).toBe(50);
+  });
+
+  it('agrupa en celdas más grandes si el lote tiene demasiados píxeles', () => {
+    const m = mapaNdviDeLote(
+      grilla(6, 6, () => 1500),
+      grilla(6, 6, () => 5000),
+      grilla(3, 3, () => 4, 20),
+      ANILLO,
+      1000,
+      4,
+    );
+    expect(m.lado).toBe(20);
+    expect(m.celdas).toHaveLength(4);
+  });
+});
+
+describe('utmALngLat', () => {
+  it('es la inversa de lngLatAUtm', () => {
+    for (const [lng, lat, zona, sur] of [
+      [-60.57, -33.89, 20, true],
+      [-64.2, -31.4, 20, true],
+      [2.2945, 48.8584, 31, false],
+    ] as const) {
+      const z = { zona, sur };
+      const [x, y] = lngLatAUtm(lng, lat, z);
+      const [l2, a2] = utmALngLat(x, y, z);
+      expect(l2).toBeCloseTo(lng, 7);
+      expect(a2).toBeCloseTo(lat, 7);
+    }
   });
 });

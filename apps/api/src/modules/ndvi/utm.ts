@@ -39,3 +39,35 @@ export function lngLatAUtm(lng: number, lat: number, { zona, sur }: ZonaUtm): [n
   });
   return [500000 + K0 * RADIO * eta, K0 * RADIO * xi + (sur ? 10000000 : 0)];
 }
+
+const BETA = [
+  N / 2 - (2 * N ** 2) / 3 + (37 * N ** 3) / 96,
+  N ** 2 / 48 + N ** 3 / 15,
+  (17 * N ** 3) / 480,
+];
+const DELTA = [
+  2 * N - (2 * N ** 2) / 3 - 2 * N ** 3,
+  (7 * N ** 2) / 3 - (8 * N ** 3) / 5,
+  (56 * N ** 3) / 15,
+];
+
+/** Inversa de `lngLatAUtm` (misma serie de Krüger): devuelve [lng, lat]. */
+export function utmALngLat(x: number, y: number, { zona, sur }: ZonaUtm): [number, number] {
+  const lng0 = (((zona - 1) * 6 - 180 + 3) * Math.PI) / 180;
+  const xi = (sur ? y - 10000000 : y) / (K0 * RADIO);
+  const eta = (x - 500000) / (K0 * RADIO);
+  let xi1 = xi;
+  let eta1 = eta;
+  BETA.forEach((b, i) => {
+    const j = 2 * (i + 1);
+    xi1 -= b * Math.sin(j * xi) * Math.cosh(j * eta);
+    eta1 -= b * Math.cos(j * xi) * Math.sinh(j * eta);
+  });
+  const chi = Math.asin(Math.sin(xi1) / Math.cosh(eta1));
+  let phi = chi;
+  DELTA.forEach((d, i) => {
+    phi += d * Math.sin(2 * (i + 1) * chi);
+  });
+  const lam = lng0 + Math.atan2(Math.sinh(eta1), Math.cos(xi1));
+  return [(lam * 180) / Math.PI, (phi * 180) / Math.PI];
+}
