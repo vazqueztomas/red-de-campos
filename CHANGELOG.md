@@ -1,3 +1,9 @@
+## [0.20.0](https://github.com/vazqueztomas/red-de-campos/compare/v0.19.2...v0.20.0) (2026-12-26)
+
+### Features
+
+* **web:** add global bottom navigation bar ([#69](https://github.com/vazqueztomas/red-de-campos/issues/69)) ([a0a1603](https://github.com/vazqueztomas/red-de-campos/commit/a0a160301cecdaa2188d0a5bad547f2b55dd59ee))
+
 ## [0.19.2](https://github.com/vazqueztomas/red-de-campos/compare/v0.19.1...v0.19.2) (2026-12-26)
 
 ### Bug Fixes
