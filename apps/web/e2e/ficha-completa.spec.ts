@@ -27,7 +27,7 @@ test('el responsable recorre las pestañas y ve los botones de gestión', async 
   await expect(page.getByTestId('rol')).toHaveText('Responsable');
   await page.getByTestId('gestionar').click();
   await expect(page.getByRole('link', { name: 'Editar campo' })).toBeVisible();
-  await page.getByRole('button', { name: 'Cerrar' }).click();
+  await page.keyboard.press('Escape');
   await page.getByRole('tab', { name: 'Lluvias' }).click();
   await expect(page.getByTestId('lluvia-chart')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Cargar lluvia' })).toBeVisible();
