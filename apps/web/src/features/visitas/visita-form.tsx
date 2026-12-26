@@ -152,7 +152,7 @@ function VisitaFormulario({ campoId, campoNombre }: { campoId: string; campoNomb
   if (resultado) {
     return (
       <section className="space-y-3" data-testid={`visita-${resultado}`}>
-        <h1 className="text-xl font-semibold">{t('titulo')}</h1>
+        <h1 className="text-2xl leading-tight">{t('titulo')}</h1>
         <p role="status">{t(`listo.${resultado}`)}</p>
         <div className="flex flex-wrap gap-3">
           <button type="button" className={btnPrimary} onClick={otra}>
@@ -172,7 +172,7 @@ function VisitaFormulario({ campoId, campoNombre }: { campoId: string; campoNomb
   return (
     <form onSubmit={onSubmit} className="space-y-4" noValidate>
       <div>
-        <h1 className="text-xl font-semibold">{t('titulo')}</h1>
+        <h1 className="text-2xl leading-tight">{t('titulo')}</h1>
         <p className="text-sm text-tinta-2">{t('form.campo', { nombre: campoNombre })}</p>
       </div>
 

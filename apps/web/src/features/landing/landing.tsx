@@ -278,16 +278,19 @@ export function Landing() {
         ayuda a mejorarla.
       </p>
       <header className="sticky top-0 z-40 border-b-[1.5px] border-linea bg-tarjeta/95 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2 sm:px-6">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 py-2 sm:gap-3 sm:px-6">
           <Link
             href={paths.home()}
-            className="flex min-h-11 items-center gap-2 font-display text-xl font-extrabold tracking-tight"
+            className="flex min-h-11 items-center gap-1.5 sm:gap-2 font-display text-lg sm:text-xl font-extrabold tracking-tight"
           >
-            <LogoSimbolo className="size-8 shrink-0 text-tierra" />
+            <LogoSimbolo className="size-7 sm:size-8 shrink-0 text-tierra" />
             Tranquera
             <BetaBadge />
           </Link>
-          <nav aria-label="Principal" className="flex items-center gap-1 text-sm font-semibold">
+          <nav
+            aria-label="Principal"
+            className="flex items-center gap-0 sm:gap-1 text-sm font-semibold"
+          >
             <a href="#como-funciona" className="hidden min-h-11 items-center px-3 md:flex">
               Cómo funciona
             </a>
@@ -299,13 +302,13 @@ export function Landing() {
             </a>
             <Link
               href={LOGIN}
-              className="flex min-h-11 items-center whitespace-nowrap px-2 sm:px-3"
+              className="flex min-h-11 items-center whitespace-nowrap px-1.5 sm:px-3"
             >
               Ingresar
             </Link>
             <Link
               href={REGISTRO}
-              className="flex min-h-11 items-center whitespace-nowrap rounded-[0.625rem] bg-cultivo px-3 text-white hover:bg-cultivo-oscuro sm:px-4"
+              className="flex min-h-11 items-center whitespace-nowrap rounded-[0.625rem] bg-cultivo px-2.5 text-white hover:bg-cultivo-oscuro sm:px-4"
             >
               Crear cuenta
             </Link>

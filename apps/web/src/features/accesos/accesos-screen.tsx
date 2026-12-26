@@ -147,7 +147,7 @@ export function AccesosScreen({
       data-testid="accesos-screen"
     >
       <header className="flex flex-col gap-1">
-        <h1 className="text-3xl leading-tight">{t('gestion.title')}</h1>
+        <h1 className="text-2xl leading-tight">{t('gestion.title')}</h1>
         <Link
           href={paths.campoCompleta(campoId)}
           className="inline-flex min-h-11 items-center text-base font-semibold text-cultivo underline"

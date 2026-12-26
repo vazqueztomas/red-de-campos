@@ -66,7 +66,7 @@ export function ReportesScreen({ base = '/admin/reportes' }: { base?: ReportesBa
       className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-4 py-6"
       data-testid="admin-reportes"
     >
-      <h1 className="text-3xl leading-tight">{t('reportes.title')}</h1>
+      <h1 className="text-2xl leading-tight">{t('reportes.title')}</h1>
       <div role="tablist" className="flex gap-2">
         {FILTERS.map((f) => (
           <button

@@ -105,11 +105,22 @@ input[type="checkbox"] {
   height: 56px;
 }
 
+.maplibregl-ctrl-group.mapa-ctrl-segmentado {
+  display: flex;
+}
+
 .maplibregl-ctrl-group button.mapa-ctrl-texto {
   width: auto;
+  height: 44px;
   padding: 0 14px;
   font-size: 15px;
   font-weight: 600;
+  color: var(--color-tinta);
+}
+
+.maplibregl-ctrl-group button.mapa-ctrl-texto[aria-pressed="true"] {
+  background: var(--color-cultivo);
+  color: #fff;
 }
 
 /* Mapa en pantalla completa (botón de <Mapa>): sin Fullscreen API, anda también en iOS. */

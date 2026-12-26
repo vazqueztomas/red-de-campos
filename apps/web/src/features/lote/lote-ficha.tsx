@@ -84,7 +84,7 @@ function LoteFichaContenido({
         <Link href={paths.campoCompleta(campoId)} className="text-sm text-cultivo underline">
           {t('volver')}
         </Link>
-        <h1 className="text-2xl font-semibold">
+        <h1 className="text-2xl leading-tight">
           {lote.name}
           {lote.codigo && (
             <span className="ml-2 text-tinta-2">{t('codigo', { codigo: lote.codigo })}</span>

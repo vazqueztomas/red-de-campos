@@ -4,6 +4,8 @@
  * Cada maqueta es una imagen para lectores de pantalla (role="img" + aria-label).
  */
 
+import { LogoSimbolo } from '@/components/brand/logo';
+
 function Screen({
   label,
   title,
@@ -21,12 +23,14 @@ function Screen({
       aria-label={label}
       className={`mx-auto w-full max-w-[22rem] overflow-hidden rounded-[1.75rem] border-[6px] border-tinta bg-fondo shadow-[0_24px_48px_-24px_rgba(26,43,30,0.45)] ${className}`}
     >
-      <div className="flex items-center justify-between bg-tinta px-4 py-2 text-xs font-semibold text-fondo">
-        <span className="font-display text-sm font-extrabold">{title}</span>
-        <span className="flex gap-1" aria-hidden="true">
-          <span className="size-1.5 rounded-full bg-paja" />
-          <span className="size-1.5 rounded-full bg-fondo/60" />
-          <span className="size-1.5 rounded-full bg-fondo/60" />
+      <div className="flex items-center justify-between border-b-[1.5px] border-linea bg-tarjeta px-3 py-2 text-xs font-semibold text-tinta">
+        <span className="flex items-center gap-1.5">
+          <LogoSimbolo className="size-4 shrink-0 text-tierra" />
+          <span className="font-display text-sm font-extrabold">{title}</span>
+        </span>
+        <span className="flex items-center gap-2 text-tinta-2" aria-hidden="true">
+          <span>Buscar</span>
+          <span className="size-2 rounded-full bg-peligro" />
         </span>
       </div>
       <div className="p-3 text-left text-sm">{children}</div>
@@ -56,12 +60,6 @@ export function MockFicha() {
       <p className="rounded-md bg-aviso px-2 py-1 text-xs font-bold text-aviso-tinta">
         Sin conexión · datos al 12/12 18:40
       </p>
-      <div className="mt-2 flex gap-3 border-b-[1.5px] border-linea text-xs font-semibold text-tinta-2">
-        <span className="border-b-2 border-cultivo pb-1 text-tinta">Lluvias</span>
-        <span>Lotes</span>
-        <span>Suelo</span>
-        <span>Novedades</span>
-      </div>
       <div className={`${card} mt-3`}>
         <p className="text-xs text-tinta-2">Campaña 2026/27 · Pluviómetro Casa</p>
         <p className="font-display text-3xl font-extrabold text-lluvia">
@@ -99,6 +97,15 @@ export function MockFicha() {
           </li>
         ))}
       </ul>
+      <div
+        className="-mx-3 -mb-3 mt-3 flex border-t-[1.5px] border-linea bg-tarjeta text-center text-[0.7rem] font-semibold text-tinta-2"
+        aria-hidden="true"
+      >
+        <span className="flex-1 border-t-2 border-cultivo py-2 text-cultivo">Resumen</span>
+        <span className="flex-1 py-2">Lotes</span>
+        <span className="flex-1 py-2">Labores</span>
+        <span className="flex-1 py-2">Más</span>
+      </div>
     </Screen>
   );
 }

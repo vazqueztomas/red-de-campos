@@ -171,7 +171,7 @@ export function SearchScreen() {
 
   return (
     <main className="mx-auto max-w-2xl p-4">
-      <h1 className="text-2xl">{t('title')}</h1>
+      <h1 className="text-2xl leading-tight">{t('title')}</h1>
 
       <div className="mt-3 flex gap-2">
         <label className="flex-1 text-sm">

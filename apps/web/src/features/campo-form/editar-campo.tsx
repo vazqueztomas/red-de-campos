@@ -113,7 +113,7 @@ export function EditarCampo({ id }: { id: string }) {
 
   return (
     <main className="mx-auto max-w-2xl space-y-8 p-4" data-testid="editar-campo">
-      <h1 className="text-xl font-semibold">{t('editarTitulo')}</h1>
+      <h1 className="text-2xl leading-tight">{t('editarTitulo')}</h1>
       <UbicacionPicker
         value={state.location}
         nombre={state.name}

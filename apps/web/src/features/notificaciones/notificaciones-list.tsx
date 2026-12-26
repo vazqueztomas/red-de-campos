@@ -50,7 +50,7 @@ export function NotificacionesList() {
       data-testid="notificaciones"
     >
       <header className="flex flex-col gap-3">
-        <h1 className="text-3xl leading-tight">{t('title')}</h1>
+        <h1 className="text-2xl leading-tight">{t('title')}</h1>
         <div className="flex flex-wrap items-center justify-between gap-3 text-base">
           <label className="flex min-h-14 items-center gap-2">
             <input

@@ -154,7 +154,7 @@ function NovedadFormulario({
   if (guardada) {
     return (
       <section className="space-y-3" data-testid="novedad-guardada">
-        <h1 className="text-2xl font-semibold">{t('nueva.titulo')}</h1>
+        <h1 className="text-2xl leading-tight">{t('nueva.titulo')}</h1>
         <p role="status">{t('nueva.guardada')}</p>
         <div className="flex flex-wrap gap-3">
           <button type="button" className={btnPrimary} onClick={reset}>
@@ -170,7 +170,7 @@ function NovedadFormulario({
 
   return (
     <form onSubmit={onSubmit} className="space-y-4 pb-28" noValidate>
-      <h1 className="text-2xl font-semibold">{t('nueva.titulo')}</h1>
+      <h1 className="text-2xl leading-tight">{t('nueva.titulo')}</h1>
       <label className="block">
         <span className="text-sm font-semibold">{t('nueva.fecha')}</span>
         <input
