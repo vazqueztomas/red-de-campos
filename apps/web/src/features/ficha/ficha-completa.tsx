@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { vencePronto } from '@/features/acceso/api';
 import { SolicitarModal } from '@/features/acceso/solicitar-modal';
 import { ClimaTab } from '@/features/clima/clima-tab';
@@ -39,6 +39,8 @@ export function FichaCompleta({ campoId }: { campoId: string }) {
   const [tab, setTab] = useState<TabId>('resumen');
   const [modal, setModal] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [mas, setMas] = useState(false);
+  const [gestion, setGestion] = useState(false);
 
   if (status === 'loading') {
     return (
@@ -69,80 +71,59 @@ export function FichaCompleta({ campoId }: { campoId: string }) {
   const { campo, role, expiresAt } = ficha;
   const simple = !campo.modoLotes;
   const puedeEscribir = role === 'responsable' || role === 'editor';
-  const tabs: TabId[] = [
+  // Lo que se usa seguido va en la barra de abajo; el resto, en "Más".
+  const principales: TabId[] = [
     'resumen',
     'lluvias',
-    'clima',
-    'comparar',
-    'labores',
-    'stock',
     ...(simple ? [] : ['lotes' as const]),
-    'suelo',
-    'novedades',
+    'labores',
   ];
+  const secundarias: TabId[] = ['clima', 'comparar', 'stock', 'suelo', 'novedades'];
+  const tabs: TabId[] = [...principales, ...secundarias];
   const active: TabId = tabs.includes(tab) ? tab : 'resumen';
   const dias = expiresAt ? diasRestantes(expiresAt) : null;
+  const irA = (id: TabId) => {
+    setTab(id);
+    setMas(false);
+    setGestion(false);
+    if (typeof window !== 'undefined') window.scrollTo?.({ top: 0 });
+  };
+  const btnHoja =
+    'flex min-h-14 w-full items-center justify-between border-b px-4 py-2 text-left font-semibold last:border-b-0';
 
   return (
-    <main className="mx-auto flex max-w-3xl flex-col gap-4 p-4" data-testid="ficha-completa">
+    <main className="mx-auto flex max-w-3xl flex-col gap-4 p-4 pb-28" data-testid="ficha-completa">
       {fromCache && <OfflineBanner savedAt={savedAt} />}
-      <header className="space-y-1">
-        <h1 className="text-2xl font-semibold">{campo.name}</h1>
-        <p className="text-sm text-tinta-2">
-          <span data-testid="rol">{t(`rol.${role}`)}</span>
-          {dias !== null && <span data-testid="vencimiento"> · {t('vence', { dias })}</span>}
-          {dias === null && <span> · {t('sinVencimiento')}</span>}
-        </p>
-        <div className="pt-1">
-          <Link
-            href={paths.climaZona(campoId)}
-            className="inline-flex min-h-12 items-center justify-center rounded border-[1.5px] border-linea-fuerte bg-superficie px-4 py-2 font-semibold text-sm"
-            data-testid="ver-pronostico"
-          >
-            {t('verPronostico')}
-          </Link>
+      <header className="flex items-start gap-2">
+        <div className="min-w-0 flex-1 space-y-1">
+          <h1 className="text-2xl font-semibold">{campo.name}</h1>
+          <p className="text-sm text-tinta-2">
+            <span data-testid="rol">{t(`rol.${role}`)}</span>
+            {dias !== null && <span data-testid="vencimiento"> · {t('vence', { dias })}</span>}
+            {dias === null && <span> · {t('sinVencimiento')}</span>}
+          </p>
         </div>
-        {role === 'responsable' && (
-          <div className="flex flex-wrap gap-2 pt-1">
-            <Link
-              href={`${paths.campoAccesos(campoId)}?invitar=1`}
-              className="inline-flex min-h-12 items-center justify-center rounded bg-cultivo px-4 py-2 font-semibold text-sm text-white"
-              data-testid="invitar"
-            >
-              {t('invitar')}
-            </Link>
-            <Link
-              href={paths.campoEditar(campoId)}
-              className="inline-flex min-h-12 items-center justify-center rounded border-[1.5px] border-linea-fuerte bg-superficie px-4 py-2 font-semibold text-sm"
-            >
-              {t('editar')}
-            </Link>
-            <Link
-              href={paths.campoAccesos(campoId)}
-              className="inline-flex min-h-12 items-center justify-center rounded border-[1.5px] border-linea-fuerte bg-superficie px-4 py-2 font-semibold text-sm"
-            >
-              {t('accesos')}
-            </Link>
-            <Link
-              href={paths.campoInforme(campoId)}
-              className="inline-flex min-h-12 items-center justify-center rounded border-[1.5px] border-linea-fuerte bg-superficie px-4 py-2 font-semibold text-sm"
-              data-testid="informe"
-            >
-              {t('informe')}
-            </Link>
-          </div>
-        )}
+        <button
+          type="button"
+          aria-label={t('gestionar')}
+          aria-haspopup="dialog"
+          onClick={() => setGestion(true)}
+          className="inline-flex size-12 shrink-0 items-center justify-center rounded border-[1.5px] border-linea-fuerte bg-superficie text-xl font-bold"
+          data-testid="gestionar"
+        >
+          ⋯
+        </button>
       </header>
 
       <Bienvenida campoName={campo.name} role={role} />
 
       {expiresAt && vencePronto(expiresAt) && (
-        <section className="rounded border border-aviso-borde bg-aviso p-3 text-sm text-tinta">
-          <p>{t('venceAviso', { dias: dias ?? 0 })}</p>
+        <section className="flex items-center gap-3 rounded border border-aviso-borde bg-aviso p-3 text-sm text-tinta">
+          <p className="flex-1">{t('venceAviso', { dias: dias ?? 0 })}</p>
           <button
             type="button"
             onClick={() => setModal(true)}
-            className="mt-2 inline-flex min-h-12 items-center justify-center rounded bg-cultivo px-4 py-2 font-semibold text-white"
+            className="inline-flex min-h-12 items-center justify-center rounded bg-cultivo px-4 py-2 font-semibold text-white"
           >
             {t('pedirExtension')}
           </button>
@@ -154,26 +135,9 @@ export function FichaCompleta({ campoId }: { campoId: string }) {
         </p>
       )}
 
-      <div role="tablist" aria-label={t('pestanas')} className="flex flex-wrap gap-x-1 border-b">
-        {tabs.map((id) => (
-          <button
-            key={id}
-            type="button"
-            role="tab"
-            id={`tab-${id}`}
-            aria-selected={active === id}
-            aria-controls={`panel-${id}`}
-            onClick={() => setTab(id)}
-            className={`min-h-14 px-3 py-2 text-sm ${active === id ? 'border-b-2 border-cultivo font-medium' : 'text-tinta-2'}`}
-          >
-            {t(`tabs.${id}`)}
-          </button>
-        ))}
-      </div>
-
       <section role="tabpanel" id={`panel-${active}`} aria-labelledby={`tab-${active}`}>
         {active === 'resumen' && (
-          <ResumenTab ficha={ficha} puedeDividir={simple && role === 'responsable'} />
+          <ResumenTab ficha={ficha} puedeDividir={simple && role === 'responsable'} onIr={irA} />
         )}
         {active === 'lluvias' && <LluviasTab ficha={ficha} puedeEscribir={puedeEscribir} />}
         {active === 'clima' && <ClimaTab campoId={campoId} />}
@@ -202,6 +166,84 @@ export function FichaCompleta({ campoId }: { campoId: string }) {
         {active === 'novedades' && <NovedadesTab ficha={ficha} mostrarLote={!simple} />}
       </section>
 
+      <div
+        role="tablist"
+        aria-label={t('pestanas')}
+        className="fixed inset-x-0 bottom-0 z-40 flex border-t-[1.5px] bg-superficie px-1 pb-2 pt-1"
+      >
+        {principales.map((id) => (
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            id={`tab-${id}`}
+            aria-selected={active === id}
+            aria-controls={`panel-${id}`}
+            onClick={() => irA(id)}
+            className={`min-h-14 flex-1 px-1 text-sm ${active === id ? 'font-semibold text-cultivo' : 'text-tinta-2'}`}
+          >
+            {t(`tabs.${id}`)}
+          </button>
+        ))}
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          onClick={() => setMas(true)}
+          className={`min-h-14 flex-1 px-1 text-sm ${secundarias.includes(active) ? 'font-semibold text-cultivo' : 'text-tinta-2'}`}
+          data-testid="mas"
+        >
+          {secundarias.includes(active) ? t(`tabs.${active}`) : t('mas')}
+        </button>
+      </div>
+
+      {mas && (
+        <Hoja titulo={t('masTitulo')} cerrar={t('cerrar')} onClose={() => setMas(false)}>
+          <div className="overflow-hidden rounded border-[1.5px] bg-superficie">
+            {secundarias.map((id) => (
+              <button key={id} type="button" onClick={() => irA(id)} className={btnHoja}>
+                {t(`tabs.${id}`)}
+                <span aria-hidden="true">›</span>
+              </button>
+            ))}
+          </div>
+        </Hoja>
+      )}
+
+      {gestion && (
+        <Hoja titulo={t('gestionar')} cerrar={t('cerrar')} onClose={() => setGestion(false)}>
+          <div className="overflow-hidden rounded border-[1.5px] bg-superficie">
+            <Link href={paths.climaZona(campoId)} className={btnHoja} data-testid="ver-pronostico">
+              {t('verPronostico')}
+              <span aria-hidden="true">›</span>
+            </Link>
+            {role === 'responsable' && (
+              <>
+                <Link
+                  href={`${paths.campoAccesos(campoId)}?invitar=1`}
+                  className={btnHoja}
+                  data-testid="invitar"
+                >
+                  {t('invitar')}
+                  <span aria-hidden="true">›</span>
+                </Link>
+                <Link href={paths.campoEditar(campoId)} className={btnHoja}>
+                  {t('editar')}
+                  <span aria-hidden="true">›</span>
+                </Link>
+                <Link href={paths.campoAccesos(campoId)} className={btnHoja}>
+                  {t('accesos')}
+                  <span aria-hidden="true">›</span>
+                </Link>
+                <Link href={paths.campoInforme(campoId)} className={btnHoja} data-testid="informe">
+                  {t('informe')}
+                  <span aria-hidden="true">›</span>
+                </Link>
+              </>
+            )}
+          </div>
+        </Hoja>
+      )}
+
       {modal && (
         <SolicitarModal
           campoId={campoId}
@@ -215,5 +257,38 @@ export function FichaCompleta({ campoId }: { campoId: string }) {
         />
       )}
     </main>
+  );
+}
+
+/** Hoja que sube desde abajo (celular). Se cierra con Escape, tocando afuera o con "Cerrar". */
+function Hoja({
+  titulo,
+  cerrar,
+  onClose,
+  children,
+}: {
+  titulo: string;
+  cerrar: string;
+  onClose: () => void;
+  children: ReactNode;
+}) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [onClose]);
+  return (
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40">
+      <button type="button" aria-label={cerrar} onClick={onClose} className="absolute inset-0" />
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={titulo}
+        className="relative w-full max-w-3xl space-y-3 rounded-t-2xl bg-fondo p-4 pb-6"
+      >
+        <h2 className="font-semibold text-lg">{titulo}</h2>
+        {children}
+      </div>
+    </div>
   );
 }

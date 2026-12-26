@@ -164,6 +164,10 @@
     "accesos": "Accesos",
     "informe": "Informe",
     "pestanas": "Secciones de la ficha",
+    "gestionar": "Gestionar el campo",
+    "mas": "Más",
+    "masTitulo": "Más secciones",
+    "cerrar": "Cerrar",
     "tabs": {
       "resumen": "Resumen",
       "lluvias": "Lluvias",
@@ -182,6 +186,7 @@
       "abrirMapa": "Abrir en mapas",
       "contacto": "Contacto",
       "lluviaCampana": "Lluvia campaña {campana}",
+      "lluviaDetalle": "Tocá para ver el detalle de lluvias",
       "lotes": "Lotes",
       "novedades": "Novedades recientes",
       "dividir": "Dividir el campo en lotes",

@@ -28,8 +28,11 @@ const td = 'px-2 py-1';
 export function ResumenTab({
   ficha,
   puedeDividir = false,
+  onIr,
 }: {
   ficha: Ficha;
+  /** Pasa a otra sección de la ficha (tarjeta de lluvia y filas de lotes/novedades). */
+  onIr?: (tab: 'lluvias' | 'lotes' | 'novedades') => void;
   /** Responsable de un campo en modo simple: se le ofrece pasar a lotes. */
   puedeDividir?: boolean;
 }) {
@@ -39,12 +42,18 @@ export function ResumenTab({
   const total = acumulados.actual.reduce((a, s) => a + s.total.mmTotal, 0);
   return (
     <div className="space-y-4" data-testid="tab-resumen">
-      <CampoMapaLazy
-        nombre={campo.name}
-        location={campo.location}
-        lotes={lotesVisibles(ficha)}
-        className="h-56 w-full rounded"
-      />
+      <button
+        type="button"
+        onClick={() => onIr?.('lluvias')}
+        className="block w-full rounded border-[1.5px] border-lluvia/40 bg-lluvia/10 p-4 text-left"
+        data-testid="resumen-lluvia"
+      >
+        <span className="block text-sm font-semibold">
+          {t('lluviaCampana', { campana: acumulados.campanaActual })}
+        </span>
+        <span className="block font-semibold text-4xl text-lluvia">{Math.round(total)} mm</span>
+        <span className="block text-sm text-tinta-2">{t('lluviaDetalle')}</span>
+      </button>
       {campo.contactoTelefono && (
         <section className="space-y-1">
           <h2 className="text-sm text-tinta-2">{t('contacto')}</h2>
@@ -56,6 +65,12 @@ export function ResumenTab({
           />
         </section>
       )}
+      <CampoMapaLazy
+        nombre={campo.name}
+        location={campo.location}
+        lotes={lotesVisibles(ficha)}
+        className="h-56 w-full rounded"
+      />
       <dl className="grid grid-cols-2 gap-3 text-sm">
         <Dato label={t('ubicacion')} value={[campo.localidad, zona].filter(Boolean).join(' · ')} />
         <Dato label={t('superficie')} value={`${campo.superficieHa} ha`} />
@@ -73,13 +88,20 @@ export function ResumenTab({
         {campo.contactoNombre && !campo.contactoTelefono && (
           <Dato label={t('contacto')} value={campo.contactoNombre} />
         )}
-        <Dato
-          label={t('lluviaCampana', { campana: acumulados.campanaActual })}
-          value={`${Math.round(total)} mm`}
-        />
-        <Dato label={t('lotes')} value={String(lotesVisibles(ficha).length)} />
-        <Dato label={t('novedades')} value={String(ficha.ultimasNovedades.length)} />
       </dl>
+      <div className="overflow-hidden rounded border-[1.5px] bg-superficie">
+        <FilaIr
+          label={t('lotes')}
+          value={String(lotesVisibles(ficha).length)}
+          onClick={campo.modoLotes && onIr ? () => onIr('lotes') : undefined}
+          borde
+        />
+        <FilaIr
+          label={t('novedades')}
+          value={String(ficha.ultimasNovedades.length)}
+          onClick={onIr ? () => onIr('novedades') : undefined}
+        />
+      </div>
       {puedeDividir && (
         <section className="space-y-2 rounded border-[1.5px] bg-superficie p-3 text-sm">
           <p>{t('dividirAyuda')}</p>
@@ -89,6 +111,39 @@ export function ResumenTab({
         </section>
       )}
     </div>
+  );
+}
+
+function FilaIr({
+  label,
+  value,
+  onClick,
+  borde = false,
+}: {
+  label: string;
+  value: string;
+  onClick?: () => void;
+  borde?: boolean;
+}) {
+  if (!onClick) {
+    return (
+      <div
+        className={`flex min-h-14 w-full items-center justify-between px-4 ${borde ? 'border-b' : ''}`}
+      >
+        <span className="font-semibold">{label}</span>
+        <span className="font-semibold">{value}</span>
+      </div>
+    );
+  }
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`flex min-h-14 w-full items-center justify-between px-4 text-left ${borde ? 'border-b' : ''}`}
+    >
+      <span className="font-semibold">{label}</span>
+      <span className="font-semibold">{value} ›</span>
+    </button>
   );
 }
 
