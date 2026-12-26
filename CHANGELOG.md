@@ -1,3 +1,10 @@
+## [0.17.0](https://github.com/vazqueztomas/red-de-campos/compare/v0.16.0...v0.17.0) (2026-12-26)
+
+### Features
+
+* **ndvi:** paint green index inside the lot to spot patches ([#62](https://github.com/vazqueztomas/red-de-campos/issues/62)) ([62ac809](https://github.com/vazqueztomas/red-de-campos/commit/62ac809200b185dbb1ad391ad9aa3563637f1e0e))
+* **web:** add fullscreen button to maps ([#61](https://github.com/vazqueztomas/red-de-campos/issues/61)) ([b9fbb8e](https://github.com/vazqueztomas/red-de-campos/commit/b9fbb8e13f76ed7969d7a671c70ba36ed2b364cf))
+
 ## [0.16.0](https://github.com/vazqueztomas/red-de-campos/compare/v0.15.0...v0.16.0) (2026-12-26)
 
 ### Features
