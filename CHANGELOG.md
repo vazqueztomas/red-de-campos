@@ -1,3 +1,9 @@
+## [0.15.0](https://github.com/vazqueztomas/red-de-campos/compare/v0.14.0...v0.15.0) (2026-12-26)
+
+### Features
+
+* **ndvi:** show satellite green index per lot from Sentinel-2 ([#58](https://github.com/vazqueztomas/red-de-campos/issues/58)) ([fbfa4f2](https://github.com/vazqueztomas/red-de-campos/commit/fbfa4f2913622965c7d4a9d55df1929e4cbd08b7))
+
 ## [0.14.0](https://github.com/vazqueztomas/red-de-campos/compare/v0.13.0...v0.14.0) (2026-12-26)
 
 ### Features
