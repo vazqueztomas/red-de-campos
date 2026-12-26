@@ -1,3 +1,9 @@
+## [0.18.0](https://github.com/vazqueztomas/red-de-campos/compare/v0.17.0...v0.18.0) (2026-12-26)
+
+### Features
+
+* **pulverizar:** add orientative spraying traffic light from the hourly forecast ([#63](https://github.com/vazqueztomas/red-de-campos/issues/63)) ([1df7df7](https://github.com/vazqueztomas/red-de-campos/commit/1df7df7b12767488d479a13cd0cf862667911f9d))
+
 ## [0.17.0](https://github.com/vazqueztomas/red-de-campos/compare/v0.16.0...v0.17.0) (2026-12-26)
 
 ### Features
