@@ -1,3 +1,9 @@
+## [0.16.0](https://github.com/vazqueztomas/red-de-campos/compare/v0.15.0...v0.16.0) (2026-12-26)
+
+### Features
+
+* **web:** show roads and place names over the satellite map ([#59](https://github.com/vazqueztomas/red-de-campos/issues/59)) ([8d9293a](https://github.com/vazqueztomas/red-de-campos/commit/8d9293a0ed5baa2f704e0707d41f12a886e72d90))
+
 ## [0.15.0](https://github.com/vazqueztomas/red-de-campos/compare/v0.14.0...v0.15.0) (2026-12-26)
 
 ### Features

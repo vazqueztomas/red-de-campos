@@ -30,6 +30,11 @@ export interface MapProviders {
   provider: MapProviderId;
   base: RasterProvider;
   satellite: RasterProvider;
+  /**
+   * Capas transparentes de referencia (rutas y nombres) que se dibujan sobre el satélite, en
+   * orden. Vacío con una URL satelital propia (se asume que ya trae sus rutas).
+   */
+  satelliteOverlays: RasterProvider[];
 }
 
 export interface MapEnv {
@@ -50,6 +55,9 @@ export const ARCGIS_IMAGERY =
   'https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer';
 /** Estilo por defecto: `arcgis/outdoor` (relieve, caminos rurales y agua; útil en el campo). */
 export const DEFAULT_ARCGIS_STYLE = 'arcgis/outdoor';
+
+const ARCGIS_REFERENCE = 'Reference';
+const ESRI_DEV_SERVER = 'https://server.arcgisonline.com/ArcGIS/rest/services';
 
 const OSM_DEV_TILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 const OSM_ATTRIBUTION =
@@ -122,5 +130,25 @@ export function resolveMapProviders(env: MapEnv): MapProviders {
     };
   }
 
-  return { provider: customBase ? 'custom' : key ? 'arcgis' : 'dev', base, satellite };
+  // Rutas (World_Transportation) y nombres de lugares/límites sobre el satélite. Esri las dibuja
+  // más detalladas a medida que se acerca el zoom.
+  const overlayBase = key
+    ? `https://ibasemaps-api.arcgis.com/arcgis/rest/services/${ARCGIS_REFERENCE}`
+    : `${ESRI_DEV_SERVER}/${ARCGIS_REFERENCE}`;
+  const overlay = (service: string): RasterProvider => ({
+    tiles: [`${overlayBase}/${service}/MapServer/tile/{z}/{y}/{x}${token}`],
+    tileSize: 256,
+    maxzoom: 19,
+    attribution: IMAGERY_ATTRIBUTION,
+  });
+  const satelliteOverlays = customSat
+    ? []
+    : [overlay('World_Transportation'), overlay('World_Boundaries_and_Places')];
+
+  return {
+    provider: customBase ? 'custom' : key ? 'arcgis' : 'dev',
+    base,
+    satellite,
+    satelliteOverlays,
+  };
 }
