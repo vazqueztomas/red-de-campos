@@ -555,6 +555,10 @@ export function Landing() {
               visual={<MockInforme />}
             />
             <Tarjeta
+              title="Resumen semanal en PDF"
+              text="Cada lunes te avisamos que ya está el resumen de la semana que pasó: la lluvia día por día y las novedades, en un PDF de una página. Lo abrís desde el aviso, lo descargás o lo compartís por WhatsApp. Se arma al abrirlo, y también podés pedir las últimas ocho semanas."
+            />
+            <Tarjeta
               title="Novedades con foto"
               text="Responsable, editores y lectores dejan lo que ven en el campo: un camino cortado, una tranquera rota, el estado de un lote."
               visual={<MockNovedad />}

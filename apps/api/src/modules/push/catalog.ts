@@ -108,6 +108,13 @@ export function pushPayloadFor(type: string, p: Record<string, unknown>): PushPa
         url: campoId ? `/campos/${campoId}/completa` : '/notificaciones',
         tag: `labor:${campoId}`,
       };
+    case 'resumen_semanal':
+      return {
+        title: `Resumen semanal de ${campo}`,
+        body: str(p.resumen) || 'Ya está el resumen de la semana que pasó',
+        url: campoId ? `/campos/${campoId}/informe` : '/notificaciones',
+        tag: `resumen:${campoId}`,
+      };
     default:
       return null;
   }

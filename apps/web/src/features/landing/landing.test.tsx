@@ -97,3 +97,10 @@ describe('HomeGate', () => {
     expect(screen.getByText('inicio')).toBeTruthy();
   });
 });
+
+describe('Landing: resumen semanal', () => {
+  it('muestra el resumen semanal en PDF como función disponible', () => {
+    renderEs(<Landing />);
+    expect(screen.getByRole('heading', { name: /Resumen semanal en PDF/ })).toBeTruthy();
+  });
+});
