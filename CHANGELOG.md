@@ -1,3 +1,9 @@
+## [0.13.0](https://github.com/vazqueztomas/red-de-campos/compare/v0.12.0...v0.13.0) (2026-12-26)
+
+### Features
+
+* **informes:** weekly PDF summary of each field with a Monday notice ([#56](https://github.com/vazqueztomas/red-de-campos/issues/56)) ([1d70e78](https://github.com/vazqueztomas/red-de-campos/commit/1d70e780e71867f58d4c8437b32e8c290af6a07e))
+
 ## [0.12.0](https://github.com/vazqueztomas/red-de-campos/compare/v0.11.0...v0.12.0) (2026-12-24)
 
 ### Features
