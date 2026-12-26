@@ -693,3 +693,46 @@ export function MockZona() {
     </Screen>
   );
 }
+
+export function MockPulverizar() {
+  const horas: Array<[string, 'verde' | 'amarillo' | 'rojo']> = [
+    ['9', 'rojo'],
+    ['10', 'amarillo'],
+    ['11', 'verde'],
+    ['12', 'verde'],
+    ['13', 'verde'],
+    ['14', 'amarillo'],
+    ['15', 'rojo'],
+    ['16', 'rojo'],
+  ];
+  const color = { verde: 'bg-green-600', amarillo: 'bg-yellow-400', rojo: 'bg-red-600' } as const;
+  return (
+    <Screen
+      label="Ejemplo del semáforo para pulverizar: ahora en amarillo, con cuidado, por viento de 17 kilómetros por hora; la próxima ventana buena es de 11 a 14 horas."
+      title="El Ombú · Semáforo para pulverizar"
+    >
+      <div className={card}>
+        <span className="flex items-center gap-2">
+          <span aria-hidden="true" className="size-6 rounded-full bg-yellow-400" />
+          <span className="font-bold">Con cuidado</span>
+        </span>
+        <span className="mt-2 block text-xs">
+          Viento 17 km/h: las gotas pueden derivar a otros lotes
+        </span>
+        <span className="block text-xs">Lluvia 0 mm · Humedad 70 % · 22 °C: bien</span>
+        <span className="mt-2 flex gap-0.5" aria-hidden="true">
+          {horas.map(([h, n]) => (
+            <span key={h} className="flex flex-1 flex-col items-center gap-0.5">
+              <span className={`h-5 w-full rounded-sm ${color[n]}`} />
+              <span className="text-[9px] text-tinta-2">{h}</span>
+            </span>
+          ))}
+        </span>
+        <span className="mt-2 block text-xs font-bold">Próxima ventana buena: 11 a 14 h</span>
+        <span className="block text-[10px] text-tinta-2">
+          Orientativo, no reemplaza a tu asesor
+        </span>
+      </div>
+    </Screen>
+  );
+}

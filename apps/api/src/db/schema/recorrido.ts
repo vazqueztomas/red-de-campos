@@ -19,7 +19,7 @@ export const rutaCache = pgTable('ruta_cache', {
 export const pronosticoCache = pgTable('pronostico_cache', {
   /** `metno:lat,lng` del centro de la celda. */
   key: text('key').primaryKey(),
-  /** `[{ fecha: 'YYYY-MM-DDTHH:00Z', mm }]` por tramos de 6 h. */
-  data: jsonb('data').notNull().$type<Array<{ t: string; mm: number }>>(),
+  /** `[{ t, mm }]` por tramos de 6 h; con clave `…:horas:…`, las horas del semáforo de pulverizar. */
+  data: jsonb('data').notNull().$type<unknown>(),
   fetchedAt: timestamp('fetched_at', { withTimezone: true }).notNull(),
 });

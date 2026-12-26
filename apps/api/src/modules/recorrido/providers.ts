@@ -1,4 +1,5 @@
 import type { PronosticoFuenteDto } from '@campos/shared/recorrido';
+import type { HoraPronostico } from '../pulverizar/semaforo';
 
 export interface Pt {
   lat: number;
@@ -30,6 +31,8 @@ export interface ForecastProvider {
   /** Centro de la celda que contiene al punto: al proveedor nunca se le pasa la ubicación exacta. */
   celdaDe(p: Pt): Pt;
   fetch(celda: Pt): Promise<TramoLluvia[]>;
+  /** Pronóstico hora por hora (viento, humedad, temperatura, lluvia) para el semáforo de pulverizar. */
+  fetchHoras?(celda: Pt): Promise<HoraPronostico[]>;
 }
 
 export interface RecorridoProviders {
@@ -143,9 +146,44 @@ interface MetnoResponse {
   properties?: {
     timeseries?: Array<{
       time: string;
-      data?: { next_6_hours?: { details?: { precipitation_amount?: number } } };
+      data?: {
+        instant?: {
+          details?: {
+            air_temperature?: number;
+            relative_humidity?: number;
+            wind_speed?: number;
+          };
+        };
+        next_1_hours?: { details?: { precipitation_amount?: number } };
+        next_6_hours?: { details?: { precipitation_amount?: number } };
+      };
     }>;
   };
+}
+
+/** Horas sueltas (las que traen `next_1_hours`; después MET pasa a tramos de 6 h). Viento m/s → km/h. */
+export function parseMetnoHoras(body: MetnoResponse): HoraPronostico[] {
+  const out: HoraPronostico[] = [];
+  for (const e of body.properties?.timeseries ?? []) {
+    const d = e.data?.instant?.details;
+    const mm = e.data?.next_1_hours?.details?.precipitation_amount;
+    if (!d || typeof mm !== 'number') continue;
+    if (
+      typeof d.wind_speed !== 'number' ||
+      typeof d.relative_humidity !== 'number' ||
+      typeof d.air_temperature !== 'number'
+    ) {
+      continue;
+    }
+    out.push({
+      t: e.time,
+      vientoKmh: Math.round(d.wind_speed * 3.6 * 10) / 10,
+      humedad: d.relative_humidity,
+      temp: d.air_temperature,
+      mm,
+    });
+  }
+  return out;
 }
 
 /** Tramos de 6 h que empiezan a las 00, 06, 12 y 18 UTC (sin superponerse). */
@@ -170,17 +208,23 @@ export interface MetnoOptions {
 export function createMetnoForecast(opts: MetnoOptions): ForecastProvider {
   const doFetch = opts.fetch ?? fetch;
   const url = opts.url ?? METNO_URL;
+  async function pedir(celda: Pt): Promise<MetnoResponse> {
+    const res = await doFetch(`${url}?lat=${celda.lat}&lon=${celda.lng}`, {
+      headers: { 'User-Agent': opts.userAgent, Accept: 'application/json' },
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    if (!res.ok) throw new Error(`MET Norway respondió ${res.status}`);
+    return (await res.json()) as MetnoResponse;
+  }
   return {
     id: 'metno',
     fuente: METNO_FUENTE,
     celdaDe: (p) => ({ lat: roundTo(p.lat, CELDA), lng: roundTo(p.lng, CELDA) }),
     async fetch(celda) {
-      const res = await doFetch(`${url}?lat=${celda.lat}&lon=${celda.lng}`, {
-        headers: { 'User-Agent': opts.userAgent, Accept: 'application/json' },
-        signal: AbortSignal.timeout(TIMEOUT_MS),
-      });
-      if (!res.ok) throw new Error(`MET Norway respondió ${res.status}`);
-      return parseMetno((await res.json()) as MetnoResponse);
+      return parseMetno(await pedir(celda));
+    },
+    async fetchHoras(celda) {
+      return parseMetnoHoras(await pedir(celda));
     },
   };
 }
