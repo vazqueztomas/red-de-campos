@@ -4,6 +4,7 @@ import { MAX_NOVEDAD_FOTOS } from '@campos/shared/novedades';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { type ChangeEvent, type FormEvent, useEffect, useRef, useState } from 'react';
+import { StickyActions } from '@/components/ui/sticky-actions';
 import { btnPrimary, btnSecondary, inputCls } from '@/features/campo-form/ui';
 import { api } from '@/lib/api';
 import { errorMessage } from '@/lib/error-message';
@@ -153,7 +154,7 @@ function NovedadFormulario({
   if (guardada) {
     return (
       <section className="space-y-3" data-testid="novedad-guardada">
-        <h1 className="text-xl font-semibold">{t('nueva.titulo')}</h1>
+        <h1 className="text-2xl font-semibold">{t('nueva.titulo')}</h1>
         <p role="status">{t('nueva.guardada')}</p>
         <div className="flex flex-wrap gap-3">
           <button type="button" className={btnPrimary} onClick={reset}>
@@ -168,8 +169,8 @@ function NovedadFormulario({
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-4" noValidate>
-      <h1 className="text-xl font-semibold">{t('nueva.titulo')}</h1>
+    <form onSubmit={onSubmit} className="space-y-4 pb-28" noValidate>
+      <h1 className="text-2xl font-semibold">{t('nueva.titulo')}</h1>
       <label className="block">
         <span className="text-sm font-semibold">{t('nueva.fecha')}</span>
         <input
@@ -250,9 +251,11 @@ function NovedadFormulario({
           {error}
         </p>
       )}
-      <button type="submit" className={btnPrimary} disabled={busy || comprimiendo}>
-        {busy ? t('nueva.guardando') : t('nueva.guardar')}
-      </button>
+      <StickyActions>
+        <button type="submit" className={btnPrimary} disabled={busy || comprimiendo}>
+          {busy ? t('nueva.guardando') : t('nueva.guardar')}
+        </button>
+      </StickyActions>
     </form>
   );
 }

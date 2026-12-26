@@ -256,8 +256,11 @@ export function RecorridoScreen({ now }: { now?: Date }) {
   }
 
   return (
-    <main className="mx-auto max-w-2xl p-4">
-      <h1 className="text-2xl">{t('title')}</h1>
+    <main className="mx-auto max-w-2xl p-4 pb-28">
+      <Link href={paths.home()} className="text-sm text-cultivo underline">
+        {tc('nav.home')}
+      </Link>
+      <h1 className="mt-1 text-2xl font-semibold">{t('title')}</h1>
       <p className="mt-1 text-sm text-tinta-2">{t('intro')}</p>
 
       {error && (
@@ -327,7 +330,7 @@ export function RecorridoScreen({ now }: { now?: Date }) {
             </p>
           </section>
 
-          <section className="mt-6">
+          <section className="mt-6 rounded border-[1.5px] bg-superficie p-4">
             <h2 className="text-xl">{t('paso2')}</h2>
             <div className="mt-2 flex flex-col gap-2">
               {(['libre', 'ubicacion'] as const).map((m) => (
@@ -356,15 +359,17 @@ export function RecorridoScreen({ now }: { now?: Date }) {
             )}
           </section>
 
-          <button
-            type="button"
-            data-testid="armar-recorrido"
-            onClick={() => void armar()}
-            disabled={calculando}
-            className="mt-6 flex min-h-16 w-full items-center justify-center rounded bg-cultivo px-4 text-lg font-bold text-white"
-          >
-            {calculando ? t('calculando') : t('armar')}
-          </button>
+          <div className="fixed inset-x-0 bottom-0 z-40 border-t-[1.5px] bg-superficie p-3">
+            <button
+              type="button"
+              data-testid="armar-recorrido"
+              onClick={() => void armar()}
+              disabled={calculando}
+              className="mx-auto flex min-h-14 w-full max-w-2xl items-center justify-center rounded bg-cultivo px-4 text-lg font-bold text-white disabled:opacity-50"
+            >
+              {calculando ? t('calculando') : t('armar')}
+            </button>
+          </div>
           {sinElegir && (
             <p role="alert" className="mt-2 text-sm text-peligro">
               {t('elegiAlMenos')}

@@ -64,7 +64,7 @@ export function CompararTab({ campoId }: { campoId: string }) {
         <h2 className="text-lg font-semibold">{t('titulo')}</h2>
         <p className="text-sm text-tinta-2">{t('intro')}</p>
       </div>
-      <fieldset aria-label={t('vista')} className="flex gap-2">
+      <fieldset aria-label={t('vista')} className="flex gap-2 [&>button]:flex-1">
         {(['campanas', 'lotes'] as const).map((v) => (
           <button
             key={v}
@@ -170,8 +170,11 @@ function Lluvias({ data }: { data: CompararResponse }) {
   const orden = [...data.campanas].sort((a, b) => a.campana.localeCompare(b.campana));
   const previa = (c: CompararCampana) => orden[orden.findIndex((x) => x.campana === c.campana) - 1];
   return (
-    <section className="space-y-3" data-testid="comparar-lluvias">
-      <h3 className="text-base font-semibold">{t('titulo')}</h3>
+    <section
+      className="space-y-3 rounded border-[1.5px] bg-superficie p-4"
+      data-testid="comparar-lluvias"
+    >
+      <h3 className="text-lg font-semibold">{t('titulo')}</h3>
       <Leyenda campanas={data.campanas} />
       <MensualChart campanas={data.campanas} normal={data.normal} />
       {data.normal ? (
@@ -227,8 +230,11 @@ function Cultivos({ data }: { data: CompararResponse }) {
   const t = useTranslations('comparar.cultivos');
   const campanas = [...data.campanas].map((c) => c.campana);
   return (
-    <section className="space-y-3" data-testid="comparar-cultivos">
-      <h3 className="text-base font-semibold">{t('titulo')}</h3>
+    <section
+      className="space-y-3 rounded border-[1.5px] bg-superficie p-4"
+      data-testid="comparar-cultivos"
+    >
+      <h3 className="text-lg font-semibold">{t('titulo')}</h3>
       {data.lotes.length === 0 ? (
         <p className="text-sm text-tinta-2">{t('vacio')}</p>
       ) : (
@@ -297,8 +303,11 @@ function Actividad({ data }: { data: CompararResponse }) {
   const items = data.actividad ?? [];
   if (items.length === 0) return null;
   return (
-    <section className="space-y-3" data-testid="comparar-actividad-seccion">
-      <h3 className="text-base font-semibold">{t('titulo')}</h3>
+    <section
+      className="space-y-3 rounded border-[1.5px] bg-superficie p-4"
+      data-testid="comparar-actividad-seccion"
+    >
+      <h3 className="text-lg font-semibold">{t('titulo')}</h3>
       <ActividadTabla items={items} etiquetas={items.map((a) => a.campana)} />
       <p className="text-xs text-tinta-2">{t('explica')}</p>
     </section>
