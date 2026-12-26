@@ -54,8 +54,28 @@ describe('resolveMapProviders', () => {
 describe('buildBaseStyle', () => {
   it('incluye la capa satelital oculta', () => {
     const style = buildBaseStyle(resolveMapProviders({ arcgisApiKey: 'k' }));
-    expect(style.layers.map((l) => l.id)).toEqual(['base', 'satelite']);
-    expect(style.layers[1]).toMatchObject({ layout: { visibility: 'none' } });
+    expect(style.layers.map((l) => l.id)).toEqual([
+      'base',
+      'satelite',
+      'satelite-ref-0',
+      'satelite-ref-1',
+    ]);
+    for (const l of style.layers.slice(1)) {
+      expect(l).toMatchObject({ layout: { visibility: 'none' } });
+    }
+  });
+
+  it('las rutas y nombres usan los servicios de referencia de Esri con token', () => {
+    const p = resolveMapProviders({ arcgisApiKey: 'k' });
+    expect(p.satelliteOverlays.map((o) => o.tiles[0])).toEqual([
+      'https://ibasemaps-api.arcgis.com/arcgis/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}?token=k',
+      'https://ibasemaps-api.arcgis.com/arcgis/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}?token=k',
+    ]);
+  });
+
+  it('con satélite propio no suma capas de referencia', () => {
+    const p = resolveMapProviders({ satelliteUrl: 'https://s.example/{z}/{x}/{y}.jpg' });
+    expect(p.satelliteOverlays).toEqual([]);
   });
 });
 
