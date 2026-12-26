@@ -1,3 +1,9 @@
+## [0.19.0](https://github.com/vazqueztomas/red-de-campos/compare/v0.18.3...v0.19.0) (2026-12-26)
+
+### Features
+
+* **web:** redesign shell, home, search and public pages in Lote style ([#65](https://github.com/vazqueztomas/red-de-campos/issues/65)) ([13a1670](https://github.com/vazqueztomas/red-de-campos/commit/13a167006053467249b727d5bfb60ed846ae64c1))
+
 ## [0.18.3](https://github.com/vazqueztomas/red-de-campos/compare/v0.18.2...v0.18.3) (2026-12-26)
 
 ## [0.18.2](https://github.com/vazqueztomas/red-de-campos/compare/v0.18.1...v0.18.2) (2026-12-26)
