@@ -12,5 +12,6 @@ export * from './profesionales';
 export * from './push';
 export * from './recorrido';
 export * from './social';
+export * from './stock';
 export * from './suelos';
 export * from './visitas';

@@ -18,6 +18,7 @@ import {
   MockProfesionales,
   MockRecorrido,
   MockSolicitud,
+  MockStock,
   MockSuelo,
   MockVisitas,
   MockZona,
@@ -509,6 +510,18 @@ export function Landing() {
             />
             <Funcion
               invertida
+              eyebrow="Stock de insumos"
+              title="Cuánto gasoil, semilla y químico te queda, sin planilla"
+              text="En la pestaña Stock cargás lo que entra y lo que sale de cada insumo (gasoil, semillas, químicos, fertilizantes, alambre) y la app te da el saldo al instante. Sin precios ni contabilidad: solo cantidades."
+              bullets={[
+                'Cada salida puede asignarse a un lote, para saber qué se usó dónde.',
+                'Definís un mínimo por insumo y te marca cuándo queda poco.',
+                'No te deja registrar una salida mayor que lo que hay.',
+                'Hace falta conexión para cargarlo. Solo lo ve quien tiene acceso completo al campo, nunca la vista pública.',
+              ]}
+              visual={<MockStock />}
+            />
+            <Funcion
               eyebrow="Lluvias y pronóstico"
               title="Cuánto llovió en la zona y qué se viene, según dónde mires"
               text="Un mapa con la lluvia acumulada de los últimos 7 o 30 días o de la campaña, armado con lo que cargan los campos que eligieron compartir sus lluvias. Abajo, el pronóstico de los próximos días para tu campo, para otro campo o para el punto del mapa que toques."

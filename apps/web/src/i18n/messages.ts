@@ -21,6 +21,7 @@ import outbox from '../../messages/es-AR/outbox.json';
 import profesionales from '../../messages/es-AR/profesionales.json';
 import recorrido from '../../messages/es-AR/recorrido.json';
 import search from '../../messages/es-AR/search.json';
+import stock from '../../messages/es-AR/stock.json';
 import suelo from '../../messages/es-AR/suelo.json';
 import sueloReferencia from '../../messages/es-AR/sueloReferencia.json';
 import superadmin from '../../messages/es-AR/superadmin.json';
@@ -58,6 +59,7 @@ export const messages = {
   visitas,
   profesionales,
   lote,
+  stock,
 };
 
 export const LOCALE = 'es-AR';
