@@ -1,3 +1,9 @@
+## [0.19.2](https://github.com/vazqueztomas/red-de-campos/compare/v0.19.1...v0.19.2) (2026-12-26)
+
+### Bug Fixes
+
+* **web:** unify mobile titles, landing header and map/satellite selector ([#68](https://github.com/vazqueztomas/red-de-campos/issues/68)) ([38c6018](https://github.com/vazqueztomas/red-de-campos/commit/38c60180d75df85b053996e04dc71845eb3ffbe8))
+
 ## [0.19.1](https://github.com/vazqueztomas/red-de-campos/compare/v0.19.0...v0.19.1) (2026-12-26)
 
 ## [0.19.0](https://github.com/vazqueztomas/red-de-campos/compare/v0.18.3...v0.19.0) (2026-12-26)
