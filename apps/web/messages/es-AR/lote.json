@@ -75,6 +75,22 @@
         "generico": "No se pudo guardar. Probá de nuevo."
       }
     },
-    "lectura": "Podés ver el lote, pero solo el responsable o un editor puede cambiarlo."
+    "lectura": "Podés ver el lote, pero solo el responsable o un editor puede cambiarlo.",
+    "ndvi": {
+      "titulo": "Índice verde (NDVI)",
+      "explicacion": "Qué tan verde y vigoroso está el lote visto desde el satélite. Cerca de 0 es suelo desnudo o rastrojo; cerca de 0,8 es un cultivo en pleno desarrollo. Solo cuenta las imágenes sin nubes.",
+      "sinPoligono": "Para ver el índice verde, dibujá el contorno del lote en el mapa.",
+      "sinDatos": "Todavía no hay imágenes limpias de este lote (con nubes no se puede medir). Se vuelve a buscar solo.",
+      "buscando": "Buscando imágenes nuevas del satélite…",
+      "nivel": {
+        "suelo": "suelo o rastrojo",
+        "bajo": "cultivo naciendo",
+        "medio": "en desarrollo",
+        "alto": "vigor alto"
+      },
+      "imagenDel": "imagen del {fecha}",
+      "limpio": "{pct}% del lote sin nubes",
+      "fuente": "Fuente: {nombre}. Resolución {resolucion}."
+    }
   }
 }

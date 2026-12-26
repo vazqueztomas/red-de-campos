@@ -76,6 +76,8 @@ const EnvSchema = z.object({
   ARCGIS_ROUTING_API_KEY: z.string().min(20).optional(),
   // Pronóstico de lluvia: `metno` (MET Norway, CC BY 4.0, uso comercial permitido) o `off`.
   FORECAST_PROVIDER: z.enum(['metno', 'off']).default('metno'),
+  // Índice verde (NDVI) satelital por lote: `earthsearch` (Sentinel-2 L2A, abierto y sin clave) u `off`.
+  NDVI_PROVIDER: z.enum(['earthsearch', 'off']).default('earthsearch'),
   // Avisos push (Web Push, VAPID). Sin claves los avisos push quedan apagados (`GET /v1/push` →
   // `configured: false`). Generar con `pnpm --filter api push:keys`. `VAPID_SUBJECT`: `mailto:` o https.
   VAPID_PUBLIC_KEY: z.string().min(20).optional(),

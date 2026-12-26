@@ -207,3 +207,11 @@ Todos comparten el mismo Postgres local. Cada agente exporta un `TEST_DB_NS` pro
 - `clima/service.ts`: `estimadaMm` = estimación nueva; antes de `cubreDesde` cae a NASA POWER; después, día sin estimación = sin dato. Las respuestas de clima traen `lluvia` (origen, cantidad de estaciones, distancia mín/máx).
 - `/lluvias/zonas`: el fondo "estimada" son celdas alrededor de las estaciones INTA válidas.
 - PENDIENTE: confirmar con INTA los términos de uso de SIGA antes de monetizar (publicidad/suscripciones). Estaciones con 0 mm todo el mes (Balcarce) y Miramar (753 mm/mes) se filtran por reglas, no a mano.
+
+## Índice verde (NDVI) por lote
+
+- Sección "Índice verde" en la ficha del lote (`apps/web/src/features/lote/ndvi.tsx`); API `GET /v1/lotes/:id/ndvi` (`modules/ndvi`, permiso `campo.read_full`, nunca en la vista pública). Tablas `lote_ndvi` (un valor por día de imagen; `ndvi` null si estaba tapado, para no reprocesar) y `lote_ndvi_estado` (última búsqueda y hash del contorno: si cambia el polígono se descarta la serie).
+- Fuente: Sentinel-2 L2A (Copernicus, abierto, sin clave ni costo) buscado en el catálogo STAC de Earth Search (`earth-search.aws.element84.com`) y leído de los COG públicos en S3 por rangos HTTP con `geotiff`: solo baja los bloques del lote. `NDVI_PROVIDER=earthsearch|off` (default `earthsearch`).
+- Cálculo (`calc.ts`, puro): píxeles de 10 m con centro dentro del polígono (proyectado a UTM con `utm.ts`), limpios según la capa SCL (4 vegetación, 5 suelo); promedio de (NIR-rojo)/(NIR+rojo) con el corrimiento de 1000 de las escenas posteriores al 25/01/2022. Con menos de 50 % del lote limpio, el día queda sin valor.
+- El pedido encola el job `ndvi_sync` si pasaron 2 días (10 escenas por corrida, sigue en otro job); la web vuelve a preguntar mientras `actualizando`. Requiere lote con contorno dibujado (sin polígono: aviso). Probado contra el servicio real el 26/12/2026 (Pergamino, NDVI ≈ 0,49 en diciembre).
+- Node no usa el proxy del sandbox por defecto: para probar a mano en esta máquina, `NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=~/.ccr/ca-bundle.crt`.
