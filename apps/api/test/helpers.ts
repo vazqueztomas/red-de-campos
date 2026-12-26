@@ -59,6 +59,7 @@ export function testConfig(databaseUrl: string): Config {
     API_ORIGIN: 'http://localhost:3001',
     STORAGE_SIGNING_SECRET: 'test-secret',
     FORECAST_PROVIDER: 'off',
+    NDVI_PROVIDER: 'off',
   };
 }
 

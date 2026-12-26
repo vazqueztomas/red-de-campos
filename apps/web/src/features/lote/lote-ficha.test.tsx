@@ -17,6 +17,23 @@ vi.mock('@/lib/api', async () => {
   return { ...actual, api: (...a: unknown[]) => apiMock(...a) };
 });
 
+const FUENTE = {
+  nombre: 'Copernicus Sentinel-2',
+  url: 'https://example.test',
+  licencia: 'abierta',
+  resolucion: '10 m',
+};
+let NDVI: unknown = {
+  estado: 'ok',
+  actualizando: false,
+  sincronizadoEn: '2026-12-26T12:00:00Z',
+  fuente: FUENTE,
+  serie: [
+    { fecha: '2026-12-05', ndvi: 0.31, validoPct: 100 },
+    { fecha: '2026-12-20', ndvi: 0.72, validoPct: 88 },
+  ],
+};
+
 const cultivo = (campana: string, nombre: string) => ({
   id: `${campana}-${nombre}`,
   loteId: LOTE_ID,
@@ -54,6 +71,7 @@ function respuestas(access: string) {
         analisis: [],
       };
     }
+    if (path === `/lotes/${LOTE_ID}/ndvi`) return NDVI;
     throw new Error(`inesperado ${path}`);
   });
 }
@@ -61,6 +79,16 @@ function respuestas(access: string) {
 describe('LoteFicha', () => {
   beforeEach(() => {
     apiMock.mockReset();
+    NDVI = {
+      estado: 'ok',
+      actualizando: false,
+      sincronizadoEn: '2026-12-26T12:00:00Z',
+      fuente: FUENTE,
+      serie: [
+        { fecha: '2026-12-05', ndvi: 0.31, validoPct: 100 },
+        { fecha: '2026-12-20', ndvi: 0.72, validoPct: 88 },
+      ],
+    };
   });
   afterEach(cleanup);
 
@@ -81,5 +109,43 @@ describe('LoteFicha', () => {
     await waitFor(() => expect(screen.getByTestId('rotacion-tarjetas')).toBeTruthy());
     expect(screen.queryByText('Guardar cultivo')).toBeNull();
     expect(screen.queryByText('Guardar cambios')).toBeNull();
+  });
+
+  it('muestra el último índice verde con su lectura y el gráfico', async () => {
+    respuestas('responsable');
+    renderEs(<LoteFicha campoId={CAMPO_ID} loteId={LOTE_ID} />);
+    await waitFor(() => expect(screen.getByTestId('ndvi-ultimo')).toBeTruthy());
+    const ultimo = screen.getByTestId('ndvi-ultimo').textContent ?? '';
+    expect(ultimo).toContain('0,72');
+    expect(ultimo).toContain('vigor alto');
+    expect(ultimo).toContain('88% del lote sin nubes');
+    expect(screen.getByTestId('ndvi-grafico')).toBeTruthy();
+  });
+
+  it('avisa cuando el lote no tiene contorno', async () => {
+    NDVI = {
+      estado: 'sin_poligono',
+      actualizando: false,
+      sincronizadoEn: null,
+      fuente: FUENTE,
+      serie: [],
+    };
+    respuestas('lector');
+    renderEs(<LoteFicha campoId={CAMPO_ID} loteId={LOTE_ID} />);
+    await waitFor(() => expect(screen.getByTestId('ndvi-sin-poligono')).toBeTruthy());
+  });
+
+  it('con la fuente apagada no muestra la sección', async () => {
+    NDVI = {
+      estado: 'apagado',
+      actualizando: false,
+      sincronizadoEn: null,
+      fuente: FUENTE,
+      serie: [],
+    };
+    respuestas('lector');
+    renderEs(<LoteFicha campoId={CAMPO_ID} loteId={LOTE_ID} />);
+    await waitFor(() => expect(screen.getByTestId('lote-ficha-listo')).toBeTruthy());
+    expect(screen.queryByTestId('ndvi')).toBeNull();
   });
 });

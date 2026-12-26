@@ -7,6 +7,7 @@ export * from './identity';
 export * from './labores';
 export * from './lluvia-estimada';
 export * from './lluvias';
+export * from './ndvi';
 export * from './ops';
 export * from './profesionales';
 export * from './push';

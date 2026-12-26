@@ -550,6 +550,58 @@ export function MockLabores() {
   );
 }
 
+export function MockNdvi() {
+  const puntos = [
+    ['5 nov', 0.18],
+    ['20 nov', 0.31],
+    ['5 dic', 0.52],
+    ['20 dic', 0.74],
+  ] as const;
+  const x = (i: number) => 20 + i * 86;
+  const y = (v: number) => 90 - v * 80;
+  return (
+    <Screen
+      label="Ejemplo del índice verde de un lote: el último valor, 0,74, vigor alto, y una línea que sube de 0,18 a 0,74 en cuatro imágenes del satélite."
+      title="Lote 12 · Índice verde"
+    >
+      <div className={card}>
+        <span className="block">
+          <span className="text-2xl font-bold">0,74</span>{' '}
+          <span className="font-bold">vigor alto</span>
+        </span>
+        <span className="block text-xs text-tinta-2">
+          imagen del 20 dic · 92 % del lote sin nubes
+        </span>
+        <svg viewBox="0 0 300 110" className="mt-2 w-full text-cultivo" aria-hidden="true">
+          <line x1="20" x2="280" y1={y(0)} y2={y(0)} stroke="currentColor" opacity="0.2" />
+          <line x1="20" x2="280" y1={y(1)} y2={y(1)} stroke="currentColor" opacity="0.2" />
+          <path
+            d={puntos.map(([, v], i) => `${i ? 'L' : 'M'}${x(i)},${y(v)}`).join(' ')}
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.5"
+          />
+          {puntos.map(([f, v], i) => (
+            <g key={f}>
+              <circle cx={x(i)} cy={y(v)} r="3.5" fill="currentColor" />
+              <text
+                x={x(i)}
+                y="106"
+                textAnchor="middle"
+                fontSize="9"
+                fill="currentColor"
+                opacity="0.7"
+              >
+                {f}
+              </text>
+            </g>
+          ))}
+        </svg>
+      </div>
+    </Screen>
+  );
+}
+
 export function MockStock() {
   const insumos = [
     ['Gasoil', '250 l', 'Stock bajo: mínimo 300 l'],

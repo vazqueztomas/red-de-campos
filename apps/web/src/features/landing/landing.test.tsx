@@ -82,6 +82,16 @@ describe('calendario de labores', () => {
   });
 });
 
+describe('índice verde satelital', () => {
+  it('se muestra como función disponible, con su ejemplo', () => {
+    renderEs(<Landing />);
+    expect(
+      screen.getByRole('heading', { name: /cómo viene cada lote desde el satélite/ }),
+    ).toBeTruthy();
+    expect(screen.getByRole('img', { name: /Ejemplo del índice verde de un lote/ })).toBeTruthy();
+  });
+});
+
 describe('stock de insumos', () => {
   it('se muestra como función disponible, con su ejemplo', () => {
     renderEs(<Landing />);

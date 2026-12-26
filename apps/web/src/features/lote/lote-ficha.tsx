@@ -12,6 +12,7 @@ import { campanaDefault, parseNum } from '@/features/carga/util';
 import { api } from '@/lib/api';
 import { errorMessage } from '@/lib/error-message';
 import { paths } from '@/lib/routes';
+import { IndiceVerde } from './ndvi';
 
 export interface LoteFichaData {
   lote: FichaLote;
@@ -88,6 +89,7 @@ function LoteFichaContenido({
         )}
         {!escribe && <p className="text-sm text-tinta-2">{t('lectura')}</p>}
       </header>
+      <IndiceVerde loteId={loteId} />
       <Rotacion data={data} escribe={escribe} onCambio={cargar} />
       <Suelo data={data} campoId={campoId} escribe={escribe} onCambio={cargar} />
       <Config lote={lote} escribe={escribe} onCambio={cargar} />

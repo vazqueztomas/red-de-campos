@@ -14,6 +14,7 @@ import {
   MockLluvia,
   MockLote,
   MockLotes,
+  MockNdvi,
   MockNovedad,
   MockProfesionales,
   MockRecorrido,
@@ -510,6 +511,18 @@ export function Landing() {
             />
             <Funcion
               invertida
+              eyebrow="Índice verde satelital"
+              title="Mirá cómo viene cada lote desde el satélite, sin pisar el campo"
+              text="Dibujás el contorno del lote y Tranquera busca las imágenes del satélite Sentinel-2 y te muestra el índice verde (NDVI): qué tan verde y vigoroso está el cultivo, con su evolución en el tiempo."
+              bullets={[
+                'Una imagen nueva cada unos 5 días, con 10 metros de detalle: se ven diferencias entre lotes y de una semana a otra.',
+                'Solo cuentan las imágenes sin nubes ni sombras: te decimos de qué parte del lote es cada medición.',
+                'Es un promedio del lote, una guía para saber dónde ir a mirar, no reemplaza el recorrido.',
+                'Datos abiertos de Copernicus (Sentinel-2). Lo ve quien tiene acceso completo al campo, nunca la vista pública.',
+              ]}
+              visual={<MockNdvi />}
+            />
+            <Funcion
               eyebrow="Stock de insumos"
               title="Cuánto gasoil, semilla y químico te queda, sin planilla"
               text="En la pestaña Stock cargás lo que entra y lo que sale de cada insumo (gasoil, semillas, químicos, fertilizantes, alambre) y la app te da el saldo al instante. Sin precios ni contabilidad: solo cantidades."
@@ -522,6 +535,7 @@ export function Landing() {
               visual={<MockStock />}
             />
             <Funcion
+              invertida
               eyebrow="Lluvias y pronóstico"
               title="Cuánto llovió en la zona y qué se viene, según dónde mires"
               text="Un mapa con la lluvia acumulada de los últimos 7 o 30 días o de la campaña, armado con lo que cargan los campos que eligieron compartir sus lluvias. Abajo, el pronóstico de los próximos días para tu campo, para otro campo o para el punto del mapa que toques."
