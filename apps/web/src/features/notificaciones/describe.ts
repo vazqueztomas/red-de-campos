@@ -69,6 +69,12 @@ export function describeNotification(
         values: { campoName, resumen: str(p.resumen) },
         href: campo,
       };
+    case 'resumen_semanal':
+      return {
+        key: 'resumen_semanal',
+        values: { campoName, resumen: str(p.resumen) },
+        href: campoId ? paths.campoInforme(campoId) : null,
+      };
     case 'visita_nueva':
       return {
         key: 'visita_nueva',

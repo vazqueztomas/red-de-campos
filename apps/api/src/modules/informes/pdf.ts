@@ -234,12 +234,38 @@ class Pagina {
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 const etiquetaMes = (p: string) => `${MESES[Number(p.slice(5, 7)) - 1]} ${p.slice(2, 4)}`;
 
-export async function informePdf(d: InformeData): Promise<Uint8Array> {
+const DIAS = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
+
+/** Un valor por día del período (para el resumen semanal), con 0 donde no hay carga. */
+function porDia(d: InformeData, pluviometro: string): { etiqueta: string; valor: number }[] {
+  const out: { etiqueta: string; valor: number }[] = [];
+  const cur = new Date(`${d.periodo.desde}T00:00:00Z`);
+  const fin = new Date(`${d.periodo.hasta}T00:00:00Z`);
+  while (cur <= fin && out.length < 31) {
+    const f = cur.toISOString().slice(0, 10);
+    const mm = (d.lluvias?.filas ?? [])
+      .filter((r) => r.fecha === f && r.pluviometro === pluviometro)
+      .reduce((a, r) => a + r.mm, 0);
+    out.push({
+      etiqueta: `${DIAS[cur.getUTCDay()]} ${f.slice(8)}`,
+      valor: Math.round(mm * 10) / 10,
+    });
+    cur.setUTCDate(cur.getUTCDate() + 1);
+  }
+  return out;
+}
+
+export interface InformePdfOpts {
+  /** Resumen de una semana: barras por día en vez de por mes, y otro título. */
+  semanal?: boolean;
+}
+
+export async function informePdf(d: InformeData, opts: InformePdfOpts = {}): Promise<Uint8Array> {
   const pdf = await PDFDocument.create();
   const font = await pdf.embedFont(StandardFonts.Helvetica);
   const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
   const p = new Pagina(pdf, font, bold);
-  pdf.setTitle(limpiar(`Informe de ${d.campo.nombre}`));
+  pdf.setTitle(limpiar(`${opts.semanal ? 'Resumen semanal' : 'Informe'} de ${d.campo.nombre}`));
   pdf.setProducer('Tranquera');
   pdf.setCreator('Tranquera');
 
@@ -247,7 +273,10 @@ export async function informePdf(d: InformeData): Promise<Uint8Array> {
   p.y -= 6;
   p.texto('TRANQUERA · BETA', { size: 9, bold: true, color: VERDE });
   p.y -= 10;
-  p.texto(`Informe del campo ${d.campo.nombre}`, { size: 22, bold: true });
+  p.texto(`${opts.semanal ? 'Resumen semanal de' : 'Informe del campo'} ${d.campo.nombre}`, {
+    size: 22,
+    bold: true,
+  });
   if (d.esDemo)
     p.texto('DEMO: datos de ejemplo, sin valor real', {
       size: 11,
@@ -277,17 +306,22 @@ export async function informePdf(d: InformeData): Promise<Uint8Array> {
       p.texto('Sin lluvias cargadas en el período.', { color: GRIS });
     for (const s of d.lluvias.series) {
       p.subtitulo(`${s.pluviometro}: ${num(s.totalMm)} mm en ${s.dias} días con lluvia`);
-      p.barras(s.meses.map((m) => ({ etiqueta: etiquetaMes(m.periodo), valor: m.mm })));
-      p.tabla(
-        [
-          { titulo: 'Mes', peso: 2 },
-          { titulo: 'mm', peso: 1, derecha: true },
-          { titulo: 'Días con lluvia', peso: 1, derecha: true },
-        ],
-        s.meses
-          .filter((m) => m.dias > 0 || m.mm > 0)
-          .map((m) => [etiquetaMes(m.periodo), num(m.mm), m.dias]),
+      p.barras(
+        opts.semanal
+          ? porDia(d, s.pluviometro)
+          : s.meses.map((m) => ({ etiqueta: etiquetaMes(m.periodo), valor: m.mm })),
       );
+      if (!opts.semanal)
+        p.tabla(
+          [
+            { titulo: 'Mes', peso: 2 },
+            { titulo: 'mm', peso: 1, derecha: true },
+            { titulo: 'Días con lluvia', peso: 1, derecha: true },
+          ],
+          s.meses
+            .filter((m) => m.dias > 0 || m.mm > 0)
+            .map((m) => [etiquetaMes(m.periodo), num(m.mm), m.dias]),
+        );
     }
     if (d.lluvias.filas.length) {
       p.subtitulo('Detalle de lluvias');

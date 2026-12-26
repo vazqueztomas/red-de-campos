@@ -7,6 +7,7 @@ import { LABORES_CRON, LABORES_DAILY, runLaboresAvisos } from '../labores/avisos
 import { notify } from '../notifications/notify';
 import { tramosDeCelda } from '../pronostico/service';
 import { lluviaPrevista } from '../recorrido/providers';
+import { RESUMEN_CRON, RESUMEN_DAILY, runResumenSemanalAvisos } from '../resumen-semanal/avisos';
 import { SEND_PUSH, type SendPushJob } from './enqueue';
 import { createWebPushSender, type PushSender } from './sender';
 import { deliverPush, getPreferences } from './service';
@@ -129,6 +130,10 @@ export async function registerPush(
   // El aviso de labores también va a la campanita, así que no depende de las claves VAPID.
   await app.jobs.schedule(LABORES_DAILY, LABORES_CRON, async () => {
     await runLaboresAvisos(app);
+  });
+  // El resumen semanal también va a la campanita (y por push si hay dispositivos).
+  await app.jobs.schedule(RESUMEN_DAILY, RESUMEN_CRON, async () => {
+    await runResumenSemanalAvisos(app);
   });
   const sender = opts.sender === undefined ? createWebPushSender(app.config) : opts.sender;
   if (!sender) return;

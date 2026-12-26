@@ -19,6 +19,7 @@ import {
   MockProfesionales,
   MockRecorrido,
   MockSolicitud,
+  MockStock,
   MockSuelo,
   MockVisitas,
   MockZona,
@@ -522,6 +523,19 @@ export function Landing() {
               visual={<MockNdvi />}
             />
             <Funcion
+              eyebrow="Stock de insumos"
+              title="Cuánto gasoil, semilla y químico te queda, sin planilla"
+              text="En la pestaña Stock cargás lo que entra y lo que sale de cada insumo (gasoil, semillas, químicos, fertilizantes, alambre) y la app te da el saldo al instante. Sin precios ni contabilidad: solo cantidades."
+              bullets={[
+                'Cada salida puede asignarse a un lote, para saber qué se usó dónde.',
+                'Definís un mínimo por insumo y te marca cuándo queda poco.',
+                'No te deja registrar una salida mayor que lo que hay.',
+                'Hace falta conexión para cargarlo. Solo lo ve quien tiene acceso completo al campo, nunca la vista pública.',
+              ]}
+              visual={<MockStock />}
+            />
+            <Funcion
+              invertida
               eyebrow="Lluvias y pronóstico"
               title="Cuánto llovió en la zona y qué se viene, según dónde mires"
               text="Un mapa con la lluvia acumulada de los últimos 7 o 30 días o de la campaña, armado con lo que cargan los campos que eligieron compartir sus lluvias. Abajo, el pronóstico de los próximos días para tu campo, para otro campo o para el punto del mapa que toques."
@@ -566,6 +580,10 @@ export function Landing() {
               title="Informe para el banco, el arrendador o el asesor"
               text="El responsable descarga en PDF (o en CSV para planilla) las lluvias, los cultivos, el suelo y las novedades de una campaña o de las fechas que elija. No incluye la ubicación exacta ni teléfonos, y aclara que son datos cargados por el responsable, sin certificación."
               visual={<MockInforme />}
+            />
+            <Tarjeta
+              title="Resumen semanal en PDF"
+              text="Cada lunes te avisamos que ya está el resumen de la semana que pasó: la lluvia día por día y las novedades, en un PDF de una página. Lo abrís desde el aviso, lo descargás o lo compartís por WhatsApp. Se arma al abrirlo, y también podés pedir las últimas ocho semanas."
             />
             <Tarjeta
               title="Novedades con foto"

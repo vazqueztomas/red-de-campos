@@ -602,6 +602,32 @@ export function MockNdvi() {
   );
 }
 
+export function MockStock() {
+  const insumos = [
+    ['Gasoil', '250 l', 'Stock bajo: mínimo 300 l'],
+    ['Semilla de soja DM 46i', '8 bolsas', 'Último movimiento 5 oct'],
+    ['Glifosato', '60 l', 'Último movimiento 16 dic'],
+  ] as const;
+  return (
+    <Screen
+      label="Ejemplo de la pestaña Stock de un campo: una lista de insumos, como gasoil, semilla y glifosato, cada uno con su saldo y un aviso cuando queda poco."
+      title="Stock de insumos"
+    >
+      <ul className="flex flex-col gap-2">
+        {insumos.map(([nombre, saldo, nota]) => (
+          <li key={nombre} className={card}>
+            <span className="flex items-baseline justify-between gap-2 font-bold">
+              {nombre}
+              <span>{saldo}</span>
+            </span>
+            <span className="block text-xs text-tinta-2">{nota}</span>
+          </li>
+        ))}
+      </ul>
+    </Screen>
+  );
+}
+
 export function MockLote() {
   const tarjetas = [
     ['Antecesor', 'Maíz', '2025/26'],

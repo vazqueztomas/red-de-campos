@@ -18,6 +18,8 @@ import {
   consents,
   labores,
   lotes,
+  stockInsumos,
+  stockMovimientos,
   users,
   visitas,
 } from './schema';
@@ -489,6 +491,56 @@ export async function runSeed(db: Db, opts: { now?: Date } = {}): Promise<SeedRe
         ])
         .onConflictDoNothing();
     }
+  }
+
+  // Stock de insumos de El Ombú: gasoil (saldo bajo, para ver el aviso), semilla y herbicida.
+  if (venciendo) {
+    const ins = (n: string, nombre: string, categoria: string, unidad: string, minimo: number) => ({
+      id: `00000000-0000-4000-8000-0000000000c${n}`,
+      campoId: venciendo,
+      nombre,
+      categoria,
+      unidad,
+      minimo: String(minimo),
+      createdBy: u.responsable.id,
+    });
+    await db
+      .insert(stockInsumos)
+      .values([
+        ins('1', 'Gasoil', 'gasoil', 'l', 300),
+        ins('2', 'Semilla de soja DM 46i', 'semillas', 'bolsas', 5),
+        ins('3', 'Glifosato', 'quimicos', 'l', 20),
+      ])
+      .onConflictDoNothing();
+    const dia = (n: number) => new Date(now.getTime() + n * 86_400_000).toISOString().slice(0, 10);
+    const mov = (
+      n: string,
+      i: string,
+      tipo: string,
+      cantidad: number,
+      d: number,
+      nota: string,
+    ) => ({
+      id: `00000000-0000-4000-8000-0000000000d${n}`,
+      campoId: venciendo,
+      insumoId: `00000000-0000-4000-8000-0000000000c${i}`,
+      tipo,
+      cantidad: String(cantidad),
+      fecha: dia(d),
+      nota,
+      createdBy: u.responsable.id,
+    });
+    await db
+      .insert(stockMovimientos)
+      .values([
+        mov('1', '1', 'entrada', 1000, -70, 'Compra a la cooperativa'),
+        mov('2', '1', 'salida', 750, -45, 'Siembra'),
+        mov('3', '2', 'entrada', 40, -65, ''),
+        mov('4', '2', 'salida', 32, -60, 'Siembra lote 1'),
+        mov('5', '3', 'entrada', 100, -30, ''),
+        mov('6', '3', 'salida', 40, -10, 'Barbecho'),
+      ])
+      .onConflictDoNothing();
   }
 
   return { users: Object.keys(u).length, campos: all.length };

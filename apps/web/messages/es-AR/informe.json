@@ -36,5 +36,18 @@
     "forbidden": "No tenés permiso para descargar este informe.",
     "network_error": "Se necesita conexión para descargar el informe.",
     "generico": "No se pudo generar el informe. Probá de nuevo."
+  },
+  "semanal": {
+    "titulo": "Resumen semanal",
+    "intro": "Cada lunes te avisamos que ya está el resumen de la semana que pasó: lluvia día por día y novedades, en un PDF corto. Acá están las últimas semanas; se arman al abrirlas.",
+    "cargando": "Cargando semanas…",
+    "errorLista": "No se pudieron cargar las semanas.",
+    "error": "No se pudo generar el resumen. Probá de nuevo.",
+    "semanaDel": "Semana del {desde} al {hasta}",
+    "enCurso": "en curso",
+    "datos": "{mm} mm de lluvia · {novedades, plural, =0 {sin novedades} one {# novedad} other {# novedades}}",
+    "pdf": "Descargar PDF",
+    "preparando": "Preparando…",
+    "compartir": "Compartir"
   }
 }

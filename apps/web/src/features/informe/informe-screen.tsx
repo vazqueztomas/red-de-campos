@@ -8,6 +8,7 @@ import { btnPrimary, btnSecondary, inputCls } from '@/features/campo-form/ui';
 import { useCampoCarga } from '@/features/carga/use-campo-carga';
 import { API_BASE } from '@/lib/config';
 import { paths } from '@/lib/routes';
+import { ResumenSemanal } from './resumen-semanal';
 
 type Periodo = 'actual' | 'anterior' | 'rango';
 type Formato = 'pdf' | 'csv';
@@ -117,6 +118,7 @@ export function InformeScreen({ campoId }: { campoId: string }) {
     <main className="mx-auto max-w-xl space-y-4 p-4" data-testid="informe">
       <h1 className="text-2xl font-semibold">{t('titulo')}</h1>
       <p className="text-sm text-tinta-2">{t('intro', { campo: campo.name })}</p>
+      <ResumenSemanal campoId={campoId} />
       <form onSubmit={descargar} className="space-y-5">
         <fieldset className="space-y-2">
           <legend className="font-semibold">{t('secciones')}</legend>

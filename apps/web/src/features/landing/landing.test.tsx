@@ -92,6 +92,14 @@ describe('índice verde satelital', () => {
   });
 });
 
+describe('stock de insumos', () => {
+  it('se muestra como función disponible, con su ejemplo', () => {
+    renderEs(<Landing />);
+    expect(screen.getByRole('heading', { name: /gasoil, semilla y químico/ })).toBeTruthy();
+    expect(screen.getByRole('img', { name: /Ejemplo de la pestaña Stock/ })).toBeTruthy();
+  });
+});
+
 describe('HomeGate', () => {
   it('muestra la landing sin sesión, el inicio con sesión y "Cargando" mientras tanto', () => {
     const ver = (status: string) => {
@@ -105,5 +113,12 @@ describe('HomeGate', () => {
     expect(screen.getByText('landing')).toBeTruthy();
     ver('authenticated');
     expect(screen.getByText('inicio')).toBeTruthy();
+  });
+});
+
+describe('Landing: resumen semanal', () => {
+  it('muestra el resumen semanal en PDF como función disponible', () => {
+    renderEs(<Landing />);
+    expect(screen.getByRole('heading', { name: /Resumen semanal en PDF/ })).toBeTruthy();
   });
 });

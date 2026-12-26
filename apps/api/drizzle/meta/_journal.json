@@ -131,8 +131,15 @@
     {
       "idx": 18,
       "version": "7",
-      "when": 1798294133308,
-      "tag": "0018_far_proudstar",
+      "when": 1798294039491,
+      "tag": "0018_late_warbound",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1798294846093,
+      "tag": "0019_glamorous_black_knight",
       "breakpoints": true
     }
   ]
