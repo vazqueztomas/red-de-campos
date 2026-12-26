@@ -107,6 +107,59 @@ class SateliteControl implements IControl {
   }
 }
 
+export const PANTALLA_COMPLETA_CLASS = 'mapa-pantalla-completa';
+
+/**
+ * Botón de pantalla completa. No usa la Fullscreen API (iOS Safari no la admite fuera de video):
+ * el contenedor del mapa pasa a `position: fixed` sobre toda la pantalla. Se sale con el mismo
+ * botón o con Escape.
+ */
+class PantallaCompletaControl implements IControl {
+  private container?: HTMLDivElement;
+  private cleanup?: () => void;
+  constructor(private labels: { entrar: string; salir: string }) {}
+
+  onAdd(map: MapLibreMap) {
+    const mapEl = map.getContainer();
+    const div = document.createElement('div');
+    div.className = 'maplibregl-ctrl maplibregl-ctrl-group';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'mapa-ctrl-pantalla';
+    const render = (on: boolean) => {
+      const label = on ? this.labels.salir : this.labels.entrar;
+      btn.title = label;
+      btn.setAttribute('aria-label', label);
+      btn.setAttribute('aria-pressed', String(on));
+    };
+    const set = (on: boolean) => {
+      mapEl.classList.toggle(PANTALLA_COMPLETA_CLASS, on);
+      document.documentElement.classList.toggle('mapa-sin-scroll', on);
+      render(on);
+      map.resize();
+    };
+    const toggle = () => set(!mapEl.classList.contains(PANTALLA_COMPLETA_CLASS));
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && mapEl.classList.contains(PANTALLA_COMPLETA_CLASS)) set(false);
+    };
+    render(false);
+    btn.addEventListener('click', toggle);
+    document.addEventListener('keydown', onKey);
+    this.cleanup = () => {
+      document.removeEventListener('keydown', onKey);
+      document.documentElement.classList.remove('mapa-sin-scroll');
+    };
+    div.appendChild(btn);
+    this.container = div;
+    return div;
+  }
+
+  onRemove() {
+    this.cleanup?.();
+    this.container?.remove();
+  }
+}
+
 export interface MapaProps {
   /** [lng, lat] */
   center?: [number, number];
@@ -117,6 +170,8 @@ export interface MapaProps {
   onClick?: (lngLat: { lng: number; lat: number }) => void;
   /** Muestra el botón para alternar la vista satelital. Default: sí. */
   sateliteToggle?: boolean;
+  /** Muestra el botón para ver el mapa en pantalla completa. Default: sí. */
+  pantallaCompleta?: boolean;
 }
 
 // Centro por defecto: Pergamino (zona del seed).
@@ -129,6 +184,7 @@ export function Mapa({
   onReady,
   onClick,
   sateliteToggle = true,
+  pantallaCompleta = true,
 }: MapaProps) {
   const t = useTranslations('common');
   const container = useRef<HTMLDivElement>(null);
@@ -150,6 +206,15 @@ export function Mapa({
       attributionControl: { compact: true },
     });
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+    if (pantallaCompleta) {
+      map.addControl(
+        new PantallaCompletaControl({
+          entrar: t('map.pantallaCompleta'),
+          salir: t('map.salirPantallaCompleta'),
+        }),
+        'top-right',
+      );
+    }
     if (sateliteToggle) {
       map.addControl(
         new SateliteControl({ satelite: t('map.satelite'), mapa: t('map.mapa') }),

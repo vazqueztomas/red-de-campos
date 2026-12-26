@@ -407,6 +407,7 @@ export function Landing() {
                 'Distancias redondeadas y superficie en rangos.',
                 'Cada campo se marca en el mapa con su nombre, como zona aproximada: nunca el punto exacto.',
                 'El campo que elegís se resalta y el mapa se centra en él.',
+                'En el celular podés agrandar cualquier mapa a pantalla completa con un botón, y pasar a la vista satélite con rutas y nombres de lugares.',
                 'El responsable puede ocultar su campo de la búsqueda.',
               ]}
               visual={<MockBuscar />}
