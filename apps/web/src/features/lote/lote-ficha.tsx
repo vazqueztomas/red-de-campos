@@ -21,6 +21,7 @@ export interface LoteFichaData {
   analisis: AnalisisOut[];
 }
 
+const TABS = ['resumen', 'rotacion', 'suelo', 'ajustes'] as const;
 const CULTIVOS = ['Soja', 'Maíz', 'Trigo', 'Girasol', 'Sorgo', 'Cebada', 'Alfalfa', 'Pastura'];
 const fmtFecha = (f: string) =>
   new Intl.DateTimeFormat('es-AR', { dateStyle: 'medium', timeZone: 'UTC' }).format(
@@ -49,6 +50,7 @@ function LoteFichaContenido({
   const t = useTranslations('lote.ficha');
   const [data, setData] = useState<LoteFichaData | null>(null);
   const [error, setError] = useState(false);
+  const [tab, setTab] = useState<TabId>('resumen');
 
   const cargar = useCallback(async () => {
     try {
@@ -72,13 +74,17 @@ function LoteFichaContenido({
   if (!data) return <p role="status">{t('cargando')}</p>;
 
   const { lote } = data;
+  const irA = (id: TabId) => {
+    setTab(id);
+    if (typeof window !== 'undefined') window.scrollTo?.({ top: 0 });
+  };
   return (
-    <div className="space-y-6" data-testid="lote-ficha-listo">
+    <div className="space-y-5 pb-24" data-testid="lote-ficha-listo">
       <header className="space-y-1">
         <Link href={paths.campoCompleta(campoId)} className="text-sm text-cultivo underline">
           {t('volver')}
         </Link>
-        <h1 className="text-xl font-semibold">
+        <h1 className="text-2xl font-semibold">
           {lote.name}
           {lote.codigo && (
             <span className="ml-2 text-tinta-2">{t('codigo', { codigo: lote.codigo })}</span>
@@ -89,11 +95,92 @@ function LoteFichaContenido({
         )}
         {!escribe && <p className="text-sm text-tinta-2">{t('lectura')}</p>}
       </header>
-      <IndiceVerde loteId={loteId} />
-      <Rotacion data={data} escribe={escribe} onCambio={cargar} />
-      <Suelo data={data} campoId={campoId} escribe={escribe} onCambio={cargar} />
-      <Config lote={lote} escribe={escribe} onCambio={cargar} />
+
+      <section
+        role="tabpanel"
+        id={`panel-${tab}`}
+        aria-labelledby={`tab-${tab}`}
+        className="space-y-5"
+      >
+        {tab === 'resumen' && (
+          <>
+            <IndiceVerde loteId={loteId} />
+            <section className="space-y-2" aria-labelledby="rot-resumen-h">
+              <h2 id="rot-resumen-h" className="text-lg font-semibold">
+                {t('rotacion.titulo')}
+              </h2>
+              <RotacionTarjetas data={data} />
+            </section>
+            <div className="overflow-hidden rounded border-[1.5px] bg-superficie">
+              <FilaIr
+                label={t('rotacion.titulo')}
+                value={String(data.cultivos.length)}
+                onClick={() => irA('rotacion')}
+                borde
+              />
+              <FilaIr
+                label={t('suelo.titulo')}
+                value={String(data.analisis.length)}
+                onClick={() => irA('suelo')}
+                borde
+              />
+              <FilaIr label={t('config.titulo')} onClick={() => irA('ajustes')} />
+            </div>
+          </>
+        )}
+        {tab === 'rotacion' && <Rotacion data={data} escribe={escribe} onCambio={cargar} />}
+        {tab === 'suelo' && (
+          <Suelo data={data} campoId={campoId} escribe={escribe} onCambio={cargar} />
+        )}
+        {tab === 'ajustes' && <Config lote={lote} escribe={escribe} onCambio={cargar} />}
+      </section>
+
+      <div
+        role="tablist"
+        aria-label={t('secciones')}
+        className="fixed inset-x-0 bottom-0 z-40 flex border-t-[1.5px] bg-superficie px-1 pb-2 pt-1"
+      >
+        {TABS.map((id) => (
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            id={`tab-${id}`}
+            aria-selected={tab === id}
+            aria-controls={`panel-${id}`}
+            onClick={() => irA(id)}
+            className={`min-h-14 flex-1 px-1 text-sm ${tab === id ? 'font-semibold text-cultivo' : 'text-tinta-2'}`}
+          >
+            {t(`tabs.${id}`)}
+          </button>
+        ))}
+      </div>
     </div>
+  );
+}
+
+type TabId = (typeof TABS)[number];
+
+function FilaIr({
+  label,
+  value,
+  onClick,
+  borde = false,
+}: {
+  label: string;
+  value?: string;
+  onClick: () => void;
+  borde?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`flex min-h-14 w-full items-center justify-between px-4 text-left ${borde ? 'border-b' : ''}`}
+    >
+      <span className="font-semibold">{label}</span>
+      <span className="font-semibold">{value ? `${value} ›` : '›'}</span>
+    </button>
   );
 }
 
@@ -108,25 +195,9 @@ function CultivoLinea({ c, t }: { c: FichaCultivo; t: ReturnType<typeof useTrans
   );
 }
 
-function Rotacion({
-  data,
-  escribe,
-  onCambio,
-}: {
-  data: LoteFichaData;
-  escribe: boolean;
-  onCambio: () => void;
-}) {
+function RotacionTarjetas({ data }: { data: LoteFichaData }) {
   const t = useTranslations('lote.ficha.rotacion');
   const rot = armarRotacion(data.cultivos, data.campanaActual);
-  const [campana, setCampana] = useState(() => campanaDefault());
-  const [cultivo, setCultivo] = useState('');
-  const [siembra, setSiembra] = useState('');
-  const [cosecha, setCosecha] = useState('');
-  const [rinde, setRinde] = useState('');
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-
   const tarjetas = [
     {
       id: 'antecesor',
@@ -142,6 +213,58 @@ function Rotacion({
       extra: rot.siguiente[0] ? `${rot.siguiente[0].campana} · ${t('planificado')}` : undefined,
     },
   ];
+
+  return (
+    <>
+      <div className="grid grid-cols-3 gap-2 text-sm" data-testid="rotacion-tarjetas">
+        {tarjetas.map((x) => (
+          <div
+            key={x.id}
+            className="rounded border-[1.5px] bg-superficie p-3"
+            data-testid={`rot-${x.id}`}
+          >
+            <span className="block text-xs uppercase text-tinta-2">{x.titulo}</span>
+            {x.items.length === 0 ? (
+              <span className="text-tinta-2">{t('sinDato')}</span>
+            ) : (
+              x.items.map((c) => (
+                <span key={c.id} className="block">
+                  <CultivoLinea c={c} t={t} />
+                </span>
+              ))
+            )}
+            {x.extra && x.items.length > 0 && (
+              <span className="block text-xs text-tinta-2">{x.extra}</span>
+            )}
+          </div>
+        ))}
+      </div>
+      {rot.repetidos.length > 0 && (
+        <p role="note" className="text-sm text-peligro">
+          {t('repetido', { cultivos: rot.repetidos.join(', ') })}
+        </p>
+      )}
+    </>
+  );
+}
+
+function Rotacion({
+  data,
+  escribe,
+  onCambio,
+}: {
+  data: LoteFichaData;
+  escribe: boolean;
+  onCambio: () => void;
+}) {
+  const t = useTranslations('lote.ficha.rotacion');
+  const [campana, setCampana] = useState(() => campanaDefault());
+  const [cultivo, setCultivo] = useState('');
+  const [siembra, setSiembra] = useState('');
+  const [cosecha, setCosecha] = useState('');
+  const [rinde, setRinde] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
 
   async function onSubmit(ev: FormEvent) {
     ev.preventDefault();
@@ -184,34 +307,7 @@ function Rotacion({
         {t('titulo')}
       </h2>
       <p className="text-sm text-tinta-2">{t('ayuda')}</p>
-      <div className="grid grid-cols-3 gap-2 text-sm" data-testid="rotacion-tarjetas">
-        {tarjetas.map((x) => (
-          <div
-            key={x.id}
-            className="rounded border-[1.5px] bg-superficie p-2"
-            data-testid={`rot-${x.id}`}
-          >
-            <span className="block text-xs uppercase text-tinta-2">{x.titulo}</span>
-            {x.items.length === 0 ? (
-              <span className="text-tinta-2">{t('sinDato')}</span>
-            ) : (
-              x.items.map((c) => (
-                <span key={c.id} className="block">
-                  <CultivoLinea c={c} t={t} />
-                </span>
-              ))
-            )}
-            {x.extra && x.items.length > 0 && (
-              <span className="block text-xs text-tinta-2">{x.extra}</span>
-            )}
-          </div>
-        ))}
-      </div>
-      {rot.repetidos.length > 0 && (
-        <p role="note" className="text-sm text-peligro">
-          {t('repetido', { cultivos: rot.repetidos.join(', ') })}
-        </p>
-      )}
+      <RotacionTarjetas data={data} />
       {data.cultivos.length > 0 && (
         <details>
           <summary className="cursor-pointer text-sm font-semibold">{t('historial')}</summary>

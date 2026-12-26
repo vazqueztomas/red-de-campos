@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CAMPO_ID, campoFixture, LOTE_ID, renderEs } from '@/features/carga/test-utils';
 import { LoteFicha } from './lote-ficha';
@@ -100,6 +100,7 @@ describe('LoteFicha', () => {
     expect(within(screen.getByTestId('rot-actual')).getByText('Soja')).toBeTruthy();
     expect(within(screen.getByTestId('rot-siguiente')).getByText('Trigo')).toBeTruthy();
     expect(screen.getByText(/N\.º 12/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('tab', { name: 'Rotación' }));
     expect(screen.getByText('Guardar cultivo')).toBeTruthy();
   });
 
@@ -107,7 +108,10 @@ describe('LoteFicha', () => {
     respuestas('lector');
     renderEs(<LoteFicha campoId={CAMPO_ID} loteId={LOTE_ID} />);
     await waitFor(() => expect(screen.getByTestId('rotacion-tarjetas')).toBeTruthy());
+    fireEvent.click(screen.getByRole('tab', { name: 'Rotación' }));
     expect(screen.queryByText('Guardar cultivo')).toBeNull();
+    fireEvent.click(screen.getByRole('tab', { name: 'Ajustes' }));
+    expect(screen.getByLabelText('Nombre')).toBeTruthy();
     expect(screen.queryByText('Guardar cambios')).toBeNull();
   });
 

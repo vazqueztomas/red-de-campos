@@ -4,6 +4,7 @@ import { CreateLoteInput } from '@campos/shared/lotes';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { type FormEvent, useState } from 'react';
+import { StickyActions } from '@/components/ui/sticky-actions';
 import { btnPrimary, btnSecondary, inputCls } from '@/features/campo-form/ui';
 import { api } from '@/lib/api';
 import { errorMessage } from '@/lib/error-message';
@@ -104,7 +105,7 @@ function LoteFormulario({ campo, esResponsable }: { campo: CampoCarga; esRespons
   if (creado) {
     return (
       <section className="space-y-3" data-testid="lote-creado">
-        <h1 className="text-xl font-semibold">{t('titulo')}</h1>
+        <h1 className="text-2xl font-semibold">{t('titulo')}</h1>
         <p role="status">
           {t('guardado')} «{creado.name}»
         </p>
@@ -126,7 +127,7 @@ function LoteFormulario({ campo, esResponsable }: { campo: CampoCarga; esRespons
   if (!modoLotes) {
     return (
       <section className="space-y-3" data-testid="lote-modo-simple">
-        <h1 className="text-xl font-semibold">{t('modoSimple.titulo')}</h1>
+        <h1 className="text-2xl font-semibold">{t('modoSimple.titulo')}</h1>
         <p>{t('modoSimple.cuerpo')}</p>
         {esResponsable ? (
           <button type="button" className={btnPrimary} disabled={activando} onClick={activarModo}>
@@ -145,8 +146,8 @@ function LoteFormulario({ campo, esResponsable }: { campo: CampoCarga; esRespons
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-4" noValidate>
-      <h1 className="text-xl font-semibold">{t('titulo')}</h1>
+    <form onSubmit={onSubmit} className="space-y-4 pb-28" noValidate>
+      <h1 className="text-2xl font-semibold">{t('titulo')}</h1>
       <label className="block">
         <span className="text-sm font-semibold">{t('nombre')}</span>
         <input
@@ -259,9 +260,11 @@ function LoteFormulario({ campo, esResponsable }: { campo: CampoCarga; esRespons
           {error}
         </p>
       )}
-      <button type="submit" className={btnPrimary} disabled={busy}>
-        {busy ? t('guardando') : t('guardar')}
-      </button>
+      <StickyActions>
+        <button type="submit" className={btnPrimary} disabled={busy}>
+          {busy ? t('guardando') : t('guardar')}
+        </button>
+      </StickyActions>
     </form>
   );
 }

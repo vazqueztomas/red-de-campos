@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { type FormEvent, useEffect, useRef, useState } from 'react';
+import { StickyActions } from '@/components/ui/sticky-actions';
 import { btnPrimary, btnSecondary, inputCls } from '@/features/campo-form/ui';
 import { OutboxLista } from '@/features/outbox/outbox-lista';
 import { useOutbox } from '@/features/outbox/use-outbox';
@@ -181,8 +182,8 @@ function LluviaFormulario({ campoId }: { campoId: string }) {
   }
 
   return (
-    <form onSubmit={onSubmit} className="mx-auto max-w-md space-y-4" noValidate>
-      <h1 className="text-2xl">{t('nueva.titulo')}</h1>
+    <form onSubmit={onSubmit} className="mx-auto max-w-md space-y-4 pb-28" noValidate>
+      <h1 className="text-2xl font-semibold">{t('nueva.titulo')}</h1>
       <OutboxLista campoId={campoId} />
       <label className="block">
         <span className="text-sm font-semibold">{t('nueva.mm')}</span>
@@ -259,10 +260,12 @@ function LluviaFormulario({ campoId }: { campoId: string }) {
           {error}
         </p>
       )}
-      <div className="flex flex-wrap items-center gap-3">
-        <button type="submit" className={`${btnPrimary} w-full`} disabled={busy}>
+      <StickyActions>
+        <button type="submit" className={btnPrimary} disabled={busy}>
           {busy ? t('nueva.guardando') : t('nueva.guardar')}
         </button>
+      </StickyActions>
+      <div>
         <Link
           href={paths.pluviometros(campoId)}
           className="inline-flex min-h-11 items-center text-cultivo underline"

@@ -50,11 +50,11 @@ export function CompararCamposScreen() {
   const elegido = campana ?? data?.campana;
   return (
     <main className="mx-auto max-w-4xl space-y-6 p-4" data-testid="comparar-campos-screen">
-      <Link href={paths.home()} className="text-sm underline">
+      <Link href={paths.home()} className="text-sm text-cultivo underline">
         {t('volver')}
       </Link>
       <div>
-        <h1 className="text-xl font-semibold">{t('titulo')}</h1>
+        <h1 className="text-2xl font-semibold">{t('titulo')}</h1>
         <p className="text-sm text-tinta-2">{t('intro')}</p>
       </div>
       {state.kind === 'loading' && (
@@ -90,7 +90,7 @@ export function CompararCamposScreen() {
             <p className="text-sm text-tinta-2">{t('pocos')}</p>
           ) : (
             <>
-              <div className="overflow-auto">
+              <div className="overflow-auto rounded border-[1.5px] bg-superficie p-2">
                 <table className="w-full text-sm" data-testid="comparar-campos-tabla">
                   <thead>
                     <tr>

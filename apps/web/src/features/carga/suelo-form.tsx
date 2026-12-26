@@ -4,6 +4,7 @@ import { type AnalisisInput, SUELO_RANGOS } from '@campos/shared/suelo';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { type FormEvent, useEffect, useState } from 'react';
+import { StickyActions } from '@/components/ui/sticky-actions';
 import { btnPrimary, btnSecondary, inputCls } from '@/features/campo-form/ui';
 import { api } from '@/lib/api';
 import { errorMessage } from '@/lib/error-message';
@@ -171,7 +172,7 @@ function SueloFormulario({ campoId }: { campoId: string }) {
   if (guardado) {
     return (
       <section className="space-y-3" data-testid="suelo-guardado">
-        <h1 className="text-xl font-semibold">{t('nuevo.titulo')}</h1>
+        <h1 className="text-2xl font-semibold">{t('nuevo.titulo')}</h1>
         <p role="status">{t('nuevo.guardado')}</p>
         <div className="flex flex-wrap gap-3">
           <button type="button" className={btnPrimary} onClick={reset}>
@@ -206,8 +207,8 @@ function SueloFormulario({ campoId }: { campoId: string }) {
   );
 
   return (
-    <form onSubmit={onSubmit} className="space-y-4" noValidate>
-      <h1 className="text-xl font-semibold">{t('nuevo.titulo')}</h1>
+    <form onSubmit={onSubmit} className="space-y-4 pb-28" noValidate>
+      <h1 className="text-2xl font-semibold">{t('nuevo.titulo')}</h1>
       <label className="block">
         <span className="text-sm font-semibold">{t('nuevo.lote')}</span>
         <select className={inputCls} value={loteId} onChange={(e) => setLoteId(e.target.value)}>
@@ -331,13 +332,15 @@ function SueloFormulario({ campoId }: { campoId: string }) {
           {error}
         </p>
       )}
-      <button type="submit" className={btnPrimary} disabled={busy !== null}>
-        {busy === 'pdf'
-          ? t('nuevo.subiendoPdf')
-          : busy === 'guardando'
-            ? t('nuevo.guardando')
-            : t('nuevo.guardar')}
-      </button>
+      <StickyActions>
+        <button type="submit" className={btnPrimary} disabled={busy !== null}>
+          {busy === 'pdf'
+            ? t('nuevo.subiendoPdf')
+            : busy === 'guardando'
+              ? t('nuevo.guardando')
+              : t('nuevo.guardar')}
+        </button>
+      </StickyActions>
     </form>
   );
 }

@@ -104,6 +104,13 @@
         "pie": "Cada cuadrito mide {lado} m. {pct}% del lote sin nubes en esta imagen.",
         "promedio": "Promedio del lote: {ndvi}."
       }
+    },
+    "secciones": "Secciones del lote",
+    "tabs": {
+      "resumen": "Resumen",
+      "rotacion": "Rotación",
+      "suelo": "Suelo",
+      "ajustes": "Ajustes"
     }
   }
 }

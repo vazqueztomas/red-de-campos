@@ -4,7 +4,7 @@ import { INFORME_SECCIONES, type InformeSeccion } from '@campos/shared/informes'
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { type FormEvent, useState } from 'react';
-import { btnPrimary, btnSecondary, inputCls } from '@/features/campo-form/ui';
+import { btnPrimary, inputCls } from '@/features/campo-form/ui';
 import { useCampoCarga } from '@/features/carga/use-campo-carga';
 import { API_BASE } from '@/lib/config';
 import { paths } from '@/lib/routes';
@@ -115,13 +115,18 @@ export function InformeScreen({ campoId }: { campoId: string }) {
     );
 
   return (
-    <main className="mx-auto max-w-xl space-y-4 p-4" data-testid="informe">
-      <h1 className="text-2xl font-semibold">{t('titulo')}</h1>
-      <p className="text-sm text-tinta-2">{t('intro', { campo: campo.name })}</p>
+    <main className="mx-auto max-w-xl space-y-4 p-4 pb-28" data-testid="informe">
+      <header className="space-y-1">
+        <Link href={paths.campoCompleta(campoId)} className="text-sm text-cultivo underline">
+          {t('volver')}
+        </Link>
+        <h1 className="text-2xl font-semibold">{t('titulo')}</h1>
+        <p className="text-sm text-tinta-2">{t('intro', { campo: campo.name })}</p>
+      </header>
       <ResumenSemanal campoId={campoId} />
       <form onSubmit={descargar} className="space-y-5">
-        <fieldset className="space-y-2">
-          <legend className="font-semibold">{t('secciones')}</legend>
+        <fieldset className="space-y-1 rounded border-[1.5px] bg-superficie p-4">
+          <legend className="px-1 text-lg font-semibold">{t('secciones')}</legend>
           {INFORME_SECCIONES.map((s) => (
             <label key={s} className="flex min-h-12 items-center gap-3">
               <input
@@ -136,8 +141,8 @@ export function InformeScreen({ campoId }: { campoId: string }) {
           ))}
         </fieldset>
 
-        <fieldset className="space-y-2">
-          <legend className="font-semibold">{t('periodo')}</legend>
+        <fieldset className="space-y-1 rounded border-[1.5px] bg-superficie p-4">
+          <legend className="px-1 text-lg font-semibold">{t('periodo')}</legend>
           {(['actual', 'anterior', 'rango'] as const).map((p) => (
             <label key={p} className="flex min-h-12 items-center gap-3">
               <input
@@ -174,8 +179,8 @@ export function InformeScreen({ campoId }: { campoId: string }) {
           )}
         </fieldset>
 
-        <fieldset className="space-y-2">
-          <legend className="font-semibold">{t('formato')}</legend>
+        <fieldset className="space-y-1 rounded border-[1.5px] bg-superficie p-4">
+          <legend className="px-1 text-lg font-semibold">{t('formato')}</legend>
           {(['pdf', 'csv'] as const).map((f) => (
             <label key={f} className="flex min-h-12 items-center gap-3">
               <input
@@ -201,13 +206,15 @@ export function InformeScreen({ campoId }: { campoId: string }) {
             {t('listo')}
           </p>
         )}
-        <div className="flex flex-wrap gap-2">
-          <button type="submit" disabled={busy} className={btnPrimary} data-testid="descargar">
+        <div className="fixed inset-x-0 bottom-0 z-40 flex gap-2 border-t-[1.5px] bg-superficie p-3">
+          <button
+            type="submit"
+            disabled={busy}
+            className={`${btnPrimary} flex-1`}
+            data-testid="descargar"
+          >
             {busy ? t('descargando') : t('descargar')}
           </button>
-          <Link href={paths.campoCompleta(campoId)} className={btnSecondary}>
-            {t('volver')}
-          </Link>
         </div>
       </form>
     </main>
