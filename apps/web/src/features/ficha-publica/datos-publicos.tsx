@@ -30,7 +30,7 @@ export function DatosPublicosBloque({ campoId }: { campoId: string }) {
 
   return (
     <section
-      className="space-y-3 rounded border-[1.5px] bg-superficie p-3"
+      className="space-y-3 rounded-sm border-[1.5px] border-linea bg-tarjeta p-3"
       data-testid="datos-publicos"
     >
       <header>

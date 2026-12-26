@@ -210,7 +210,7 @@ export function LluviaRapida({
     <section
       data-testid="lluvia-rapida"
       aria-label={t('titulo')}
-      className="mt-4 rounded border-[1.5px] border-lluvia bg-superficie p-4"
+      className="mt-4 rounded-sm border-[1.5px] border-lluvia bg-superficie p-4"
     >
       <h2 className="text-xl">{t('titulo')}</h2>
       {campos.length > 1 && (
@@ -218,7 +218,7 @@ export function LluviaRapida({
           <span className="font-semibold">{t('campo')}</span>
           <select
             data-testid="rapida-campo"
-            className="mt-1 block min-h-12 w-full rounded border-[1.5px] bg-superficie px-2"
+            className="mt-1 block min-h-12 w-full rounded-sm border-[1.5px] border-linea bg-tarjeta px-2"
             value={campo.id}
             onChange={(e) => {
               setCampoId(e.target.value);
@@ -250,7 +250,7 @@ export function LluviaRapida({
           <span className="font-semibold">{t('pluviometro')}</span>
           <select
             data-testid="rapida-pluviometro"
-            className="mt-1 block min-h-12 w-full rounded border-[1.5px] bg-superficie px-2"
+            className="mt-1 block min-h-12 w-full rounded-sm border-[1.5px] border-linea bg-tarjeta px-2"
             value={pluviometroId}
             onChange={(e) => setPluviometroId(e.target.value)}
           >
@@ -308,7 +308,7 @@ export function LluviaRapida({
           type="submit"
           data-testid="rapida-guardar"
           disabled={busy || mm.trim() === ''}
-          className="inline-flex min-h-14 items-center rounded bg-cultivo px-5 text-lg font-bold text-white disabled:opacity-60"
+          className="inline-flex min-h-14 items-center rounded-sm bg-cultivo px-5 text-lg font-bold text-white disabled:opacity-60"
         >
           {busy ? t('guardando') : t('guardar')}
         </button>
@@ -318,7 +318,7 @@ export function LluviaRapida({
           role="alertdialog"
           aria-label={tl('duplicada.titulo')}
           data-testid="rapida-duplicada"
-          className="mt-3 space-y-2 rounded border-[1.5px] border-aviso-borde bg-aviso p-3 text-sm text-tinta"
+          className="mt-3 space-y-2 rounded-sm border-[1.5px] border-aviso-borde bg-aviso p-3 text-sm text-tinta"
         >
           <p>
             {duplicada.existente
@@ -329,7 +329,7 @@ export function LluviaRapida({
             {duplicada.existente && (
               <button
                 type="button"
-                className="min-h-12 rounded bg-cultivo px-4 font-bold text-white"
+                className="min-h-12 rounded-sm bg-cultivo px-4 font-bold text-white"
                 disabled={busy}
                 onClick={reemplazar}
               >
@@ -338,7 +338,7 @@ export function LluviaRapida({
             )}
             <button
               type="button"
-              className="min-h-12 rounded border-[1.5px] border-linea-fuerte px-4 font-semibold"
+              className="min-h-12 rounded-sm border-[1.5px] border-linea-fuerte px-4 font-semibold"
               onClick={() => setDuplicada(null)}
             >
               {t('cancelar')}
@@ -355,7 +355,7 @@ export function LluviaRapida({
         <div
           role="status"
           data-testid={guardado.enCola ? 'rapida-en-cola' : 'rapida-guardada'}
-          className="mt-3 flex items-center justify-between gap-3 rounded bg-aviso p-3 text-sm text-aviso-tinta"
+          className="mt-3 flex items-center justify-between gap-3 rounded-sm bg-aviso p-3 text-sm text-aviso-tinta"
         >
           <span>
             {t(guardado.enCola ? 'enCola' : 'guardada', {

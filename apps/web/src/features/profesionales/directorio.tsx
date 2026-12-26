@@ -61,14 +61,14 @@ export function Directorio() {
   return (
     <main className="mx-auto max-w-2xl space-y-4 p-4" data-testid="directorio">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-xl font-semibold">{t('directorio.titulo')}</h1>
+        <h1 className="text-2xl">{t('directorio.titulo')}</h1>
         <Link href={paths.perfilProfesional()} className={btnSecondary} data-testid="mi-perfil">
           {t('directorio.miPerfil')}
         </Link>
       </div>
       <p className="text-sm text-tinta-2">{t('directorio.intro')}</p>
 
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-3 rounded-sm border-[1.5px] border-linea bg-tarjeta p-3 sm:grid-cols-2">
         <label className="block sm:col-span-2">
           <span className="text-sm font-semibold">{t('directorio.buscar')}</span>
           <input
@@ -157,7 +157,10 @@ function ProfesionalCard({ p }: { p: Profesional }) {
   const [abierto, setAbierto] = useState(false);
   const zonas = p.zonas.map((z) => z.name).join(', ');
   return (
-    <li className="space-y-2 rounded border-[1.5px] bg-superficie p-3" data-testid="profesional">
+    <li
+      className="space-y-2 rounded-sm border-[1.5px] border-linea bg-tarjeta p-3"
+      data-testid="profesional"
+    >
       <div>
         <p className="text-lg font-semibold">{p.nombre}</p>
         <p className="text-sm text-tinta-2">
@@ -168,7 +171,7 @@ function ProfesionalCard({ p }: { p: Profesional }) {
       {p.especialidades.length > 0 && (
         <ul className="flex flex-wrap gap-1">
           {p.especialidades.map((e) => (
-            <li key={e} className="rounded bg-fondo px-2 py-1 text-xs font-semibold">
+            <li key={e} className="rounded-sm bg-fondo px-2 py-1 text-xs font-semibold">
               {e}
             </li>
           ))}

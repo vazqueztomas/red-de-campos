@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState } from 'react';
+import { Icono } from '@/components/ui/lote';
 import { api } from '@/lib/api';
 import { paths } from '@/lib/routes';
 import { SearchMap } from './search-map';
@@ -40,16 +41,28 @@ function useAreas(country: string, level: 1 | 2, parent?: string) {
 function ResultCard({ campo }: { campo: PublicCampo }) {
   const t = useTranslations('search');
   return (
-    <li className="rounded border-[1.5px] bg-superficie p-3">
-      <Link href={paths.campo(campo.id)} aria-label={t('results.open', { name: campo.name })}>
-        <span className="block font-medium">{campo.name}</span>
-        <span className="block text-sm text-tinta-2">
-          {[campo.localidad, campo.area2?.name, campo.area1?.name].filter(Boolean).join(', ')}
+    <li className="rounded-sm border-[1.5px] border-linea bg-tarjeta p-3">
+      <Link
+        href={paths.campo(campo.id)}
+        aria-label={t('results.open', { name: campo.name })}
+        className="flex min-h-12 items-center gap-3"
+      >
+        <span className="flex text-cultivo">
+          <Icono nombre="visitas" className="size-[22px]" />
         </span>
-        <span className="mt-1 block text-xs text-tinta-2">
-          {t('results.superficie', { rango: campo.superficieRango })}
-          {campo.distanciaKmAprox !== undefined &&
-            ` · ${t('results.distance', { km: campo.distanciaKmAprox })}`}
+        <span className="min-w-0 flex-1">
+          <span className="block text-base font-semibold">{campo.name}</span>
+          <span className="block text-sm text-tinta-2">
+            {[campo.localidad, campo.area2?.name, campo.area1?.name].filter(Boolean).join(', ')}
+          </span>
+          <span className="mt-1 block text-xs text-tinta-2">
+            {t('results.superficie', { rango: campo.superficieRango })}
+            {campo.distanciaKmAprox !== undefined &&
+              ` · ${t('results.distance', { km: campo.distanciaKmAprox })}`}
+          </span>
+        </span>
+        <span className="flex text-tinta-2">
+          <Icono nombre="flecha" className="size-[18px]" />
         </span>
       </Link>
     </li>
@@ -158,7 +171,7 @@ export function SearchScreen() {
 
   return (
     <main className="mx-auto max-w-2xl p-4">
-      <h1 className="text-xl font-semibold">{t('title')}</h1>
+      <h1 className="text-2xl">{t('title')}</h1>
 
       <div className="mt-3 flex gap-2">
         <label className="flex-1 text-sm">
@@ -168,13 +181,13 @@ export function SearchScreen() {
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder={t('input.placeholder')}
-            className="mt-1 w-full min-h-12 rounded border-[1.5px] border-linea-fuerte bg-superficie px-3 py-2"
+            className="mt-1 w-full min-h-12 rounded-sm border-[1.5px] border-linea bg-superficie px-3 py-2"
           />
         </label>
         <button
           type="button"
           onClick={nearMe}
-          className="self-end inline-flex min-h-12 items-center justify-center rounded border-[1.5px] border-linea-fuerte bg-superficie px-4 py-2 font-semibold text-sm"
+          className="self-end inline-flex min-h-12 items-center justify-center rounded-sm border-[1.5px] border-linea bg-superficie px-4 py-2 font-semibold text-sm"
         >
           {t('nearMe.button')}
         </button>
@@ -193,7 +206,7 @@ export function SearchScreen() {
         </p>
       )}
 
-      <div className="mt-3 grid grid-cols-3 gap-2 text-sm">
+      <div className="mt-3 grid grid-cols-1 gap-2 rounded-sm border-[1.5px] border-linea bg-tarjeta p-3 text-sm sm:grid-cols-3">
         <label>
           {t('filters.country')}
           <select
@@ -203,7 +216,7 @@ export function SearchScreen() {
               setArea1Id('');
               setArea2Id('');
             }}
-            className="mt-1 w-full min-h-12 rounded border-[1.5px] border-linea-fuerte bg-superficie px-3 py-2"
+            className="mt-1 w-full min-h-12 rounded-sm border-[1.5px] border-linea bg-superficie px-3 py-2"
           >
             {countries.map((c) => (
               <option key={c.code} value={c.code}>
@@ -220,7 +233,7 @@ export function SearchScreen() {
               setArea1Id(e.target.value);
               setArea2Id('');
             }}
-            className="mt-1 w-full min-h-12 rounded border-[1.5px] border-linea-fuerte bg-superficie px-3 py-2"
+            className="mt-1 w-full min-h-12 rounded-sm border-[1.5px] border-linea bg-superficie px-3 py-2"
           >
             <option value="">{t('filters.all')}</option>
             {provincias.map((a) => (
@@ -236,7 +249,7 @@ export function SearchScreen() {
             value={area2Id}
             onChange={(e) => setArea2Id(e.target.value)}
             disabled={!area1Id}
-            className="mt-1 w-full min-h-12 rounded border-[1.5px] border-linea-fuerte bg-superficie px-3 py-2"
+            className="mt-1 w-full min-h-12 rounded-sm border-[1.5px] border-linea bg-superficie px-3 py-2"
           >
             <option value="">{t('filters.allM')}</option>
             {partidos.map((a) => (
@@ -260,7 +273,7 @@ export function SearchScreen() {
               type="button"
               aria-pressed={view === v}
               onClick={() => setView(v)}
-              className={`inline-flex min-h-12 items-center justify-center rounded border-[1.5px] px-4 py-2 font-semibold ${view === v ? 'border-tinta bg-tinta text-fondo' : 'border-linea-fuerte bg-superficie'}`}
+              className={`inline-flex min-h-12 items-center justify-center rounded-sm border-[1.5px] px-4 py-2 font-semibold ${view === v ? 'border-tinta bg-tinta text-fondo' : 'border-linea bg-superficie'}`}
             >
               {t(`view.${v}`)}
             </button>
@@ -269,7 +282,7 @@ export function SearchScreen() {
       </div>
 
       {error && (
-        <div role="alert" className="mt-3 rounded border border-peligro p-3 text-sm">
+        <div role="alert" className="mt-3 rounded-sm border border-peligro p-3 text-sm">
           <p className="font-medium">{t('error.title')}</p>
           <button type="button" className="mt-2 underline" onClick={() => setAttempt((n) => n + 1)}>
             {t('error.retry')}
@@ -300,7 +313,7 @@ export function SearchScreen() {
               type="button"
               disabled={loading}
               onClick={() => void loadMore()}
-              className="mt-3 w-full inline-flex min-h-12 items-center justify-center rounded border-[1.5px] border-linea-fuerte bg-superficie px-4 py-2 font-semibold text-sm"
+              className="mt-3 w-full inline-flex min-h-12 items-center justify-center rounded-sm border-[1.5px] border-linea bg-superficie px-4 py-2 font-semibold text-sm"
             >
               {loading ? tc('loading') : t('results.loadMore')}
             </button>

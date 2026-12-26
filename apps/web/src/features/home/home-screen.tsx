@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { FilaEnlace, ListaFilas } from '@/components/ui/lote';
 import { useAuth } from '@/features/auth/auth-provider';
 import { fmtFecha, hoyAr } from '@/features/clima/api';
 import { notificacionesApi } from '@/features/notificaciones/client';
@@ -54,7 +55,7 @@ function CampoCard({
   const days = daysUntil(campo.expiresAt, now);
   const r = resumen;
   return (
-    <li className="rounded border-[1.5px] bg-superficie p-3" data-testid="campo-card">
+    <li className="rounded-sm border-[1.5px] border-linea bg-tarjeta p-3" data-testid="campo-card">
       <div className="flex items-start justify-between gap-3">
         <Link href={paths.campoCompleta(campo.id)} className="min-w-0 flex-1">
           <span className="block truncate text-lg font-bold">{campo.name}</span>
@@ -110,7 +111,7 @@ function CampoCard({
       {r && (r.solicitudesPendientes ?? 0) > 0 && (
         <Link
           href={paths.campoAccesos(campo.id)}
-          className="mt-3 block rounded bg-aviso px-3 py-2 text-sm font-bold text-aviso-tinta"
+          className="mt-3 block rounded-sm bg-aviso px-3 py-2 text-sm font-bold text-aviso-tinta"
         >
           {t('tarjeta.solicitudes', { n: r.solicitudesPendientes ?? 0 })}
         </Link>
@@ -119,14 +120,14 @@ function CampoCard({
         {puedeCargar(campo) && (
           <Link
             href={paths.lluviaNueva(campo.id)}
-            className="inline-flex min-h-12 flex-1 items-center justify-center rounded bg-cultivo px-3 font-bold text-white"
+            className="inline-flex min-h-12 flex-1 items-center justify-center rounded-sm bg-cultivo px-3 font-bold text-white"
           >
             {t('tarjeta.cargarLluvia')}
           </Link>
         )}
         <Link
           href={paths.campoCompleta(campo.id)}
-          className="inline-flex min-h-12 flex-1 items-center justify-center rounded border-[1.5px] border-linea-fuerte px-3 font-semibold"
+          className="inline-flex min-h-12 flex-1 items-center justify-center rounded-sm border-[1.5px] border-linea-fuerte px-3 font-semibold"
         >
           {t('tarjeta.ver')}
         </Link>
@@ -183,14 +184,14 @@ function ProximaAccion({ accion }: { accion: Accion }) {
     <section
       data-testid="proxima-accion"
       data-kind={k}
-      className="mt-4 rounded border-[1.5px] border-cultivo bg-superficie p-4"
+      className="mt-4 rounded-sm border-[1.5px] border-cultivo bg-superficie p-4"
     >
       <p className="text-xs font-bold uppercase tracking-wide text-cultivo">{t('accion.titulo')}</p>
       <p className="mt-1 text-xl font-bold">{t(`accion.${k}.texto`, params)}</p>
       <p className="mt-1 text-sm text-tinta-2">{t(`accion.${k}.ayuda`)}</p>
       <Link
         href={accion.href}
-        className="mt-3 flex min-h-14 items-center justify-center rounded bg-cultivo px-4 text-lg font-bold text-white"
+        className="mt-3 flex min-h-14 items-center justify-center rounded-sm bg-cultivo px-4 text-lg font-bold text-white"
       >
         {t(`accion.${k}.cta`)}
       </Link>
@@ -281,52 +282,9 @@ export function HomeScreen({ now }: { now?: Date }) {
             <p className="truncate text-sm text-tinta-2">{t('saludo', { nombre: user.nombre })}</p>
           )}
         </div>
-        <div className="flex flex-wrap gap-2">
-          <Link
-            href={paths.visitas()}
-            data-testid="mis-visitas"
-            className="inline-flex min-h-12 shrink-0 items-center rounded border-[1.5px] border-linea-fuerte bg-superficie px-4 font-semibold"
-          >
-            {t('visitas.cta')}
-          </Link>
-          <Link
-            href={paths.profesionales()}
-            data-testid="directorio-profesionales"
-            className="inline-flex min-h-12 shrink-0 items-center rounded border-[1.5px] border-linea-fuerte bg-superficie px-4 font-semibold"
-          >
-            {t('profesionales.cta')}
-          </Link>
-          <Link
-            href={paths.recorrido()}
-            data-testid="planificar-recorrido"
-            className="inline-flex min-h-12 shrink-0 items-center rounded border-[1.5px] border-linea-fuerte bg-superficie px-4 font-semibold"
-          >
-            {t('recorrido.cta')}
-          </Link>
-          <Link
-            href={paths.compararCampos()}
-            data-testid="comparar-campos"
-            className="inline-flex min-h-12 shrink-0 items-center rounded border-[1.5px] border-linea-fuerte bg-superficie px-4 font-semibold"
-          >
-            {t('comparar.cta')}
-          </Link>
-          <Link
-            href={paths.climaZona()}
-            data-testid="lluvias-zona"
-            className="inline-flex min-h-12 shrink-0 items-center rounded border-[1.5px] border-linea-fuerte bg-superficie px-4 font-semibold"
-          >
-            {t('climaZona.cta')}
-          </Link>
-          <Link
-            href={paths.buscar()}
-            className="inline-flex min-h-12 shrink-0 items-center rounded border-[1.5px] border-linea-fuerte bg-superficie px-4 font-semibold"
-          >
-            {t('search.cta')}
-          </Link>
-        </div>
       </div>
       {error && (
-        <div role="alert" className="mt-4 rounded border border-peligro p-3 text-sm">
+        <div role="alert" className="mt-4 rounded-sm border border-peligro p-3 text-sm">
           <p>{t('error')}</p>
           <button type="button" className="mt-2 underline" onClick={() => void load()}>
             {tc('retry')}
@@ -337,7 +295,7 @@ export function HomeScreen({ now }: { now?: Date }) {
         <p
           role="status"
           data-testid="aviso-offline"
-          className="mt-4 rounded bg-aviso p-3 text-sm text-aviso-tinta"
+          className="mt-4 rounded-sm bg-aviso p-3 text-sm text-aviso-tinta"
         >
           {t('offline', { fecha: fmtFecha(offlineDesde.slice(0, 10)) })}
         </p>
@@ -360,14 +318,14 @@ export function HomeScreen({ now }: { now?: Date }) {
               <li>
                 <Link
                   href="/notificaciones"
-                  className="flex min-h-12 items-center rounded border-[1.5px] bg-superficie px-3 font-semibold"
+                  className="flex min-h-12 items-center rounded-sm border-[1.5px] border-linea bg-tarjeta px-3 font-semibold"
                 >
                   🔔 {t('avisos.noLeidas', { n: noLeidas })}
                 </Link>
               </li>
             )}
             {outbox.length > 0 && (
-              <li className="flex min-h-12 items-center rounded border-[1.5px] bg-superficie px-3 font-semibold">
+              <li className="flex min-h-12 items-center rounded-sm border-[1.5px] border-linea bg-tarjeta px-3 font-semibold">
                 {t('avisos.sinEnviar', { n: outbox.length })}
               </li>
             )}
@@ -376,7 +334,7 @@ export function HomeScreen({ now }: { now?: Date }) {
       )}
       {pasos && (
         <section
-          className="mt-4 rounded border-[1.5px] bg-superficie p-4"
+          className="mt-4 rounded-sm border-[1.5px] border-linea bg-tarjeta p-4"
           data-testid="primeros-pasos"
         >
           <div className="flex items-center justify-between gap-3">
@@ -431,6 +389,39 @@ export function HomeScreen({ now }: { now?: Date }) {
           </ul>
         </section>
       )}
+      <ListaFilas className="mt-4" aria-label={t('herramientas')} data-testid="herramientas">
+        <FilaEnlace href={paths.buscar()} icono="buscar" titulo={t('search.cta')} />
+        <FilaEnlace
+          href={paths.visitas()}
+          icono="visitas"
+          titulo={t('visitas.cta')}
+          testId="mis-visitas"
+        />
+        <FilaEnlace
+          href={paths.recorrido()}
+          icono="ruta"
+          titulo={t('recorrido.cta')}
+          testId="planificar-recorrido"
+        />
+        <FilaEnlace
+          href={paths.compararCampos()}
+          icono="comparar"
+          titulo={t('comparar.cta')}
+          testId="comparar-campos"
+        />
+        <FilaEnlace
+          href={paths.climaZona()}
+          icono="lluvia"
+          titulo={t('climaZona.cta')}
+          testId="lluvias-zona"
+        />
+        <FilaEnlace
+          href={paths.profesionales()}
+          icono="gente"
+          titulo={t('profesionales.cta')}
+          testId="directorio-profesionales"
+        />
+      </ListaFilas>
       {items && items.length > 0 && (
         <>
           <Section
