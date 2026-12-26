@@ -1,3 +1,9 @@
+## [0.14.0](https://github.com/vazqueztomas/red-de-campos/compare/v0.13.0...v0.14.0) (2026-12-26)
+
+### Features
+
+* **stock:** add supplies stock tab with entries, exits and balance ([#57](https://github.com/vazqueztomas/red-de-campos/issues/57)) ([e329ef4](https://github.com/vazqueztomas/red-de-campos/commit/e329ef473903e376ae60f62b671ed0f17454425c))
+
 ## [0.13.0](https://github.com/vazqueztomas/red-de-campos/compare/v0.12.0...v0.13.0) (2026-12-26)
 
 ### Features
