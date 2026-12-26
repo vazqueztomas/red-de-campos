@@ -11,11 +11,14 @@ function Screen({
   title,
   children,
   className = '',
+  inicio = 'Inicio',
 }: {
   label: string;
   title: string;
   children: React.ReactNode;
   className?: string;
+  /** Entrada de la barra de abajo que se muestra activa. */
+  inicio?: string;
 }) {
   return (
     <div
@@ -28,12 +31,24 @@ function Screen({
           <LogoSimbolo className="size-4 shrink-0 text-tierra" />
           <span className="font-display text-sm font-extrabold">{title}</span>
         </span>
-        <span className="flex items-center gap-2 text-tinta-2" aria-hidden="true">
-          <span>Buscar</span>
-          <span className="size-2 rounded-full bg-peligro" />
+        <span
+          className="rounded-full border border-tierra px-1.5 text-[0.6rem] text-tierra"
+          aria-hidden="true"
+        >
+          BETA
         </span>
       </div>
       <div className="p-3 text-left text-sm">{children}</div>
+      <div
+        className="flex border-t-[1.5px] border-linea bg-superficie text-center text-[0.65rem] font-semibold text-tinta-2"
+        aria-hidden="true"
+      >
+        {['Inicio', 'Buscar', 'Recorrido', 'Avisos', 'Menú'].map((x) => (
+          <span key={x} className={`flex-1 py-2 ${x === inicio ? 'text-cultivo' : ''}`}>
+            {x}
+          </span>
+        ))}
+      </div>
     </div>
   );
 }
@@ -57,6 +72,15 @@ export function MockFicha() {
       title="La Esperanza"
       label="Ejemplo de ficha completa de un campo sin señal: banner de datos guardados, 392 milímetros acumulados en la campaña y lluvias por mes."
     >
+      <div
+        className="-mx-3 -mt-3 mb-3 flex border-b-[1.5px] border-linea bg-tarjeta text-center text-[0.7rem] font-semibold text-tinta-2"
+        aria-hidden="true"
+      >
+        <span className="flex-1 border-t-2 border-cultivo py-2 text-cultivo">Resumen</span>
+        <span className="flex-1 py-2">Lotes</span>
+        <span className="flex-1 py-2">Labores</span>
+        <span className="flex-1 py-2">Más</span>
+      </div>
       <p className="rounded-md bg-aviso px-2 py-1 text-xs font-bold text-aviso-tinta">
         Sin conexión · datos al 12/12 18:40
       </p>
@@ -97,15 +121,6 @@ export function MockFicha() {
           </li>
         ))}
       </ul>
-      <div
-        className="-mx-3 -mb-3 mt-3 flex border-t-[1.5px] border-linea bg-tarjeta text-center text-[0.7rem] font-semibold text-tinta-2"
-        aria-hidden="true"
-      >
-        <span className="flex-1 border-t-2 border-cultivo py-2 text-cultivo">Resumen</span>
-        <span className="flex-1 py-2">Lotes</span>
-        <span className="flex-1 py-2">Labores</span>
-        <span className="flex-1 py-2">Más</span>
-      </div>
     </Screen>
   );
 }

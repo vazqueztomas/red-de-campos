@@ -79,7 +79,7 @@ function LoteFichaContenido({
     if (typeof window !== 'undefined') window.scrollTo?.({ top: 0 });
   };
   return (
-    <div className="space-y-5 pb-24" data-testid="lote-ficha-listo">
+    <div className="flex flex-col gap-5 pb-4" data-testid="lote-ficha-listo">
       <header className="space-y-1">
         <Link href={paths.campoCompleta(campoId)} className="text-sm text-cultivo underline">
           {t('volver')}
@@ -138,7 +138,7 @@ function LoteFichaContenido({
       <div
         role="tablist"
         aria-label={t('secciones')}
-        className="fixed inset-x-0 bottom-0 z-40 flex border-t-[1.5px] bg-superficie px-1 pb-2 pt-1"
+        className="sticky top-0 z-30 order-first flex border-b-[1.5px] border-linea bg-fondo px-1"
       >
         {TABS.map((id) => (
           <button
@@ -149,7 +149,7 @@ function LoteFichaContenido({
             aria-selected={tab === id}
             aria-controls={`panel-${id}`}
             onClick={() => irA(id)}
-            className={`min-h-14 flex-1 px-1 text-sm ${tab === id ? 'font-semibold text-cultivo' : 'text-tinta-2'}`}
+            className={`min-h-12 flex-1 border-b-[3px] px-1 text-sm ${tab === id ? 'border-cultivo font-semibold text-cultivo' : 'border-transparent text-tinta-2'}`}
           >
             {t(`tabs.${id}`)}
           </button>

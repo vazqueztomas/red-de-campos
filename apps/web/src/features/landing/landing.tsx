@@ -625,6 +625,10 @@ export function Landing() {
               text="Al entrar ves lo próximo para hacer: cargar la lluvia, responder a quien pidió acceso o sumar un análisis de suelo. Cada campo muestra su última lluvia, lo acumulado del mes y cuándo cayó la última lluvia fuerte, y si recién empezás hay una lista de primeros pasos."
             />
             <Tarjeta
+              title="Todo a un toque, en cualquier pantalla"
+              text="Una barra abajo te lleva a Inicio, Buscar, Recorrido y Avisos (con el número de avisos nuevos), y el Menú trae visitas, comparar campos, clima de la zona, profesionales y tu perfil. En la ficha de un campo o de un lote, las pestañas de cada sección quedan arriba. Al cargar un dato, la barra se corre para que el botón de guardar quede siempre a mano."
+            />
+            <Tarjeta
               title="Hecho para señal débil"
               text="Las fichas que abriste se ven sin conexión, con la hora de la última actualización. Pantallas livianas, letra grande y alto contraste para leer a pleno sol."
             />

@@ -93,7 +93,7 @@ export function FichaCompleta({ campoId }: { campoId: string }) {
     'flex min-h-14 w-full items-center justify-between border-b px-4 py-2 text-left font-semibold last:border-b-0';
 
   return (
-    <main className="mx-auto flex max-w-3xl flex-col gap-4 p-4 pb-28" data-testid="ficha-completa">
+    <main className="mx-auto flex max-w-3xl flex-col gap-4 p-4 pb-6" data-testid="ficha-completa">
       {fromCache && <OfflineBanner savedAt={savedAt} />}
       <header className="flex items-start gap-2">
         <div className="min-w-0 flex-1 space-y-1">
@@ -170,7 +170,7 @@ export function FichaCompleta({ campoId }: { campoId: string }) {
       <div
         role="tablist"
         aria-label={t('pestanas')}
-        className="fixed inset-x-0 bottom-0 z-40 flex border-t-[1.5px] bg-superficie px-1 pb-2 pt-1"
+        className="sticky top-0 z-30 order-first -mx-4 -mt-4 flex border-b-[1.5px] border-linea bg-fondo px-1"
       >
         {principales.map((id) => (
           <button
@@ -181,7 +181,7 @@ export function FichaCompleta({ campoId }: { campoId: string }) {
             aria-selected={active === id}
             aria-controls={`panel-${id}`}
             onClick={() => irA(id)}
-            className={`min-h-14 flex-1 px-1 text-sm ${active === id ? 'font-semibold text-cultivo' : 'text-tinta-2'}`}
+            className={`min-h-12 flex-1 border-b-[3px] px-1 text-sm ${active === id ? 'border-cultivo font-semibold text-cultivo' : 'border-transparent text-tinta-2'}`}
           >
             {t(`tabs.${id}`)}
           </button>
@@ -190,7 +190,7 @@ export function FichaCompleta({ campoId }: { campoId: string }) {
           type="button"
           aria-haspopup="dialog"
           onClick={() => setMas(true)}
-          className={`min-h-14 flex-1 px-1 text-sm ${secundarias.includes(active) ? 'font-semibold text-cultivo' : 'text-tinta-2'}`}
+          className={`min-h-12 flex-1 border-b-[3px] px-1 text-sm ${secundarias.includes(active) ? 'border-cultivo font-semibold text-cultivo' : 'border-transparent text-tinta-2'}`}
           data-testid="mas"
         >
           {secundarias.includes(active) ? t(`tabs.${active}`) : t('mas')}
